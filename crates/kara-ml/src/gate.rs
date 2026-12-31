@@ -21,13 +21,9 @@ pub trait VramProbe: Send + Sync {
 pub struct SystemVram;
 #[async_trait]
 impl VramProbe for SystemVram {
-    // CUDA orders by speed and nvidia-smi by bus, so with several GPUs assume the largest is used.
     async fn vram(&self) -> Option<(u32, u32)> {
-        crate::hardware::query_gpus()
-            .await
-            .into_iter()
-            .max_by_key(|g| g.vram_total_mb)
-            .map(|g| (g.vram_total_mb, g.vram_free_mb))
+        let gpus = crate::hardware::query_gpus().await;
+        crate::hardware::main_gpu(&gpus).map(|g| (g.vram_total_mb, g.vram_free_mb))
     }
 }
 

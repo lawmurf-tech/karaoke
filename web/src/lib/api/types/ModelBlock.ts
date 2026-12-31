@@ -3,4 +3,4 @@
 /**
  * Why this host cannot run it.
  */
-export type ModelBlock = { "type": "no_gpu" } | { "type": "vram", need_mb: number, have_mb: number, } | { "type": "ram", need_mb: number, have_mb: number, } | { "type": "threads", need: number, have: number, } | { "type": "platform" };
+export type ModelBlock = { "type": "no_gpu" } | { "type": "old_gpu" } | { "type": "vram", need_mb: number, have_mb: number, } | { "type": "ram", need_mb: number, have_mb: number, } | { "type": "threads", need: number, have: number, } | { "type": "platform" };

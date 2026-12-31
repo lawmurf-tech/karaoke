@@ -458,6 +458,7 @@ fn the_accelerator_follows_the_hardware() {
         vram_free_mb: 0,
         cuda,
         mps,
+        old: false,
     };
     let of = |gpus: &[kara_core::GpuInfo], t| accelerator_for(gpus, t);
     assert_eq!(of(&[g(false, true)], ModelTier::Standard), Accelerator::Mps);

@@ -100,7 +100,7 @@ impl Router {
             wait: s.wait_for_vram,
             ..self.gate.config()
         });
-        let tier = if s.tier == ModelTier::Auto { self.hw.recommended_tier } else { s.tier };
+        let tier = crate::effective_tier(s.tier, &self.hw);
         let old = self.current();
         let settings = ModelSettings { tier, ..s.clone() };
         if let Some(t) = &self.titles {

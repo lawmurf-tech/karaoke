@@ -72,6 +72,7 @@ export default {
     failed: '无法检测硬件，请自行选择。',
     gpu: '{name}，{gb} GB',
     nogpu: '没有独立显卡',
+    oldgpu: '{name} 太旧，模型不支持，会用处理器运行',
     title_away: '下载播放工具',
     hint_away: '新歌由另一台电脑处理，本机不需要模型。',
     away: '仍需要播放和搜索用的工具。',

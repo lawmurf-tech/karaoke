@@ -29,47 +29,100 @@ fn nvidia_smi() -> Vec<PathBuf> {
     v
 }
 
+/// PyTorch 2.14 for CUDA 13 has no code for older cards. This is a GTX 16 or an RTX 20; a GTX 10 is
+/// 6.1.
+const MIN_COMPUTE: (u32, u32) = (7, 5);
+
+#[derive(Debug, PartialEq)]
+struct Card {
+    gpu: GpuInfo,
+    uuid: String,
+}
+
 /// NVIDIA GPUs with live free memory. Empty when there is none or the driver does not answer in 5
 /// s.
 pub async fn query_gpus() -> Vec<GpuInfo> {
+    query_cards().await.into_iter().map(|c| c.gpu).collect()
+}
+async fn query_cards() -> Vec<Card> {
+    let mut found = false;
     for exe in nvidia_smi() {
-        let mut cmd = Command::new(&exe);
-        quiet(&mut cmd)
-            .args(["--query-gpu=name,memory.total,memory.free", "--format=csv,noheader,nounits"]);
-        match tokio::time::timeout(Duration::from_secs(5), cmd.output()).await {
-            Ok(Ok(out)) if out.status.success() => {
-                return parse_smi(&String::from_utf8_lossy(&out.stdout));
+        // Old drivers do not know the last field and then refuse the whole question.
+        for fields in [
+            "--query-gpu=name,memory.total,memory.free,uuid,compute_cap",
+            "--query-gpu=name,memory.total,memory.free,uuid",
+        ] {
+            let mut cmd = Command::new(&exe);
+            quiet(&mut cmd).args([fields, "--format=csv,noheader,nounits"]);
+            match tokio::time::timeout(Duration::from_secs(5), cmd.output()).await {
+                Ok(Ok(out)) if out.status.success() => {
+                    return parse_smi(&String::from_utf8_lossy(&out.stdout));
+                }
+                Ok(Ok(out)) => {
+                    tracing::debug!(status = ?out.status, "nvidia-smi failed");
+                    found = true;
+                }
+                Ok(Err(_)) => break,
+                Err(_) => {
+                    tracing::warn!("nvidia-smi timed out");
+                    return vec![];
+                }
             }
-            Ok(Ok(out)) => {
-                tracing::debug!(status = ?out.status, "nvidia-smi failed");
-                return vec![];
-            }
-            Ok(Err(_)) => continue,
-            Err(_) => {
-                tracing::warn!("nvidia-smi timed out");
-                return vec![];
-            }
+        }
+        if found {
+            break;
         }
     }
     vec![]
 }
 
-pub(crate) fn parse_smi(text: &str) -> Vec<GpuInfo> {
+fn parse_smi(text: &str) -> Vec<Card> {
     text.lines()
         .filter_map(|l| {
+            let (rest, uuid, compute) = match l.rsplit_once(',')? {
+                (rest, id) if id.trim().starts_with("GPU-") => (rest, id, None),
+                (rest, cap) => {
+                    let (rest, id) = rest.rsplit_once(',')?;
+                    let v = cap.trim().split_once('.');
+                    (rest, id, v.and_then(|(a, b)| Some((a.parse().ok()?, b.parse().ok()?))))
+                }
+            };
             // The name may contain commas, so split from the right.
-            let mut it = l.rsplitn(3, ',').map(str::trim);
+            let mut it = rest.rsplitn(3, ',').map(str::trim);
             let free = it.next()?.parse().ok()?;
             let total = it.next()?.parse().ok()?;
-            Some(GpuInfo {
-                name: it.next()?.to_string(),
-                vram_total_mb: total,
-                vram_free_mb: free,
-                cuda: true,
-                mps: false,
+            let old = compute.is_some_and(|c: (u32, u32)| c < MIN_COMPUTE);
+            Some(Card {
+                gpu: GpuInfo {
+                    name: it.next()?.to_string(),
+                    vram_total_mb: total,
+                    vram_free_mb: free,
+                    cuda: !old,
+                    mps: false,
+                    old,
+                },
+                uuid: uuid.trim().to_string(),
             })
         })
         .collect()
+}
+
+/// The card that does the work: the one with the most memory that is not too old.
+pub fn main_gpu(gpus: &[GpuInfo]) -> Option<&GpuInfo> {
+    gpus.iter().filter(|g| g.cuda).max_by_key(|g| g.vram_total_mb)
+}
+/// What `CUDA_VISIBLE_DEVICES` has to be on a computer with several cards, so that the worker uses
+/// [`main_gpu`]. CUDA itself takes the fastest one, even if it is too old for PyTorch.
+pub(crate) async fn chosen_card() -> Option<String> {
+    if std::env::var_os("CUDA_VISIBLE_DEVICES").is_some() {
+        return None;
+    }
+    choose(&query_cards().await)
+}
+fn choose(cards: &[Card]) -> Option<String> {
+    let usable = cards.iter().filter(|c| c.gpu.cuda);
+    let best = usable.max_by_key(|c| c.gpu.vram_total_mb)?;
+    (cards.len() > 1).then(|| best.uuid.clone())
 }
 
 /// Memory of a Mac that is left to the system and to the program itself. The same as `MPS_KEEP_MB`
@@ -90,6 +143,7 @@ fn apple_gpu(macos: &str, chip: &str, ram_mb: u32, free_mb: u32) -> Option<GpuIn
         vram_free_mb: free_mb.min(share),
         cuda: false,
         mps: true,
+        old: false,
     })
 }
 /// `KARAOKE_MPS=0` leaves the GPU of a Mac alone.
@@ -142,7 +196,7 @@ pub(crate) const MIN_GPU_MB: u32 = 3_900;
 /// is enough to make it wait for hours, so there it has to be chosen. On a Mac the RAM decides,
 /// because everything shares it.
 pub fn recommend_tier(gpus: &[GpuInfo], ram_mb: u32, threads: u32) -> ModelTier {
-    let vram = gpus.iter().filter(|g| g.cuda).map(|g| g.vram_total_mb).max().unwrap_or(0);
+    let vram = main_gpu(gpus).map_or(0, |g| g.vram_total_mb);
     match vram {
         v if v >= 9_800 && ram_mb >= 15_000 => ModelTier::Max,
         v if v >= MIN_GPU_MB => ModelTier::Standard,
@@ -151,6 +205,17 @@ pub fn recommend_tier(gpus: &[GpuInfo], ram_mb: u32, threads: u32) -> ModelTier 
         }
         _ if ram_mb >= 6_000 && threads >= 4 => ModelTier::Light,
         _ => ModelTier::Off,
+    }
+}
+
+/// The tier that settings stand for on this computer. A card that was accepted by an older version
+/// but cannot do the work leaves the recommended one.
+pub fn effective_tier(tier: ModelTier, hw: &HardwareInfo) -> ModelTier {
+    let no_card = hw.gpus.iter().any(|g| g.old) && !hw.gpus.iter().any(|g| g.cuda || g.mps);
+    match tier {
+        ModelTier::Auto => hw.recommended_tier,
+        ModelTier::Max | ModelTier::Standard if no_card => hw.recommended_tier,
+        t => t,
     }
 }
 
@@ -208,16 +273,54 @@ pub async fn detect_hardware(data_dir: &Path) -> HardwareInfo {
 mod tests {
     use super::*;
     fn gpu(mb: u32) -> GpuInfo {
-        GpuInfo { name: "g".into(), vram_total_mb: mb, vram_free_mb: 0, cuda: true, mps: false }
+        GpuInfo {
+            name: "g".into(),
+            vram_total_mb: mb,
+            vram_free_mb: 0,
+            cuda: true,
+            mps: false,
+            old: false,
+        }
     }
     #[test]
     fn parses_smi_and_ignores_garbage() {
         let g = parse_smi(
-            "NVIDIA GeForce RTX 4070 SUPER, 12282, 615\nFoo, Inc. X1, 8192, 8000\nN/A, [N/A], [N/A]\n\n",
+            "NVIDIA GeForce RTX 4070 SUPER, 12282, 615, GPU-a, 8.9\nFoo, Inc. X1, 8192, 8000, GPU-b, [N/A]\n\
+             Bar, 4096, 4000, GPU-c\nN/A, [N/A], [N/A], [N/A], [N/A]\n\n",
         );
-        assert_eq!(g.len(), 2);
-        assert_eq!((g[0].vram_total_mb, g[0].vram_free_mb), (12282, 615));
-        assert_eq!(g[1].name, "Foo, Inc. X1");
+        assert_eq!(g.len(), 3);
+        assert_eq!((g[0].gpu.vram_total_mb, g[0].gpu.vram_free_mb), (12282, 615));
+        assert_eq!((g[1].gpu.name.as_str(), g[1].uuid.as_str()), ("Foo, Inc. X1", "GPU-b"));
+        assert_eq!((g[2].gpu.name.as_str(), g[2].uuid.as_str()), ("Bar", "GPU-c"));
+        // Not known to be too old, so it is tried.
+        assert!(g.iter().all(|c| c.gpu.cuda && !c.gpu.old));
+    }
+    #[test]
+    fn cards_that_pytorch_no_longer_supports() {
+        let of = |s: &str| parse_smi(s);
+        let gtx10 = "NVIDIA GeForce GTX 1080 Ti, 11264, 11000, GPU-old, 6.1";
+        for (line, old) in [
+            (gtx10, true),
+            ("NVIDIA TITAN V, 12288, 12000, GPU-v, 7.0", true),
+            ("NVIDIA GeForce GTX 1650, 4096, 4000, GPU-t, 7.5", false),
+            ("NVIDIA GeForce RTX 5090, 32607, 32000, GPU-n, 12.0", false),
+        ] {
+            let g = of(line);
+            assert_eq!((g[0].gpu.old, g[0].gpu.cuda), (old, !old), "{line}");
+        }
+        let one: Vec<GpuInfo> = of(gtx10).into_iter().map(|c| c.gpu).collect();
+        assert_eq!(recommend_tier(&one, 16_000, 8), ModelTier::Light, "the processor does it");
+        assert_eq!(main_gpu(&one), None);
+        assert_eq!(choose(&of(gtx10)), None);
+
+        // The newer card is used, although the older one is larger and faster.
+        let both = of(&format!("{gtx10}\nNVIDIA GeForce GTX 1650, 4096, 4000, GPU-t, 7.5"));
+        assert_eq!(choose(&both).as_deref(), Some("GPU-t"));
+        let gpus: Vec<GpuInfo> = both.into_iter().map(|c| c.gpu).collect();
+        assert_eq!(main_gpu(&gpus).unwrap().vram_total_mb, 4096);
+        assert_eq!(recommend_tier(&gpus, 16_000, 8), ModelTier::Standard);
+        // With a single card there is nothing to choose.
+        assert_eq!(choose(&of("NVIDIA GeForce GTX 1650, 4096, 4000, GPU-t, 7.5")), None);
     }
     #[test]
     fn volumes() {
@@ -260,7 +363,7 @@ mod tests {
     fn versions_understand_each_other() {
         let old = r#"{"name":"RTX","vram_total_mb":8192,"vram_free_mb":1,"cuda":true}"#;
         let g: GpuInfo = serde_json::from_str(old).unwrap();
-        assert!(g.cuda && !g.mps);
+        assert!(g.cuda && !g.mps && !g.old);
         let new = serde_json::to_value(apple_gpu("15.0", "Apple M4", 16_384, 0)).unwrap();
         assert_eq!((&new["cuda"], &new["mps"]), (&false.into(), &true.into()));
     }

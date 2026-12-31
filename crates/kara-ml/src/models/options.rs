@@ -38,7 +38,10 @@ impl Manifest {
         // The worker without a graphics card would take hours, which is what the native engine is
         // for.
         if m.engine() == EngineKind::Worker {
-            let Some(have) = gpu_mb(hw) else { return Some(ModelBlock::NoGpu) };
+            let Some(have) = gpu_mb(hw) else {
+                let old = hw.gpus.iter().any(|g| g.old);
+                return Some(if old { ModelBlock::OldGpu } else { ModelBlock::NoGpu });
+            };
             let need = (m.vram_mb + SYSTEM_VRAM_MB)
                 .max(m.vram_to_start() + crate::worker::RESERVE_MB + DESKTOP_VRAM_MB);
             if m.vram_mb > 0 && need > have {
@@ -246,6 +249,7 @@ mod tests {
                 vram_free_mb: v,
                 cuda: true,
                 mps: false,
+                old: false,
             })
             .collect();
         with_gpus(gpus, ram_mb, threads)
@@ -259,6 +263,7 @@ mod tests {
             vram_free_mb,
             cuda: false,
             mps: true,
+            old: false,
         };
         with_gpus(vec![g], ram_mb, 8)
     }

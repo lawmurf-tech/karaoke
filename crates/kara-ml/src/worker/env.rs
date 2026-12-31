@@ -506,6 +506,11 @@ impl Launcher for PythonLauncher {
             cmd.env("KARAOKE_FFMPEG", f);
         }
         cmd.envs(device_env(self.0.accelerator()).iter().copied());
+        if self.0.accelerator() == Accelerator::Cuda
+            && let Some(id) = crate::hardware::chosen_card().await
+        {
+            cmd.env("CUDA_VISIBLE_DEVICES", id);
+        }
         crate::crt::share(&mut cmd);
         // The caller cancels by dropping this.
         let child = held::retry(

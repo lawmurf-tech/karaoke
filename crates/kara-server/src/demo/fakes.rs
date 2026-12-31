@@ -1300,6 +1300,7 @@ impl ModelService for DemoModels {
                 vram_free_mb: 9_100,
                 cuda: true,
                 mps: false,
+                old: false,
             }],
             disk_free_gb: 220.0,
             recommended_tier: ModelTier::Max,

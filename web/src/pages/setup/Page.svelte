@@ -128,6 +128,7 @@
     wrong = $state<string | null>(null),
     taken = $state(false);
   let hw = $state.raw<HardwareInfo | null>(null),
+    card = $derived(hw?.gpus.find((g) => g.cuda || g.mps) ?? hw?.gpus[0]),
     hwFailed = $state(false),
     opt = $state.raw<ModelOptions | null>(null),
     plans = $state.raw<Partial<Record<Local, DownloadPlan>>>({}),
@@ -771,11 +772,13 @@
           )}
           <p class="hw num" role="status">
             {#if hw}<span>
-                {hw.gpus[0]
-                  ? t('setup.model.gpu', {
-                      name: hw.gpus[0].name,
-                      gb: Math.round(hw.gpus[0].vram_total_mb / 1024),
-                    })
+                {card
+                  ? card.old
+                    ? t('setup.model.oldgpu', { name: card.name })
+                    : t('setup.model.gpu', {
+                        name: card.name,
+                        gb: Math.round(card.vram_total_mb / 1024),
+                      })
                   : t('setup.model.nogpu')}
               </span><span>{t('setup.model.ram', { n: Math.round(hw.ram_mb / 1024) })}</span><span>
                 {t('setup.model.disk', { n: Math.round(hw.disk_free_gb * 1.073741824) })}

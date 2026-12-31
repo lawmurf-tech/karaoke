@@ -2,10 +2,13 @@
 
 export type GpuInfo = { name: string, vram_total_mb: number, vram_free_mb: number, 
 /**
- * An NVIDIA card with CUDA. 
+ * An NVIDIA card with CUDA that is new enough for the models. 
  */
 cuda: boolean, 
 /**
  * The GPU of a Mac with Apple silicon. Its memory is a share of the RAM. 
  */
-mps: boolean, };
+mps: boolean, 
+/** An NVIDIA card from before the GTX 16 and RTX 20 series. PyTorch no longer supports it,
+        so the processor does the work. */
+old: boolean, };

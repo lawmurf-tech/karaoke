@@ -75,6 +75,7 @@ export default {
     failed: 'ハードウェアを検出できません。手動で選択してください。',
     gpu: '{name}、{gb} GB',
     nogpu: '専用GPUなし',
+    oldgpu: '{name}はモデルに対応していないため、CPUで実行します',
     title_away: '再生用ツールのダウンロード',
     hint_away: '新しい曲は別のPCが処理するため、このPCにモデルは不要です。',
     away: '再生と検索に使うツールは必要です。',

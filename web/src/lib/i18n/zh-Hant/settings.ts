@@ -568,6 +568,7 @@ export default {
     vram: '{total} GB，目前可用 {free} GB',
     no_gpu: '沒有偵測到可用的顯示卡，會以處理器執行。',
     cores: '{n} 核心 {t} 執行緒',
+    old_gpu: '{name} 太舊，現在的模型不支援，會改用處理器執行。GTX 16、RTX 20 系列以後的顯示卡才能使用。',
     busy: '顯示卡目前被其他程式佔用。匯入會等到有足夠記憶體再開始。',
     hw_failed: '無法偵測硬體。',
     fast: { l: '快速', h: '處理最快，伴奏可能殘留一點人聲。' },
@@ -582,6 +583,7 @@ export default {
     advanced: '進階選項',
     advanced_h: '個別指定模型、顯示卡記憶體與下載來源。',
     block: {
+      old_gpu: '需要 GTX 16、RTX 20 系列以後的 NVIDIA 顯示卡',
       no_gpu: '需要支援 CUDA 的 NVIDIA 顯示卡，或搭載 Apple 晶片、macOS 14 以上的 Mac',
       vram: '需要 {need} GB 顯示卡記憶體，這台有 {have} GB',
       ram: '需要 {need} GB 記憶體，這台有 {have} GB',

@@ -575,6 +575,7 @@ export default {
     vram: '{total} GB，当前可用 {free} GB',
     no_gpu: '没有检测到可用的显卡，会用处理器运行。',
     cores: '{n} 核 {t} 线程',
+    old_gpu: '{name} 太旧，现在的模型不支持，会改用处理器运行。GTX 16、RTX 20 系列以后的显卡才能使用。',
     busy: '显卡当前被其他程序占用。导入会等到有足够显存再开始。',
     hw_failed: '无法检测硬件。',
     fast: { l: '快速', h: '处理最快，伴奏可能残留一点人声。' },
@@ -589,6 +590,7 @@ export default {
     advanced: '高级选项',
     advanced_h: '单独指定模型、显存和下载来源。',
     block: {
+      old_gpu: '需要 GTX 16、RTX 20 系列以后的 NVIDIA 显卡',
       no_gpu: '需要支持 CUDA 的 NVIDIA 显卡，或搭载 Apple 芯片、macOS 14 及以上的 Mac',
       vram: '需要 {need} GB 显存，本机有 {have} GB',
       ram: '需要 {need} GB 内存，本机有 {have} GB',

@@ -69,6 +69,7 @@ export default {
     failed: '無法偵測硬體，請自行選擇。',
     gpu: '{name}，{gb} GB',
     nogpu: '沒有獨立顯示卡',
+    oldgpu: '{name} 太舊，模型不支援，會以處理器執行',
     title_away: '下載播放工具',
     hint_away: '新歌由另一台電腦處理，這台不需要模型。',
     away: '仍需要播放與搜尋用的工具。',

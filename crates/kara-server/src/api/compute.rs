@@ -65,7 +65,7 @@ pub async fn status(
 ) -> ApiResult<Json<ComputeStatus>> {
     let hw = app.services.models.hardware().await.ok();
     let (parallel, tier) = app.remote.capacity(hw.as_ref().map(|h| h.recommended_tier)).await;
-    let gpu = hw.and_then(|h| h.gpus.into_iter().next()).map(|g| g.name);
+    let gpu = hw.and_then(|h| h.gpus.into_iter().find(|g| g.cuda || g.mps)).map(|g| g.name);
     let jobs: Vec<ImportJob> =
         app.services.imports.jobs().await.into_iter().filter(active).collect();
     let busy = Some(

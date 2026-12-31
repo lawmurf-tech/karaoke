@@ -759,6 +759,7 @@ export default {
     vram: '{total} GB、空き{free} GB',
     no_gpu: '使用できるGPUが見つかりません。CPUで実行します。',
     cores: '{n}コア {t}スレッド',
+    old_gpu: '{name}は現在のモデルに対応していないため、CPUで実行します。GTX 16シリーズ、RTX 20シリーズ以降に対応しています。',
     busy: 'GPUをほかのアプリが使用しています。十分なメモリが空くまで、曲の追加は待機します。',
     hw_failed: 'ハードウェアを検出できません。',
     fast: { l: '高速', h: '最も速く処理できますが、伴奏にボーカルが少し残ることがあります。' },
@@ -779,6 +780,7 @@ export default {
     advanced: '詳細設定',
     advanced_h: 'モデル、GPUメモリ、ダウンロード元を個別に指定します。',
     block: {
+      old_gpu: 'GTX 16シリーズ、RTX 20シリーズ以降のNVIDIA製GPUが必要',
       no_gpu: 'CUDA対応のNVIDIA製GPU、またはAppleシリコン搭載でmacOS 14以降のMacが必要',
       vram: 'GPUメモリ{need} GBが必要、このPCは{have} GB',
       ram: 'メモリ{need} GBが必要、このPCは{have} GB',

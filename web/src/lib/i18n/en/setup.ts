@@ -76,6 +76,7 @@ export default {
     failed: 'Couldn’t check the hardware. Choose an option yourself.',
     gpu: '{name}, {gb} GB',
     nogpu: 'No dedicated GPU',
+    oldgpu: '{name} is too old for the models, so the CPU does the work',
     title_away: 'Download playback tools',
     hint_away: 'Another computer processes new songs, so this one doesn’t need models.',
     away: 'The playback and search tools are still needed.',

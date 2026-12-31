@@ -3,6 +3,7 @@
   import Button from '@/lib/ui/Button.svelte';
   import { models } from './modelStore.svelte';
   const hw = $derived(models.hw),
+    tooOld = $derived(hw?.gpus.some((g) => g.cuda) ? undefined : hw?.gpus.find((g) => g.old)),
     gb = (mb: number) => (mb / 1024).toFixed(mb < 10240 ? 1 : 0);
 </script>
 
@@ -27,7 +28,8 @@
     <dt>{t('settings.models.disk')}</dt>
     <dd class="num">{Math.round(hw.disk_free_gb * 1.073741824)} GB</dd>
   </dl>
-  {#if hw.gpus.some((g) => !g.mps && g.vram_free_mb < g.vram_total_mb * 0.35)}<p class="warn">
+  {#if tooOld}<p class="warn">{t('settings.models.old_gpu', { name: tooOld.name })}</p>{/if}
+  {#if hw.gpus.some((g) => g.cuda && g.vram_free_mb < g.vram_total_mb * 0.35)}<p class="warn">
       {t('settings.models.busy')}
     </p>{/if}
 {:else if models.hwError}<p class="warn">

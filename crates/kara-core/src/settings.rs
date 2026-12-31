@@ -942,11 +942,15 @@ model! {
         pub name: String,
         pub vram_total_mb: u32,
         pub vram_free_mb: u32,
-        /** An NVIDIA card with CUDA. */
+        /** An NVIDIA card with CUDA that is new enough for the models. */
         pub cuda: bool,
         /** The GPU of a Mac with Apple silicon. Its memory is a share of the RAM. */
         #[serde(default)]
         pub mps: bool,
+        /** An NVIDIA card from before the GTX 16 and RTX 20 series. PyTorch no longer supports it,
+        so the processor does the work. */
+        #[serde(default)]
+        pub old: bool,
     }
 }
 model! {
@@ -977,6 +981,8 @@ model! {
     pub union ModelBlock {
         /// Neither an NVIDIA graphics card with CUDA support nor a Mac with Apple silicon.
         NoGpu,
+        /// There is an NVIDIA graphics card, but it is too old, see `GpuInfo::old`.
+        OldGpu,
         Vram {
             need_mb: u32,
             have_mb: u32,

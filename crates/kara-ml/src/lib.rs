@@ -19,7 +19,9 @@ pub use crt::crt_missing;
 pub use engine::*;
 pub use error::{MlError, Result, is_disk_full};
 pub use gate::{GateConfig, GpuGate, GpuPermit, SystemVram, VramProbe};
-pub use hardware::{detect_hardware, disk_free_bytes, query_gpus, recommend_tier, supports_links};
+pub use hardware::{
+    detect_hardware, disk_free_bytes, effective_tier, query_gpus, recommend_tier, supports_links,
+};
 pub use models::ModelStore;
 pub use router::Router;
 pub use titles::{TitleAnswer, TitleQuestion, TitleReader};

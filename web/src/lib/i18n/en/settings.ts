@@ -785,6 +785,7 @@ export default {
     vram: '{total} GB, {free} GB free',
     no_gpu: 'No supported GPU found. The CPU will be used.',
     cores: '{n} {n|core|cores}, {t} {t|thread|threads}',
+    old_gpu: '{name} is too old for the current models, so the CPU does the work. A GTX 16, an RTX 20 or newer is supported.',
     busy: 'Other apps are using the GPU. Imports will wait until there’s enough memory.',
     hw_failed: 'Couldn’t check the hardware.',
     fast: { l: 'Fast', h: 'Quickest. A little of the vocals may remain in the instrumental.' },
@@ -806,6 +807,7 @@ export default {
     advanced: 'Advanced options',
     advanced_h: 'Individual models, GPU memory and download source.',
     block: {
+      old_gpu: 'Needs a GTX 16, an RTX 20 or a newer NVIDIA GPU',
       no_gpu: 'Needs an NVIDIA GPU with CUDA, or a Mac with Apple silicon and macOS 14 or later',
       vram: 'Needs {need} GB of GPU memory, this computer has {have} GB',
       ram: 'Needs {need} GB of memory, this computer has {have} GB',

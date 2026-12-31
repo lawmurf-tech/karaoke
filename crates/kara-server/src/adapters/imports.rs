@@ -841,9 +841,7 @@ impl ModelService for Importer {
         if let Some(t) = r.tier {
             c.tier = t;
         }
-        if c.tier == ModelTier::Auto {
-            c.tier = self.core().engine.hardware().recommended_tier;
-        }
+        c.tier = kara_ml::effective_tier(c.tier, self.core().engine.hardware());
         if let Some(l) = r.languages {
             c.languages = l;
         }
