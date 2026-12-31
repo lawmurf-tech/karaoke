@@ -165,6 +165,10 @@ model! {
         /// needs. null decides automatically from the model.
         #[serde(default)]
         pub start_vram_mb: Option<u32>,
+        /// The models never use more of the graphics memory than this. null leaves the choice to
+        /// them.
+        #[serde(default)]
+        pub max_vram_mb: Option<u32>,
         pub wait_for_vram: bool,
         pub parallel_jobs: u8,
         /// Hugging Face mirror URL.
@@ -173,6 +177,10 @@ model! {
         /// and the full vocals are used to recognize lyrics and melody.
         #[serde(default = "on")]
         pub split_backing: bool,
+        /// Separate in pieces of 8 seconds: faster and with less memory, but a little less clean.
+        /// The tier `Standard` always does.
+        #[serde(default)]
+        pub short_pieces: bool,
         /// Use a small language model to read the title and artist from the video title. When off,
         /// it is neither downloaded nor used, and only rules apply.
         #[serde(default = "on")]
@@ -895,6 +903,8 @@ impl AppSettings {
                 languages: languages(),
                 overrides: BTreeMap::new(),
                 start_vram_mb: None,
+                max_vram_mb: None,
+                short_pieces: false,
                 wait_for_vram: true,
                 parallel_jobs: 1,
                 mirror: None,
@@ -969,11 +979,55 @@ model! {
     }
 }
 model! {
-    /// Preset combinations of processing options.
+    /// Preset combinations of processing options, from the fastest to the most accurate.
     pub enum PresetId {
-        Fast,
+        Fastest,
+        Faster,
         Balanced,
+        Fine,
         Best,
+    }
+}
+model! {
+    pub enum StepId {
+        Separation,
+        Backing,
+        Lyrics,
+        Timing,
+        Pitch,
+        /// Reading, converting and writing files, and starting the programs.
+        Other,
+    }
+}
+model! {
+    pub struct StepRun {
+        /// Used when at least this much graphics memory may be used.
+        pub vram_mb: u32,
+        pub seconds: f32,
+    }
+}
+model! {
+    /// One step of a preset, for a song of four minutes.
+    pub struct PresetStep {
+        pub id: StepId,
+        /// How good the models for this step are; 0 is the lightest choice.
+        pub level: u8,
+        /// The less memory, the smaller the batches and the longer it takes. Largest first; the last
+        /// one also stands for everything below it.
+        pub runs: Vec<StepRun>,
+    }
+}
+model! {
+    /// How the processing times were estimated.
+    pub enum SpeedBasis {
+        /// Not at all: the seconds are those of the test machine.
+        Unknown,
+        /// From the name of the graphics card.
+        Guess,
+        /// From a short test on this computer.
+        Test,
+        /// From songs that were processed here.
+        Songs,
     }
 }
 model! {
@@ -1000,17 +1054,19 @@ model! {
     }
 }
 model! {
-    /// When selected, saves `tier`, `overrides` and `split_backing` into the settings. The content
-    /// differs with the hardware.
+    /// When selected, saves `tier`, `overrides`, `split_backing` and `short_pieces` into the
+    /// settings. The content differs with the hardware.
     pub struct ModelPreset {
         pub id: PresetId,
         pub tier: ModelTier,
         pub overrides: BTreeMap<String, String>,
         pub split_backing: bool,
+        pub short_pieces: bool,
         pub bytes: f64,
-        pub vram_mb: u32,
-        /// Seconds to process a four-minute song on the test machine.
-        pub seconds: Option<u32>,
+        /// Graphics memory without which it cannot start. 0 on the processor.
+        pub need_mb: u32,
+        pub steps: Vec<PresetStep>,
+        /// Whatever `max_vram_mb` says: the page has both next to each other.
         pub blocked: Option<ModelBlock>,
         pub recommended: bool,
     }
@@ -1036,6 +1092,11 @@ model! {
         pub vram_mb: u32,
         /// The current settings cannot run on this machine.
         pub blocked: Option<ModelBlock>,
+        /// What the models can have of the memory of the NVIDIA card. null on other computers.
+        pub vram_usable_mb: Option<u32>,
+        /// More than this makes nothing faster.
+        pub vram_most_mb: u32,
+        pub speed: SpeedBasis,
     }
 }
 model! {

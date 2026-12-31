@@ -163,6 +163,7 @@ export function systemMock({ info, me, profiles, songs, jobs, hits }: World) {
       parallel_jobs: 1,
       mirror: null,
       split_backing: true,
+      short_pieces: false,
       read_titles: true,
       compute_hosts: [],
       prefer_hosts: true,
@@ -575,6 +576,8 @@ export function systemMock({ info, me, profiles, songs, jobs, hits }: World) {
       }),
     700,
   );
+  /** `?card=4` for a smaller graphics card */
+  const gb = Number(new URLSearchParams(location.search).get('card') || 12);
   const hw: HardwareInfo = {
     os: 'Windows 11',
     cpu: 'Intel Core i7-14700K',
@@ -585,11 +588,14 @@ export function systemMock({ info, me, profiles, songs, jobs, hits }: World) {
       ? []
       : [
           {
-            name: 'NVIDIA GeForce RTX 4070 SUPER',
-            vram_total_mb: 12282,
+            name:
+              { 4: 'NVIDIA GeForce GTX 1650', 6: 'NVIDIA GeForce RTX 3050' }[gb] ??
+              'NVIDIA GeForce RTX 4070 SUPER',
+            vram_total_mb: gb * 1024 - 6,
             vram_free_mb: 1190,
             cuda: true,
             mps: false,
+            old: false,
           },
         ],
     disk_free_gb: 214,
@@ -1033,6 +1039,8 @@ export function systemMock({ info, me, profiles, songs, jobs, hits }: World) {
         tier: AppSettings['models']['tier'];
         overrides?: Record<string, string>;
         split_backing?: boolean;
+        short_pieces?: boolean;
+        max_vram_mb?: number;
         languages?: AppSettings['models']['languages'];
       };
       cur = apply(withScene({ ...cur, scenario: b.scenario }, b.scenario, preset(b.scenario)), {
@@ -1041,6 +1049,8 @@ export function systemMock({ info, me, profiles, songs, jobs, hits }: World) {
           tier: b.tier,
           ...(b.overrides ? { overrides: b.overrides } : {}),
           ...(b.split_backing === undefined ? {} : { split_backing: b.split_backing }),
+          short_pieces: b.short_pieces ?? false,
+          max_vram_mb: b.max_vram_mb ?? null,
           ...(b.languages ? { languages: b.languages } : {}),
         },
       } as Patch<AppSettings>);
@@ -1098,7 +1108,13 @@ export function systemMock({ info, me, profiles, songs, jobs, hits }: World) {
       await new Promise((r) => setTimeout(r, 200));
       return mockPlan(models, extra, cur.models, hw.recommended_tier, (body ?? {}) as PlanRequest);
     }
-    if (p === '/models/options') return mockOptions(models, cur.models, hw);
+    if (p === '/models/options')
+      return mockOptions(
+        models,
+        cur.models,
+        hw,
+        !setup ? 'songs' : flag('nogpu') ? 'unknown' : 'guess',
+      );
     if (p === '/models/python-env/repair') {
       if (flag('busy')) throw fail('conflict', 409);
       Object.assign(

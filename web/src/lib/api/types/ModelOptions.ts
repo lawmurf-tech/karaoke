@@ -3,6 +3,7 @@ import type { ModelBlock } from "./ModelBlock";
 import type { ModelChoice } from "./ModelChoice";
 import type { ModelPreset } from "./ModelPreset";
 import type { PresetId } from "./PresetId";
+import type { SpeedBasis } from "./SpeedBasis";
 
 /**
  * The processing options this host can choose, and the requirements of the current settings.
@@ -19,4 +20,12 @@ choices: { [key in string]: Array<ModelChoice> }, bytes: number, vram_mb: number
 /**
  * The current settings cannot run on this machine.
  */
-blocked?: ModelBlock | null, };
+blocked?: ModelBlock | null, 
+/**
+ * What the models can have of the memory of the NVIDIA card. null on other computers.
+ */
+vram_usable_mb?: number | null, 
+/**
+ * More than this makes nothing faster.
+ */
+vram_most_mb: number, speed: SpeedBasis, };

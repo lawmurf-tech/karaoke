@@ -8,6 +8,8 @@ import type {
   ModelTier,
   PlanItem,
   PlanRequest,
+  PresetStep,
+  SpeedBasis,
 } from '@/lib/api';
 
 type Real = 'max' | 'standard';
@@ -129,6 +131,7 @@ export function mockOptions(
   models: ModelInfo[],
   saved: AppSettings['models'],
   hw: HardwareInfo,
+  speed: SpeedBasis,
 ): ModelOptions {
   const gpu = !!hw.gpus.length,
     tier = saved.tier === 'auto' ? hw.recommended_tier : saved.tier,
@@ -136,38 +139,87 @@ export function mockOptions(
     size = (s: AppSettings['models']) => all(s).reduce((n, i) => n + i.bytes, 0),
     vram = (s: AppSettings['models']) =>
       Math.max(0, ...all(s).map((i) => models.find((m) => m.id === i.id)?.vram_mb ?? 0));
+  const card = hw.gpus[0]?.vram_total_mb ?? 0,
+    usable = card - 1068;
+  const step = (id: PresetStep['id'], level: number, ...runs: [number, number][]): PresetStep => ({
+    id,
+    level,
+    runs: runs.map(([vram_mb, seconds]) => ({ vram_mb, seconds })),
+  });
+  const steps = (id: ModelPreset['id'], short: boolean): PresetStep[] => {
+    const heavy = id === 'fine' || id === 'best',
+      kim = id === 'fastest' || id === 'faster';
+    if (!gpu)
+      return [
+        step('separation', kim ? (id === 'faster' ? 1 : 0) : 2, [0, id === 'faster' ? 420 : 230]),
+        step('backing', 0, [0, 300]),
+        step('lyrics', 0, [0, 60]),
+        step('timing', 0, [0, 30]),
+        step('pitch', 0, [0, 5]),
+        step('other', 0, [0, 9.8]),
+      ];
+    return [
+      step('separation', kim ? 0 : short ? 1 : 2, [0, kim ? 11.3 : short ? 22.9 : 29.3]),
+      step('backing', short ? 0 : 1, [0, short ? 12.8 : 14.7]),
+      heavy
+        ? step('lyrics', 1, [5600, 27.7], [5100, 29.2], [0, 32])
+        : step('lyrics', 0, [3200, 20.1], [2700, 21.7], [2250, 22.9], [0, 24.6]),
+      step('timing', id === 'fastest' ? 0 : 1, [0, id === 'fastest' ? 7.2 : 7.7]),
+      step('pitch', id === 'fastest' ? 0 : 1, [0, id === 'fastest' ? 11.6 : 16]),
+      step('other', 0, [0, 9.8]),
+    ];
+  };
+  const small = Object.fromEntries(
+    Object.entries(PICK.standard)
+      .filter(([k]) => k.startsWith('asr.'))
+      .map(([k, v]) => [k, v[0]]),
+  );
+  const best = !gpu ? 'fastest' : card >= 9800 ? 'best' : 'balanced';
   const of = (
     id: ModelPreset['id'],
     t: ModelTier,
     overrides: Record<string, string>,
-    split_backing: boolean,
+    short_pieces: boolean,
+    need: number,
   ): ModelPreset => {
-    const s = { ...saved, tier: t, overrides, split_backing };
+    const s = { ...saved, tier: t, overrides, split_backing: true };
     return {
       id,
       tier: t,
       overrides,
-      split_backing,
+      split_backing: true,
+      short_pieces,
       bytes: t === 'light' ? 1.3e9 : size(s),
-      vram_mb: vram(s),
-      seconds: null,
-      blocked: id === 'best' && !gpu ? { type: 'no_gpu' } : null,
-      recommended: id === (gpu ? (hw.recommended_tier === 'max' ? 'best' : 'balanced') : 'fast'),
+      need_mb: gpu ? need : 0,
+      steps: steps(id, short_pieces || id === 'fastest'),
+      blocked:
+        !gpu && t !== 'light'
+          ? { type: 'no_gpu' }
+          : gpu && need > usable
+            ? { type: 'vram', need_mb: need + 1068, have_mb: card }
+            : null,
+      recommended: id === best,
     };
   };
   const presets = [
-    of('fast', gpu ? 'standard' : 'light', gpu ? { separation: 'htdemucs-ft-vocals' } : {}, true),
+    of('fastest', gpu ? 'standard' : 'light', {}, false, 2100),
     of(
-      'balanced',
-      gpu ? 'standard' : 'light',
-      gpu ? {} : { separation: 'melband-roformer-kim-onnx' },
-      true,
+      'faster',
+      gpu ? 'max' : 'light',
+      gpu
+        ? { ...small, separation: 'mel-roformer-kim' }
+        : { separation: 'melband-roformer-kim-onnx' },
+      gpu,
+      2200,
     ),
-    of('best', 'max', {}, true),
+    of('balanced', 'max', small, true, 2200),
+    of('fine', 'max', {}, true, 4800),
+    of('best', 'max', {}, false, 4800),
   ];
   const same = (p: ModelPreset) =>
     p.tier === tier &&
     p.split_backing === saved.split_backing &&
+    p.short_pieces === saved.short_pieces &&
     JSON.stringify(p.overrides) === JSON.stringify(saved.overrides);
   const choices = Object.fromEntries(
     Object.keys(mockPlan(models, [], saved, tier, {}).defaults)
@@ -198,6 +250,9 @@ export function mockOptions(
     bytes: size(saved),
     vram_mb: vram(saved),
     blocked: null,
+    vram_usable_mb: gpu ? usable : null,
+    vram_most_mb: 5632,
+    speed,
   });
 }
 export const mockExtra = (setup: boolean): PlanItem[] =>

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { AppSettings, HardwareInfo, ModelPreset } from '@/lib/api';
-import { blockText, patchOf, picks, vramLine } from './options';
+import { blockText, patchOf, picks } from './options';
 import { apply } from './patch';
 
 const hw = (mb?: number, tier = 'max') =>
@@ -9,12 +9,14 @@ const hw = (mb?: number, tier = 'max') =>
     gpus: mb ? [{ name: 'g', vram_total_mb: mb, vram_free_mb: mb, cuda: true }] : [],
   }) as unknown as HardwareInfo;
 const preset = (x: Partial<ModelPreset>): ModelPreset => ({
-  id: 'fast',
+  id: 'fastest',
   tier: 'standard',
   overrides: {},
   split_backing: true,
   bytes: 0,
-  vram_mb: 0,
+  short_pieces: false,
+  need_mb: 0,
+  steps: [],
   blocked: null,
   recommended: false,
   ...x,
@@ -30,6 +32,7 @@ test('選預設會清掉原本個別指定的模型', () => {
   expect(s.models).toEqual({
     tier: 'standard',
     split_backing: false,
+    short_pieces: false,
     overrides: { separation: 'fast' },
   });
 });
@@ -41,19 +44,10 @@ test('建議的預設存成自動', () => {
     'standard',
   );
 });
-test('Mac 的顯示卡記憶體也算在內', () => {
-  const mac = { gpus: [{ name: 'Apple M2', vram_total_mb: 10922, vram_free_mb: 0, mps: true }] };
-  expect(vramLine(5500, mac as unknown as HardwareInfo)).toBe(
-    '顯示卡記憶體需要 5.4 GB，這台有 11 GB。',
-  );
-});
 test('原因寫出需要多少、這台有多少', () => {
   expect(blockText({ type: 'vram', need_mb: 6200, have_mb: 4096 })).toBe(
     '需要 6.1 GB 顯示卡記憶體，這台有 4.0 GB',
   );
   expect(blockText({ type: 'no_gpu' })).toContain('CUDA');
   expect(blockText({ type: 'no_gpu' })).toContain('Mac');
-  expect(vramLine(5500, hw(12282))).toBe('顯示卡記憶體需要 5.4 GB，這台有 12 GB。');
-  expect(vramLine(0, hw(12282))).toBeNull();
-  expect(vramLine(5500, hw())).toBeNull();
 });

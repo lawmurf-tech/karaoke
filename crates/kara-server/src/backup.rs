@@ -432,7 +432,7 @@ const PORTABLE: [&str; 14] = [
     "/import/confirm",
 ];
 /// Belong to this computer and its wiring, disks and network; not restored by default.
-const MACHINE: [&str; 13] = [
+const MACHINE: [&str; 15] = [
     "/scenario",
     "/scenes",
     "/start",
@@ -441,6 +441,8 @@ const MACHINE: [&str; 13] = [
     "/models/tier",
     "/models/overrides",
     "/models/start_vram_mb",
+    "/models/max_vram_mb",
+    "/models/short_pieces",
     "/models/wait_for_vram",
     "/models/parallel_jobs",
     "/models/mirror",

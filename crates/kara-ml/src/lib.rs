@@ -11,6 +11,7 @@ pub mod models;
 pub mod native;
 mod process;
 mod router;
+mod speed;
 pub mod titles;
 mod tools;
 pub mod worker;
@@ -24,6 +25,7 @@ pub use hardware::{
 };
 pub use models::ModelStore;
 pub use router::Router;
+pub use speed::Speed;
 pub use titles::{TitleAnswer, TitleQuestion, TitleReader};
 pub use tools::{StaticTools, ToolProvider};
 

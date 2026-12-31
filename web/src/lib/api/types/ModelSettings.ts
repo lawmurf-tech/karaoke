@@ -17,7 +17,12 @@ overrides: { [key in string]: string },
  * Start once the available VRAM reaches this value, even if it is below what the model
  * needs. null decides automatically from the model.
  */
-start_vram_mb?: number | null, wait_for_vram: boolean, parallel_jobs: number, 
+start_vram_mb?: number | null, 
+/**
+ * The models never use more of the graphics memory than this. null leaves the choice to
+ * them.
+ */
+max_vram_mb?: number | null, wait_for_vram: boolean, parallel_jobs: number, 
 /**
  * Hugging Face mirror URL.
  */
@@ -27,6 +32,11 @@ mirror?: string | null,
  * and the full vocals are used to recognize lyrics and melody.
  */
 split_backing: boolean, 
+/**
+ * Separate in pieces of 8 seconds: faster and with less memory, but a little less clean.
+ * The tier `Standard` always does.
+ */
+short_pieces: boolean, 
 /**
  * Use a small language model to read the title and artist from the video title. When off,
  * it is neither downloaded nor used, and only rules apply.

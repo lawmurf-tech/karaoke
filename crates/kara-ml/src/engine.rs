@@ -289,6 +289,8 @@ pub trait MlEngine: Send + Sync {
     /// Changed settings. An engine without choices ignores them.
     fn configure(&self, _: &kara_core::ModelSettings) {}
     async fn capabilities(&self) -> Capabilities;
+    /// A stage of an import took `ms`, without any waiting, for a song of `song_ms`.
+    fn finished(&self, _stage: &str, _ms: f32, _song_ms: u32) {}
     async fn separate(&self, req: SeparateRequest, ctx: &TaskCtx) -> Result<SeparateOutput>;
     /// The model for [`Self::split_voices`] if it could run here but is not installed. Nothing ever
     /// waits for it.

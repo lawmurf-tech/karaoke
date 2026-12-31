@@ -35,6 +35,7 @@ from .manifest import entry
 from .nvml import free_bytes
 
 log = logging.getLogger("kara.runtime")
+CONTEXT_MB = 200  # what CUDA takes on the card beside the memory that PyTorch counts
 RESERVE_MB = int(
     os.environ.get("KARAOKE_VRAM_RESERVE_MB") or 768
 )  # left free for the desktop and playback
@@ -152,7 +153,7 @@ class Runtime:
 
     def device(self, model_id: str, params: dict, ctx: Ctx) -> str:
         """`cuda`, `mps` or `cpu`. params: device = auto|cuda|mps|cpu, wait_vram_s = how long to wait
-        for memory, force_vram = start however little is free."""
+        for memory, force_vram = start however little is free, vram_limit_mb = never use more."""
         want = params.get("device") or "auto"
         if want not in ("auto", "cuda", "mps", "cpu"):
             raise InvalidInput(f"unknown device: {want}")
@@ -165,8 +166,9 @@ class Runtime:
             return self._apple(model_id, least or need)
         loaded = self._models.get(model_id)
         least, force = least or need, bool(params.get("force_vram"))
+        most = int(params.get("vram_limit_mb") or 0)
         if loaded is not None and loaded.device == "cuda":
-            self._limit(0, least)  # other programs may have come or gone since it was loaded
+            self._limit(0, least, most)  # other programs may have come or gone since it was loaded
             return "cuda"
         if self._family and self._family != entry(model_id)["family"]:
             self.unload()
@@ -177,7 +179,7 @@ class Runtime:
                 self.unload()  # smaller models of the same family
                 continue
             if free >= least or force:
-                self._limit(least)
+                self._limit(least, most=most)
                 return "cuda"
             if time.monotonic() >= limit or least > total:
                 raise GpuOutOfMemory(
@@ -224,19 +226,22 @@ class Runtime:
         """Keeps a model away from the Apple GPU for as long as the process runs."""
         self._distrusted.add(model_id)
 
-    def _limit(self, more: int, least: int = 0) -> None:
+    def _limit(self, more: int, least: int = 0, most: int = 0) -> None:
         """A hard limit from what is free now: running out below it is recoverable, a full card upsets other programs.
 
         Work that comes in batches shrinks them to fit. The reserve is left alone unless the model then does not fit.
         If the user wants to start with too little, Windows moves memory of other programs out of the way.
         `more` is what the next model needs besides those that are loaded, `least` what a loaded one needs in all.
+        `most` is what the user allows, including what CUDA itself takes. No model is chosen that needs more.
         """
         t = torch()
         free, total = self.vram()
         held = t.cuda.memory_allocated() >> 20
-        t.cuda.set_per_process_memory_fraction(
-            min(1.0, max(free - RESERVE_MB + held, more + held, least) / total)
-        )
+        need = max(more + held, least)
+        room = max(free - RESERVE_MB + held, need)
+        if most:
+            room = min(room, max(most - CONTEXT_MB, need))
+        t.cuda.set_per_process_memory_fraction(min(1.0, room / total))
 
     # -- models ----------------------------------------------------------
     def get(self, model_id: str, device: str, load: Callable[[str], Any], ctx: Ctx) -> Any:

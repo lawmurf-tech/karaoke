@@ -91,6 +91,7 @@ export const SECTIONS: Section[] = [
     icon: Boxes,
     items: [
       'hardware',
+      'process',
       'tier',
       'languages',
       'model_folder',

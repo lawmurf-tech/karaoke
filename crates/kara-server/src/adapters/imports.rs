@@ -108,6 +108,8 @@ pub struct Importer {
     tools: Tools,
     tool_work: Arc<Mutex<HashMap<Tool, ToolWork>>>,
     env_work: Arc<Mutex<EnvWork>>,
+    /// Held while the speed of this computer is tested.
+    testing: tokio::sync::Mutex<()>,
     settings: RwLock<AppSettings>,
     pipeline: RwLock<Arc<Pipeline>>,
     on_air: RwLock<Option<kara_pipeline::OnAir>>,
@@ -138,6 +140,7 @@ impl Importer {
             tools,
             tool_work: Default::default(),
             env_work: Default::default(),
+            testing: Default::default(),
             settings: RwLock::new(s.clone()),
             on_air: RwLock::new(None),
             pipeline: RwLock::new(pipeline),
@@ -822,11 +825,11 @@ impl ModelService for Importer {
             .into())
     }
     async fn options(&self) -> SvcResult<ModelOptions> {
-        Ok(self
-            .core()
-            .models
-            .manifest()
-            .options(&self.settings().models, self.core().engine.hardware()))
+        let core = self.core();
+        let hw = core.engine.hardware();
+        let mut o = core.models.manifest().options(&self.settings().models, hw);
+        core.engine.speed().apply(&mut o, hw);
+        Ok(o)
     }
     async fn check(&self, s: &ModelSettings) -> SvcResult<()> {
         let core = self.core();
@@ -1140,13 +1143,45 @@ fn tool(id: &str) -> SvcResult<Tool> {
 impl Importer {
     /// Downloads only this model.
     fn fetch(&self, id: String) {
-        let m = self.core().models.clone();
+        let (m, me) = (self.core().models.clone(), self.me.clone());
         m.permit(std::slice::from_ref(&id));
         tokio::spawn(async move {
-            if let Err(e) = m.ensure(&id, &TaskCtx::detached()).await {
-                tracing::warn!(model = %id, error = %e, "model download did not finish");
+            match m.ensure(&id, &TaskCtx::detached()).await {
+                Ok(_) => Self::test_speed(me).await,
+                Err(e) => {
+                    tracing::warn!(model = %id, error = %e, "model download did not finish")
+                }
             }
         });
+    }
+    /// Times the models once everything is downloaded, for the estimates on the settings page. A
+    /// song always goes first: its own times then tell more.
+    async fn test_speed(me: std::sync::Weak<Self>) {
+        let Some(me) = me.upgrade() else { return };
+        let idle = || {
+            !me.core().downloading()
+                && me.env_work.lock().unwrap_or_else(|e| e.into_inner()).progress.is_none()
+                && !me.now().list().iter().any(crate::services::active)
+        };
+        let engine = me.core().engine.clone();
+        let _one = me.testing.lock().await;
+        // Only the last download that ends finds the others done.
+        if !idle() || !engine.speed_unknown().await {
+            return;
+        }
+        let ctx = TaskCtx::detached();
+        let busy = async {
+            while idle() {
+                tokio::time::sleep(Duration::from_millis(500)).await
+            }
+        };
+        tokio::select! {
+            r = engine.test_speed(&ctx) => if let Err(e) = r {
+                tracing::warn!(error = %e, "cannot test the speed of this computer")
+            },
+            _ = busy => ctx.cancel.cancel(),
+        }
+        let _ = kara_ml::MlEngine::unload(&*engine).await;
     }
     fn install_python(&self) {
         self.core().models.permit(&[downloads::PYTHON.to_string()]);
@@ -1160,6 +1195,7 @@ impl Importer {
         }
         let (env, work, tools) =
             (self.core().env.clone(), self.env_work.clone(), self.tool_work.clone());
+        let me = self.me.clone();
         tokio::spawn(async move {
             while !cancel.is_cancelled()
                 && tools
@@ -1179,13 +1215,19 @@ impl Importer {
                 }
             });
             let r = env.ensure(&ctx).await;
-            let mut w = work.lock().unwrap_or_else(|e| e.into_inner());
-            w.progress = None;
-            if let Err(e) = r
-                && !matches!(e, kara_ml::MlError::Cancelled)
+            let done = r.is_ok();
             {
-                tracing::warn!("cannot install the Python environment: {e}");
-                w.error = Some(e.code());
+                let mut w = work.lock().unwrap_or_else(|e| e.into_inner());
+                w.progress = None;
+                if let Err(e) = r
+                    && !matches!(e, kara_ml::MlError::Cancelled)
+                {
+                    tracing::warn!("cannot install the Python environment: {e}");
+                    w.error = Some(e.code());
+                }
+            }
+            if done {
+                Self::test_speed(me).await
             }
         });
     }

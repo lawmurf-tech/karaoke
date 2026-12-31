@@ -33,7 +33,7 @@ impl Eta {
             .unwrap_or_default();
         Self { file, rates: Mutex::new(rates) }
     }
-    fn key(s: Stage) -> String {
+    pub fn key(s: Stage) -> String {
         format!("{s:?}").to_lowercase()
     }
     fn rate(&self, s: Stage) -> f32 {

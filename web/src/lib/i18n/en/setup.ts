@@ -80,6 +80,8 @@ export default {
     title_away: 'Download playback tools',
     hint_away: 'Another computer processes new songs, so this one doesn’t need models.',
     away: 'The playback and search tools are still needed.',
+    none: 'Only play existing songs',
+    none_h: 'New songs can’t be imported. No models are downloaded.',
     simple: 'Simple mode only',
     simple_h: 'Just music, video and lyrics. No vocal separation, scoring or model downloads.',
     ram: '{n} GB memory',

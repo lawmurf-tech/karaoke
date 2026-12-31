@@ -6,6 +6,7 @@ pub mod options;
 pub mod plan;
 
 pub use manifest::{EngineKind, Extract, FileSpec, Manifest, ModelSpec, lang_task};
+pub(crate) use options::{on_gpu, short_pieces};
 
 use crate::{MlError, Result, TaskCtx, TaskEvent};
 use kara_core::{ErrorCode, ModelInfo, ModelState, ModelTier, NeededItem, held};

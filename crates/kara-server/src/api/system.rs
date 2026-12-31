@@ -97,6 +97,8 @@ pub struct Setup {
     tier: ModelTier,
     overrides: Option<std::collections::BTreeMap<String, String>>,
     split_backing: Option<bool>,
+    short_pieces: Option<bool>,
+    max_vram_mb: Option<u32>,
     languages: Option<Vec<Lang>>,
     setup_code: Option<String>,
 }
@@ -134,6 +136,8 @@ pub async fn setup(
     if let Some(v) = b.split_backing {
         s.models.split_backing = v;
     }
+    s.models.short_pieces = b.short_pieces.unwrap_or_default();
+    s.models.max_vram_mb = b.max_vram_mb;
     if s.models.tier != ModelTier::Auto {
         app.services.models.check(&s.models).await?;
     }
@@ -217,8 +221,10 @@ pub async fn patch_settings(
     settings::keep_pairing(&old, &mut new)?;
     settings::validate(&mut new)?;
     // Check only when changed, so a host with swapped hardware can still change other settings.
-    let picks =
-        |s: &AppSettings| (s.models.tier, s.models.overrides.clone(), s.models.split_backing);
+    let picks = |s: &AppSettings| {
+        let m = &s.models;
+        (m.tier, m.overrides.clone(), m.split_backing, m.max_vram_mb)
+    };
     if picks(&new) != picks(&old) {
         app.services.models.check(&new.models).await?;
     }

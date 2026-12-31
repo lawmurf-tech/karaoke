@@ -26,7 +26,7 @@ import { toast } from '@/lib/state/toast.svelte';
 import { lyricsTooBig } from '@/lib/ui/lyrics';
 import { canKeep, tooLong } from './allowed';
 import { readText, upload, type Picked } from './files';
-import { patchOf } from '../settings/options';
+import { patchOf, picks } from '../settings/options';
 import { store } from '../settings/store.svelte';
 import {
   guess,
@@ -553,13 +553,14 @@ class Imports {
   async smaller() {
     try {
       const [o, s] = await Promise.all([api.modelOptions(), api.settings()]),
-        { tier, overrides, split_backing } = o.presets.find((p) => p.id === 'balanced')!,
+        light = o.presets.find((x) => x.id === 'balanced')!,
+        p = picks(light, null),
         n = await api.patchSettings({
-          models: patchOf({ tier, overrides, split_backing }, s.models.overrides),
+          models: patchOf(p, s.models.overrides),
         });
       if (store.s) store.s = n;
       this.poll();
-      toast(t('import.smaller.done', { name: t('settings.models.balanced.l') }));
+      toast(t('import.smaller.done', { name: t('settings.quality.balanced.l') }));
     } catch (e) {
       toast(codeText(e), 'bad');
     }

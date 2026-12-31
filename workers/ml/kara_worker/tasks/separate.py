@@ -64,6 +64,9 @@ ARCH = {
 }
 
 
+SHORT = 352800  # samples, 8 seconds
+
+
 class Separator:
     def __init__(self, model_id: str, device: str):
         from ..nets.roformer import BandRoformer
@@ -108,13 +111,13 @@ class Separator:
                 raise ModelFailed(f"{self.id}: peak {most:.3g} from audio with {peak:.3g}")
         return y
 
-    def __call__(self, x: np.ndarray, ctx: Ctx) -> np.ndarray:
-        """x: (2, n) at 44.1 kHz -> the model's target stem, same shape. Several stems share the channels."""
+    def __call__(self, x: np.ndarray, ctx: Ctx, short: bool = False) -> np.ndarray:
+        """x: (2, n) at 44.1 kHz -> the model's target stem, same shape. Several stems share the channels.
+        `short` keeps to pieces of 8 seconds."""
         n = x.shape[1]
+        most = min(self.chunk, SHORT) if short else self.chunk
         sizes = [
-            c
-            for c in (self.chunk, 660000, 485000, 352800, 264600, 176400, 110250)
-            if c <= self.chunk
+            c for c in (self.chunk, 660000, 485000, SHORT, 264600, 176400, 110250) if c <= most
         ]
         while len(sizes) > 1 and sizes[1] >= 1.5 * n:  # no need to fill a long chunk with padding
             sizes.pop(0)
@@ -186,8 +189,8 @@ class Demucs:
         if device == "cuda" and self.net.get_providers()[0] != cuda[0]:
             log.warning("ONNX Runtime cannot use the GPU; separation runs on the CPU")
 
-    def __call__(self, x: np.ndarray, ctx: Ctx) -> np.ndarray:
-        """x: (2, n) at 44.1 kHz -> the vocals, same shape."""
+    def __call__(self, x: np.ndarray, ctx: Ctx, short: bool = False) -> np.ndarray:
+        """x: (2, n) at 44.1 kHz -> the vocals, same shape. The pieces always have the same length."""
         n, c = x.shape[1], self.CHUNK
         out, weight = np.zeros_like(x), np.zeros(n, np.float32)
         win = np.minimum(np.arange(1, c + 1), np.arange(c, 0, -1)).astype(np.float32)
@@ -266,7 +269,11 @@ def _split(rt: Runtime, model_id: str, vocals: np.ndarray, p: dict, ctx: Ctx) ->
     for wait in (p.get("wait_vram_s"), SPLIT_WAIT_S):
         try:
             return on_separator(
-                rt, model_id, {**p, "wait_vram_s": wait}, ctx, lambda net: net(vocals, ctx)
+                rt,
+                model_id,
+                {**p, "wait_vram_s": wait},
+                ctx,
+                lambda net: net(vocals, ctx, bool(p.get("short_pieces"))),
             )[0]
         except GpuOutOfMemory as e:
             log.warning("lead and backing: %s", e)
@@ -286,7 +293,7 @@ def no_lead(vocals: np.ndarray, lead: np.ndarray) -> bool:
 
 
 def separate(rt: Runtime, p: dict, ctx: Ctx) -> dict:
-    """params: input, out_dir, model?, karaoke_model?, stems?, device?, wait_vram_s?
+    """params: input, out_dir, model?, karaoke_model?, stems?, short_pieces?, device?, wait_vram_s?
 
     Without karaoke_model, lead and backing are returned as null. `no_lead` in the result
     means that the lead stem is the whole vocal track and backing is silent.
@@ -302,6 +309,7 @@ def separate(rt: Runtime, p: dict, ctx: Ctx) -> dict:
         if i not in SEPARATORS:
             raise InvalidInput(f"{i} is not a separation model")
     split = bool(split_id) and bool({"lead", "backing"} & set(stems))
+    short = bool(p.get("short_pieces"))
     out_dir = Path(p["out_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -313,12 +321,12 @@ def separate(rt: Runtime, p: dict, ctx: Ctx) -> dict:
     ctx.progress(0.02)
 
     sub = ctx.sub(0.03, 0.6 if split else 0.93)
-    vocals44, device = on_separator(rt, vocal_id, p, ctx, lambda net: net(x, sub))
+    vocals44, device = on_separator(rt, vocal_id, p, ctx, lambda net: net(x, sub, short))
     if other := _second_choice(rt, vocal_id, x, vocals44):
         log.info("%s found no vocals; trying %s", vocal_id, other)
         vocal_id = other
         sub = ctx.sub(0.6, 0.63) if split else ctx.sub(0.93, 0.95)
-        vocals44, device = on_separator(rt, other, p, ctx, lambda net: net(x, sub))
+        vocals44, device = on_separator(rt, other, p, ctx, lambda net: net(x, sub, short))
     vocals = fit_length(resample(vocals44, SR, audio.OUT_SR), n)
     files: dict[str, str | None] = dict.fromkeys(stems)
     whole = False

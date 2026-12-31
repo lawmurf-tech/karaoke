@@ -5,12 +5,13 @@ use crate::{
     error::{MlError, Result},
     gate::{GateConfig, GpuGate},
     models::ModelStore,
+    speed::{Speed, separating},
     titles::{LlamaRuntime, TitleAnswer, TitleQuestion, TitleReader},
     tools::ToolProvider,
     worker::{PYTHON_ENV, WorkerEngine, WorkerPaths, accelerator_for},
 };
 use async_trait::async_trait;
-use kara_core::{HardwareInfo, Lang, ModelSettings, ModelTier};
+use kara_core::{HardwareInfo, Lang, ModelSettings, ModelTier, SpeedBasis};
 use std::{
     path::PathBuf,
     sync::{Arc, RwLock},
@@ -21,6 +22,9 @@ struct Choice {
     order: Vec<Arc<dyn MlEngine>>,
     worker: Option<Arc<WorkerEngine>>,
 }
+
+/// Seconds that [`Router::test_speed`] takes on the test machine beside the models themselves.
+const TEST_EXTRA_S: f32 = 0.6;
 
 /// The engine that the rest of the system uses. Create it inside a Tokio runtime.
 ///
@@ -36,6 +40,9 @@ pub struct Router {
     native: Option<Arc<dyn MlEngine>>,
     now: RwLock<Arc<Choice>>,
     titles: Option<Arc<TitleReader>>,
+    speed: Speed,
+    /// With the tier in use, never `Auto`.
+    settings: RwLock<ModelSettings>,
 }
 
 impl Router {
@@ -53,6 +60,8 @@ impl Router {
         let titles = Some(TitleReader::new(store.clone(), gate.clone(), Arc::new(LlamaRuntime)));
         let r = Self {
             titles,
+            speed: Speed::open(&paths.data_dir.join("speed.json")),
+            settings: RwLock::new(settings.clone()),
             store,
             gate,
             tools,
@@ -80,8 +89,12 @@ impl Router {
             disk_free_gb: 0.0,
             recommended_tier: ModelTier::Off,
         };
+        let scenario = kara_core::Scenario::Personal;
+        let any = kara_core::AppSettings::for_scenario(scenario, String::new()).models;
         Self {
             titles: None,
+            speed: Speed::none(),
+            settings: RwLock::new(any),
             store,
             gate: GpuGate::new(GateConfig::default()),
             tools: Arc::new(crate::StaticTools::default()),
@@ -103,6 +116,7 @@ impl Router {
         let tier = crate::effective_tier(s.tier, &self.hw);
         let old = self.current();
         let settings = ModelSettings { tier, ..s.clone() };
+        *self.settings.write().unwrap_or_else(|e| e.into_inner()) = settings.clone();
         if let Some(t) = &self.titles {
             t.configure(&settings)
         }
@@ -159,6 +173,58 @@ impl Router {
     }
     pub fn hardware(&self) -> &HardwareInfo {
         &self.hw
+    }
+    pub fn speed(&self) -> &Speed {
+        &self.speed
+    }
+    fn settings(&self) -> ModelSettings {
+        self.settings.read().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    /// Whether [`Self::test_speed`] would tell something new: nothing but the name of the card is
+    /// known, and the models for the separation are installed.
+    pub async fn speed_unknown(&self) -> bool {
+        let s = self.settings();
+        s.tier != ModelTier::Off
+            && matches!(self.speed.basis(s.tier, &self.hw), SpeedBasis::Unknown | SpeedBasis::Guess)
+            && separating(self.store.manifest(), &s).is_some()
+            && {
+                let n = self.needs(Work::Separate).await;
+                n.missing.is_empty() && n.extra.is_empty() && !n.substitute
+            }
+    }
+    /// Separates a few seconds of made-up sound, which takes about ten seconds in all, and compares
+    /// the time with that of the test machine.
+    pub async fn test_speed(&self, ctx: &TaskCtx) -> Result<()> {
+        let s = self.settings();
+        let Some(song) = separating(self.store.manifest(), &s) else { return Ok(()) };
+        let gpu = accelerator_for(&self.hw.gpus, s.tier) != crate::worker::Accelerator::Cpu;
+        let long = if gpu { 40 } else { 12 };
+        let dir = std::env::temp_dir().join(format!("keyup-speed-{}", std::process::id()));
+        let r = async {
+            let mut took = 0.0;
+            // The first one also loads the models.
+            for secs in [4, long] {
+                let input = dir.join(format!("{secs}.wav"));
+                std::fs::create_dir_all(&dir)?;
+                std::fs::write(&input, sound(secs))?;
+                let t = std::time::Instant::now();
+                self.separate(
+                    SeparateRequest { input, out_dir: dir.join("out"), lang: Lang::Unknown },
+                    ctx,
+                )
+                .await?;
+                took = t.elapsed().as_secs_f32();
+            }
+            Ok::<f32, MlError>(took)
+        }
+        .await;
+        let _ = std::fs::remove_dir_all(&dir);
+        let took = r?;
+        let expected = song * long as f32 / 240.0 + TEST_EXTRA_S;
+        tracing::info!(took, expected, "tested the speed of this computer");
+        self.speed.tested(took / expected, s.tier, &self.hw);
+        Ok(())
     }
 
     /// See [`WorkerEngine::begin_repair`]. `None` when this tier runs without Python.
@@ -227,6 +293,38 @@ impl Router {
     }
 }
 
+/// A WAV file with a voice-like tone over a chord and a beat.
+fn sound(secs: u32) -> Vec<u8> {
+    const RATE: u32 = 44_100;
+    let data = secs * RATE * 4;
+    let mut w = Vec::with_capacity(data as usize + 44);
+    w.extend(b"RIFF");
+    w.extend((36 + data).to_le_bytes());
+    w.extend(b"WAVEfmt ");
+    w.extend(16u32.to_le_bytes());
+    w.extend(1u16.to_le_bytes());
+    w.extend(2u16.to_le_bytes());
+    w.extend(RATE.to_le_bytes());
+    w.extend((RATE * 4).to_le_bytes());
+    w.extend(4u16.to_le_bytes());
+    w.extend(16u16.to_le_bytes());
+    w.extend(b"data");
+    w.extend(data.to_le_bytes());
+    let mut noise = 1u32;
+    for i in 0..secs * RATE {
+        let t = i as f32 / RATE as f32;
+        let tone = |f: f32| (t * f * std::f32::consts::TAU).sin();
+        noise = noise.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        let beat = (1.0 - (t * 2.0).fract() * 6.0).max(0.0) * (noise as i32 as f32 / 2.1e9);
+        let voice: f32 = (1..6).map(|h| tone(220.0 * h as f32) / h as f32).sum();
+        let v = 0.1 * (tone(130.8) + tone(164.8) + tone(196.0)) + 0.2 * beat + 0.15 * voice;
+        let v = ((v * 24_000.0) as i16).to_le_bytes();
+        w.extend(v);
+        w.extend(v);
+    }
+    w
+}
+
 #[async_trait]
 impl MlEngine for Router {
     fn name(&self) -> &'static str {
@@ -293,6 +391,9 @@ impl MlEngine for Router {
             };
         }
         all
+    }
+    fn finished(&self, stage: &str, ms: f32, song_ms: u32) {
+        self.speed.learn(stage, ms, song_ms, self.store.manifest(), &self.settings(), &self.hw)
     }
     async fn separate(&self, req: SeparateRequest, ctx: &TaskCtx) -> Result<SeparateOutput> {
         self.run(

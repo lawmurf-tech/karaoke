@@ -87,7 +87,7 @@
         {t('import.unsure')}
       </small>{/if}
     {#if job.gpu?.try_smaller && !host && session.isOwner}<div class="small">
-        <small>{t('import.smaller.hint', { name: t('settings.models.balanced.l') })}</small><Button
+        <small>{t('import.smaller.hint', { name: t('settings.quality.balanced.l') })}</small><Button
           {busy}
           onclick={async () => {
             busy = true;

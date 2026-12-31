@@ -3,6 +3,7 @@
   import { onMount, untrack } from 'svelte';
   import {
     api,
+    type DownloadPlan,
     type Lang,
     type ModelInfo,
     type PlanItem,
@@ -17,7 +18,6 @@
   import IconButton from '@/lib/ui/IconButton.svelte';
   import { held, why } from '@/lib/progress';
   import Slider from '@/lib/ui/Slider.svelte';
-  import Choice from './Choice.svelte';
   import Confirm from './Confirm.svelte';
   import Downloads from './Downloads.svelte';
   import {
@@ -37,8 +37,10 @@
   import Hardware from './Hardware.svelte';
   import ModelFolder from './ModelFolder.svelte';
   import { models } from './modelStore.svelte';
-  import { blockText, gpuMemory, patchOf, picks, presetHint, vramLine } from './options';
+  import { blockText, gpuMemory, patchOf, picks } from './options';
   import Pick from './Pick.svelte';
+  import Quality from './quality/Quality.svelte';
+  import { name as presetName } from './quality/quality';
   import Row from './Row.svelte';
   import { label } from './sections';
   import { errorText, store, type SettingsPatch } from './store.svelte';
@@ -51,46 +53,57 @@
     items = $derived(plan?.items ?? []),
     want = $derived(new Set(items.map((x) => x.id))),
     missing = $derived(toGet(items));
-  type Way = PresetId | 'custom' | 'off';
   const opt = $derived(models.options),
-    way = $derived<Way | null>(m.tier === 'off' ? 'off' : opt ? (opt.current ?? 'custom') : null);
-  const ways = $derived([
-    ...(opt?.presets ?? []).map((p) => ({
-      value: p.id as Way,
-      label: t(`settings.models.${p.id}.l`),
-      hint: presetHint(p),
-      tag: [
-        p.recommended ? t('settings.models.recommended') : '',
-        t('settings.models.need', { size: bytes(p.bytes) }),
-      ]
-        .filter(Boolean)
-        .join('　'),
-      blocked: p.blocked && blockText(p.blocked),
-    })),
-    ...(way === 'custom'
-      ? [
-          {
-            value: 'custom' as Way,
-            label: t('settings.models.custom.l'),
-            hint: t('settings.models.custom.h'),
-            tag: t('settings.models.need', { size: bytes(opt!.bytes) }),
-          },
-        ]
-      : []),
-    { value: 'off' as Way, label: t('settings.models.off.l'), hint: t('settings.models.off.h') },
-  ]);
-  /** Choosing a preset replaces individually specified models. */
-  function choose(v: Way) {
-    if (v === 'custom') return;
-    if (v === 'off') {
-      change({ tier: 'off' }, { tier: 'off' });
-      return;
-    }
-    const p = picks(
-      opt!.presets.find((x) => x.id === v)!,
+    on = $derived(m.tier !== 'off');
+  /** The recommended preset, or the first one that runs. */
+  const usual = $derived(
+    opt?.presets.find((p) => p.recommended) ?? opt?.presets.find((p) => !p.blocked),
+  );
+  /** Chosen on the slider, but not used before its models are here and the user agreed. */
+  let draft = $state.raw<{ id: PresetId; limit: number | null; plan: DownloadPlan } | null>(null),
+    asked = 0;
+  const wish = (id: PresetId) =>
+    picks(
+      opt!.presets.find((p) => p.id === id)!,
       models.hw,
     );
-    change(p, patchOf(p, m.overrides), true);
+  async function tune(id: PresetId | null, limit: number | null) {
+    const mine = ++asked;
+    if (!id || id === opt!.current) {
+      draft = null;
+      if (limit !== (m.max_vram_mb ?? null)) await store.save({ models: { max_vram_mb: limit } });
+      return;
+    }
+    try {
+      const { tier, overrides, split_backing } = wish(id),
+        next = await api.modelPlan({ tier, overrides, split_backing });
+      if (mine !== asked) return;
+      if (toGet(next.items).length) draft = { id, limit, plan: next };
+      else await use(id, limit);
+    } catch (e) {
+      if (mine === asked) toast(t('settings.models.plan_failed', { e: errorText(e) }), 'bad');
+    }
+  }
+  function getDraft() {
+    const { id, limit, plan } = draft!;
+    show(plan.items, plan.languages, plan.free_bytes, () => use(id, limit));
+  }
+  /** Choosing a preset replaces individually specified models. */
+  async function use(id: PresetId, limit: number | null) {
+    const ok = await store.save({
+      models: { ...patchOf(wish(id), m.overrides), max_vram_mb: limit },
+    });
+    if (ok) draft = null;
+    return ok;
+  }
+  function process(v: boolean) {
+    draft = null;
+    if (!v) void change({ tier: 'off' }, { tier: 'off' });
+    else if (usual) {
+      const p = wish(usual.id),
+        { tier, overrides, split_backing } = p;
+      void change({ tier, overrides, split_backing }, patchOf(p, m.overrides), true);
+    }
   }
   let busy = $state(false),
     gone = $state<ModelInfo | null>(null),
@@ -122,7 +135,15 @@
   );
   onMount(() => models.use());
   const wanted = $derived(
-    JSON.stringify([m.tier, m.languages, m.overrides, m.split_backing, m.read_titles]),
+    JSON.stringify([
+      m.tier,
+      m.languages,
+      m.overrides,
+      m.split_backing,
+      m.short_pieces,
+      m.max_vram_mb,
+      m.read_titles,
+    ]),
   );
 
   // The list shown before downloading. `apply` is the settings saved only after agreeing.
@@ -352,16 +373,37 @@
 
 <Row id="hardware" stack><Hardware /></Row>
 
-<Row id="tier" stack>
-  {#if opt}
-    <Choice label={label('tier')} value={way} onchange={choose} options={ways} />
-    {#if m.tier !== 'off'}{#if opt.blocked}<p class="warn">
-          {t('settings.models.cannot')}{blockText(opt.blocked)}
-        </p>{:else if vramLine(opt.vram_mb, models.hw)}<p class="dim small num">
-          {vramLine(opt.vram_mb, models.hw)}
-        </p>{/if}{/if}
-  {:else if !models.listError}<p class="dim">{t('common.loading')}</p>{/if}
-</Row>
+<Switch id="process" checked={on} disabled={busy || (!on && !usual)} onchange={process} />
+
+{#if on}<Row id="tier" stack>
+    {#if opt?.presets.length}
+      <div class="quality">
+        <Quality
+          options={opt}
+          value={draft?.id ?? opt.current ?? null}
+          limit={draft ? draft.limit : (m.max_vram_mb ?? null)}
+          onchange={tune}
+        />
+        {#if draft}
+          <div class="draft" role="status">
+            <p>
+              {t('settings.quality.more', {
+                size: bytes(sum(toGet(draft.plan.items))),
+                name: opt.current ? presetName(opt.current) : t('settings.models.custom.l'),
+              })}
+            </p>
+            <Button variant="primary" {busy} onclick={getDraft}>
+              <Download size={20} />{t('settings.quality.get')}
+            </Button>
+          </div>{:else}<p class="dim small num">
+            {t('settings.models.need', { size: bytes(opt.bytes) })}
+          </p>{/if}
+        {#if opt.blocked && !draft}<p class="warn">
+            {t('settings.models.cannot')}{blockText(opt.blocked)}
+          </p>{/if}
+      </div>
+    {:else if !models.listError && !opt}<p class="dim">{t('common.loading')}</p>{/if}
+  </Row>{/if}
 
 <Row id="languages" stack>
   <div class="chips">
@@ -393,7 +435,7 @@
         {!plan
           ? ''
           : plan.tier === 'off' && !missing.length
-            ? t('settings.models.off.h')
+            ? t('settings.models.off')
             : missing.length
               ? t('settings.models.missing', { n: missing.length, size: bytes(sum(missing)) })
               : models.busy
@@ -587,6 +629,21 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 14px;
+  }
+  .quality {
+    padding-top: 10px;
+  }
+  .draft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    margin-top: 18px;
+  }
+  .draft p {
+    flex: 1 1 260px;
+    font-weight: 700;
+    text-wrap: pretty;
   }
   .chips {
     display: flex;

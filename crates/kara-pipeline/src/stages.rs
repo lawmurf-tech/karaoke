@@ -466,7 +466,8 @@ async fn attempt<F: Future<Output = Result<Outcome>>>(
     let r = if j.cancel.is_cancelled() { Err(PipelineError::cancelled()) } else { r };
     let song_ms = lock(&j.rec).song_ms;
     if let (Ok(Done), Some(ms)) = (&r, song_ms) {
-        p.eta.learn(s, clock.ms(), ms)
+        p.eta.learn(s, clock.ms(), ms);
+        p.engine.finished(&crate::eta::Eta::key(s), clock.ms(), ms)
     }
     r
 }

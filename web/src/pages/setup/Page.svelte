@@ -46,7 +46,8 @@
   import MicAccess from '../settings/MicAccess.svelte';
   import ModelFolder from '../settings/ModelFolder.svelte';
   import { mirror } from '../settings/mirror';
-  import { blockText, picks, presetHint } from '../settings/options';
+  import { picks } from '../settings/options';
+  import Quality from '../settings/quality/Quality.svelte';
   import Pick from '../settings/Pick.svelte';
   import Qr from '../settings/Qr.svelte';
   import { errorText, type SettingsPatch } from '../settings/store.svelte';
@@ -64,7 +65,6 @@
   type Via = '' | 'host' | 'simple';
   type Place = 'here' | 'library' | 'other';
   type Local = PresetId | 'off';
-  type Way = Local | 'simple';
   type Saved = {
     step: Step;
     scenario: Scenario;
@@ -72,6 +72,8 @@
     hadPin: boolean;
     /** Empty means the recommended way */
     way: Local | '';
+    /** Of the graphics memory, in MB */
+    limit: number | null;
     langs: Lang[];
     later: boolean;
     ids: string[];
@@ -95,6 +97,7 @@
       name: '',
       hadPin: false,
       way: '',
+      limit: null,
       langs: [...DEFAULT_LANGS],
       later: false,
       ids: [],
@@ -179,38 +182,22 @@
     size = $derived(sum(todo)),
     space = $derived(plan?.free_bytes ?? Infinity),
     full = $derived(size > space);
-  const total = (v: Local) => {
-    const n = sum(toGet(plans[v]?.items ?? []));
-    return n ? bytes(n) : '';
-  };
-  const ways = $derived<
-    { value: Way; label: string; hint: string; tag?: string; blocked?: string | null }[]
-  >([
-    ...(opt?.presets ?? []).map((p) => ({
-      value: p.id,
-      label: t(`settings.models.${p.id}.l`),
-      hint: presetHint(p),
-      tag: [p.recommended ? t('settings.models.recommended') : '', total(p.id)]
-        .filter(Boolean)
-        .join('　'),
-      blocked: p.blocked && blockText(p.blocked),
-    })),
-    ...(weak
-      ? [
-          {
-            value: 'simple' as const,
-            label: t('setup.model.simple'),
-            hint: t('setup.model.simple_h'),
-          },
-        ]
-      : []),
+  /** What the switch and the two ways to do without models come to. */
+  const here = $derived(!via && way !== 'off'),
+    runs = $derived(!!opt?.presets.some((p) => !p.blocked));
+  const away = $derived<{ value: 'simple' | 'off'; label: string; hint: string }[]>([
     {
-      value: 'off',
-      label: t('settings.models.off.l'),
-      hint: t('settings.models.off.h'),
-      tag: total('off'),
+      value: 'simple',
+      label: t('setup.model.simple'),
+      hint: t('setup.model.simple_h'),
     },
+    { value: 'off', label: t('setup.model.none'), hint: t('setup.model.none_h') },
   ]);
+  function process(v: boolean) {
+    d.way = v ? '' : 'off';
+    // Most who cannot use the models still want to sing.
+    d.simple = !v && weak;
+  }
   /** Sizes and lists vary by language and are computed by the server. */
   let asked = 0;
   async function load(langs: Lang[]) {
@@ -461,6 +448,7 @@
         owner: { name: d.name.trim() || t('setup.owner.name_default'), pin: pin || undefined },
         tier: via === 'simple' || (!via && d.way === 'off') ? 'off' : 'auto',
         ...how,
+        max_vram_mb: (how && d.limit) ?? undefined,
         languages: $state.snapshot(d.langs),
         setup_code: d.setupCode || undefined,
       });
@@ -788,15 +776,30 @@
           </p>
           {#if via === 'host'}<p class="hint">
               {t('setup.model.away')}
-            </p>{:else}{#if opt || planFailed}<Choice
-                label={t('setup.model.title')}
-                value={(via || (d.way === 'off' || !chosen ? 'off' : chosen.id)) as Way}
-                options={ways}
-                onchange={(v) => {
-                  d.simple = v === 'simple';
-                  d.way = v === 'simple' ? '' : v;
-                }}
-              />{:else}<p class="dim">{t('common.loading')}</p>{/if}{/if}
+            </p>{:else}{#if opt}<div class="process">
+                <Toggle
+                  checked={here}
+                  disabled={!runs}
+                  label={t('settings.items.process.l')}
+                  hint={here || weak ? undefined : t('settings.items.process.h')}
+                  onchange={process}
+                />
+              </div>
+              {#if here}<Quality
+                  options={opt}
+                  value={chosen?.id ?? null}
+                  limit={d.limit}
+                  compact
+                  onchange={(id, limit) => {
+                    d.limit = limit;
+                    if (id) d.way = id;
+                  }}
+                />{:else if weak}<Choice
+                  label={t('setup.model.title')}
+                  value={via === 'simple' ? 'simple' : 'off'}
+                  options={away}
+                  onchange={(v) => (d.simple = v === 'simple')}
+                />{/if}{:else if !planFailed}<p class="dim">{t('common.loading')}</p>{/if}{/if}
           {#if !via && way !== 'off'}<section>
               <h2>{t('setup.model.langs')}</h2>
               <p class="hint small">{t('setup.model.langs_hint')}</p>

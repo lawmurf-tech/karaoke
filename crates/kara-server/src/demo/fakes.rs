@@ -1448,6 +1448,9 @@ impl ModelService for DemoModels {
             bytes: 0.0,
             vram_mb: 0,
             blocked: None,
+            vram_usable_mb: None,
+            vram_most_mb: 0,
+            speed: kara_core::SpeedBasis::Unknown,
         })
     }
     async fn check(&self, _: &ModelSettings) -> SvcResult<()> {

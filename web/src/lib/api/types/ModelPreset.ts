@@ -2,13 +2,18 @@
 import type { ModelBlock } from "./ModelBlock";
 import type { ModelTier } from "./ModelTier";
 import type { PresetId } from "./PresetId";
+import type { PresetStep } from "./PresetStep";
 
 /**
- * When selected, saves `tier`, `overrides` and `split_backing` into the settings. The content
- * differs with the hardware.
+ * When selected, saves `tier`, `overrides`, `split_backing` and `short_pieces` into the
+ * settings. The content differs with the hardware.
  */
-export type ModelPreset = { id: PresetId, tier: ModelTier, overrides: { [key in string]: string }, split_backing: boolean, bytes: number, vram_mb: number, 
+export type ModelPreset = { id: PresetId, tier: ModelTier, overrides: { [key in string]: string }, split_backing: boolean, short_pieces: boolean, bytes: number, 
 /**
- * Seconds to process a four-minute song on the test machine.
+ * Graphics memory without which it cannot start. 0 on the processor.
  */
-seconds?: number | null, blocked?: ModelBlock | null, recommended: boolean, };
+need_mb: number, steps: Array<PresetStep>, 
+/**
+ * Whatever `max_vram_mb` says: the page has both next to each other.
+ */
+blocked?: ModelBlock | null, recommended: boolean, };

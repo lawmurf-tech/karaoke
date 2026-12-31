@@ -4,34 +4,47 @@
 use super::{EngineKind, Manifest, ModelSpec};
 use kara_core::{
     HardwareInfo, ModelBlock, ModelChoice, ModelOptions, ModelPreset, ModelSettings, ModelTier,
-    PresetId,
+    PresetId, SpeedBasis,
 };
 use std::collections::BTreeMap;
 
-/// Taken by the system and the display, also with nothing else open.
-const SYSTEM_VRAM_MB: u32 = 700;
 /// A task starts when its model and the reserve of the worker fit into what is free. Desktops hold
 /// at least this much, so with less room than that it would wait forever.
 const DESKTOP_VRAM_MB: u32 = 300;
 const SYSTEM_RAM_MB: u32 = 2_500;
-/// Measured for a song of four minutes on an RTX 4070 SUPER and on eight cores of a Ryzen 7
-/// 7800X3D.
-const SECONDS: [(PresetId, bool, u32); 5] = [
-    (PresetId::Fast, true, 0),
-    (PresetId::Balanced, true, 0),
-    (PresetId::Best, true, 0),
-    (PresetId::Fast, false, 0),
-    (PresetId::Balanced, false, 0),
-];
+/// What a card has to have beside the memory that a model needs.
+const BESIDE_MB: u32 = crate::worker::RESERVE_MB + DESKTOP_VRAM_MB;
+/// 5.5 GB: the largest batches of the largest models fit.
+const MOST_MB: u32 = 5_632;
+
+pub const PRESETS: [PresetId; 5] =
+    [PresetId::Fastest, PresetId::Faster, PresetId::Balanced, PresetId::Fine, PresetId::Best];
 
 /// Memory of the GPU that the worker can use.
 fn gpu_mb(hw: &HardwareInfo) -> Option<u32> {
     hw.gpus.iter().filter(|g| g.cuda || g.mps).map(|g| g.vram_total_mb).max()
 }
+/// Whether the GPU does the work. A small or old card is no help.
+pub(crate) fn on_gpu(hw: &HardwareInfo) -> bool {
+    gpu_mb(hw).is_some_and(|mb| mb >= crate::hardware::MIN_GPU_MB)
+}
+/// Whether separation works in pieces of 8 seconds.
+pub(crate) fn short_pieces(s: &ModelSettings) -> bool {
+    s.short_pieces || s.tier == ModelTier::Standard
+}
 
 impl Manifest {
     /// Why `m` cannot run here, or `None`.
     pub fn block(&self, m: &ModelSpec, hw: &HardwareInfo) -> Option<ModelBlock> {
+        self.block_within(m, hw, None)
+    }
+    /// The same if the models may only have `limit` MB of the graphics memory.
+    fn block_within(
+        &self,
+        m: &ModelSpec,
+        hw: &HardwareInfo,
+        limit: Option<u32>,
+    ) -> Option<ModelBlock> {
         if m.files.is_empty() {
             return Some(ModelBlock::Platform);
         }
@@ -42,8 +55,8 @@ impl Manifest {
                 let old = hw.gpus.iter().any(|g| g.old);
                 return Some(if old { ModelBlock::OldGpu } else { ModelBlock::NoGpu });
             };
-            let need = (m.vram_mb + SYSTEM_VRAM_MB)
-                .max(m.vram_to_start() + crate::worker::RESERVE_MB + DESKTOP_VRAM_MB);
+            let need = m.vram_to_start() + BESIDE_MB;
+            let have = limit.map_or(have, |l| have.min(l.saturating_add(BESIDE_MB)));
             if m.vram_mb > 0 && need > have {
                 return Some(ModelBlock::Vram { need_mb: need, have_mb: have });
             }
@@ -54,29 +67,32 @@ impl Manifest {
     /// The settings that a preset stands for on this computer. All of them tell the lead from the
     /// backing vocals: without that, the pitch of every chorus would follow the choir. They differ
     /// in the models.
-    fn preset(id: PresetId, gpu: bool) -> (ModelTier, Option<&'static str>, bool) {
-        match (id, gpu) {
-            (PresetId::Best, _) => (ModelTier::Max, None, true),
-            (PresetId::Balanced, true) => (ModelTier::Standard, None, true),
-            (PresetId::Fast, true) => (ModelTier::Standard, Some("htdemucs-ft-vocals"), true),
-            (PresetId::Balanced, false) => {
-                (ModelTier::Light, Some("melband-roformer-kim-onnx"), true)
+    ///
+    /// Up to `Balanced` the light recognisers are used, which fit on any card that is accepted.
+    fn with_preset(&self, id: PresetId, gpu: bool, s: &ModelSettings) -> ModelSettings {
+        let one = |id: &str| BTreeMap::from([("separation".to_string(), id.to_string())]);
+        let light = || {
+            let of = self.defaults.get("standard").into_iter().flatten();
+            of.filter(|(t, _)| t.starts_with("asr."))
+                .filter_map(|(t, m)| Some((t.clone(), m.clone()?)))
+                .collect::<BTreeMap<_, _>>()
+        };
+        let (tier, overrides, short_pieces) = match (id, gpu) {
+            (PresetId::Fastest, true) => (ModelTier::Standard, BTreeMap::new(), false),
+            (PresetId::Fastest, false) => (ModelTier::Light, BTreeMap::new(), false),
+            (PresetId::Faster, false) => {
+                (ModelTier::Light, one("melband-roformer-kim-onnx"), false)
             }
-            (PresetId::Fast, false) => (ModelTier::Light, None, true),
-        }
-    }
-    /// Settings with the preset in place of tier, overrides and the split of the voice.
-    fn with_preset(id: PresetId, gpu: bool, s: &ModelSettings) -> ModelSettings {
-        let (tier, separation, split_backing) = Self::preset(id, gpu);
-        ModelSettings {
-            tier,
-            split_backing,
-            overrides: separation
-                .map(|m| ("separation".to_string(), m.to_string()))
-                .into_iter()
-                .collect(),
-            ..s.clone()
-        }
+            (PresetId::Faster, true) => {
+                let mut o = light();
+                o.extend(one("mel-roformer-kim"));
+                (ModelTier::Max, o, true)
+            }
+            (PresetId::Balanced, _) => (ModelTier::Max, light(), true),
+            (PresetId::Fine, _) => (ModelTier::Max, BTreeMap::new(), true),
+            (PresetId::Best, _) => (ModelTier::Max, BTreeMap::new(), false),
+        };
+        ModelSettings { tier, overrides, short_pieces, split_backing: true, ..s.clone() }
     }
     fn heaviest<'a>(
         &'a self,
@@ -89,8 +105,8 @@ impl Manifest {
         let slow = (s.tier == ModelTier::Light && (1..4).contains(&hw.threads))
             .then_some(ModelBlock::Threads { need: 4, have: hw.threads });
         (
-            must().find_map(|m| self.block(m, hw)).or(slow),
-            must().map(|m| m.vram_mb).max().unwrap_or(0),
+            must().find_map(|m| self.block_within(m, hw, s.max_vram_mb)).or(slow),
+            must().map(|m| m.vram_to_start()).max().unwrap_or(0),
             all,
         )
     }
@@ -105,30 +121,21 @@ impl Manifest {
             tier: if s.tier == ModelTier::Auto { hw.recommended_tier } else { s.tier },
             ..s.clone()
         };
-        // A small or old card is no help.
-        let gpu = gpu_mb(hw).is_some_and(|mb| mb >= crate::hardware::MIN_GPU_MB);
-        // On a Mac the fast preset is the one that leaves the GPU alone: the separation of the
-        // other one is made for CUDA.
-        let mac = gpu && !hw.gpus.iter().any(|g| g.cuda);
-        let gpu_for = |id| gpu && !(mac && id == PresetId::Fast);
-        let presets: Vec<ModelPreset> = [PresetId::Fast, PresetId::Balanced, PresetId::Best]
+        let gpu = on_gpu(hw);
+        let presets: Vec<ModelPreset> = PRESETS
             .into_iter()
             .map(|id| {
-                let gpu = gpu_for(id);
-                let of = Self::with_preset(id, gpu, &s);
-                let (blocked, vram_mb, all) = self.heaviest(&of, hw);
+                let of = ModelSettings { max_vram_mb: None, ..self.with_preset(id, gpu, &s) };
+                let (blocked, need_mb, all) = self.heaviest(&of, hw);
                 ModelPreset {
                     id,
+                    bytes: all.iter().map(|m| m.bytes() as f64).sum(),
+                    need_mb,
+                    steps: self.steps(&of).unwrap_or_default(),
                     tier: of.tier,
                     overrides: of.overrides,
                     split_backing: of.split_backing,
-                    bytes: all.iter().map(|m| m.bytes() as f64).sum(),
-                    vram_mb,
-                    seconds: SECONDS
-                        .iter()
-                        .find(|x| (x.0, x.1) == (id, gpu || id == PresetId::Best))
-                        .map(|x| x.2)
-                        .filter(|x| *x > 0 && !(mac && gpu)),
+                    short_pieces: of.short_pieces,
                     blocked,
                     recommended: false,
                 }
@@ -139,7 +146,8 @@ impl Manifest {
         let best = if gpu {
             presets.iter().rposition(|p| {
                 p.blocked.is_none()
-                    && (p.tier != ModelTier::Max || hw.recommended_tier == ModelTier::Max)
+                    && (!matches!(p.id, PresetId::Fine | PresetId::Best)
+                        || hw.recommended_tier == ModelTier::Max)
             })
         } else {
             presets.iter().position(|p| p.blocked.is_none())
@@ -149,12 +157,13 @@ impl Manifest {
             .enumerate()
             .map(|(i, p)| ModelPreset { recommended: Some(i) == best, ..p })
             .collect();
-        let current = presets
-            .iter()
-            .find(|p| {
-                p.tier == s.tier && p.overrides == s.overrides && p.split_backing == s.split_backing
-            })
-            .map(|p| p.id);
+        let current = PRESETS.into_iter().find(|id| {
+            let p = self.with_preset(*id, gpu, &s);
+            p.tier == s.tier
+                && p.overrides == s.overrides
+                && p.split_backing == s.split_backing
+                && short_pieces(&p) == short_pieces(&s)
+        });
         let plan = self.plan(&s);
         let mut choices: BTreeMap<String, Vec<ModelChoice>> = BTreeMap::new();
         for task in plan.iter().flat_map(|p| &p.tasks) {
@@ -165,7 +174,7 @@ impl Manifest {
                     name: m.name.clone(),
                     bytes: m.bytes() as f64,
                     vram_mb: m.vram_mb,
-                    blocked: self.block(m, hw),
+                    blocked: self.block_within(m, hw, s.max_vram_mb),
                 })
                 .collect();
             if v.len() > 1 {
@@ -180,13 +189,18 @@ impl Manifest {
             bytes: all.iter().map(|m| m.bytes() as f64).sum(),
             vram_mb,
             blocked,
+            vram_usable_mb: crate::hardware::main_gpu(&hw.gpus)
+                .filter(|_| gpu)
+                .map(|g| g.vram_total_mb.saturating_sub(BESIDE_MB)),
+            vram_most_mb: MOST_MB,
+            speed: SpeedBasis::Unknown,
         }
     }
 
     /// Whether the balanced preset would start `models`, or what it has in their place, with less
     /// free memory.
     pub fn smaller(&self, models: &[&ModelSpec], s: &ModelSettings) -> bool {
-        let of = Self::with_preset(PresetId::Balanced, true, s);
+        let of = self.with_preset(PresetId::Balanced, true, s);
         if of.tier == s.tier && of.overrides == s.overrides {
             return false;
         }
@@ -220,8 +234,9 @@ impl Manifest {
             if !m.tasks.iter().any(|t| t == task || t.starts_with(&format!("{family}."))) {
                 return Err(format!("models.overrides.{task}: {id} cannot do this"));
             }
-            if let Some(b) =
-                self.block(m, hw).filter(|_| self.able(task, s.tier).any(|x| x.id == *id))
+            if let Some(b) = self
+                .block_within(m, hw, s.max_vram_mb)
+                .filter(|_| self.able(task, s.tier).any(|x| x.id == *id))
             {
                 return Err(format!(
                     "models.overrides.{task}: {id} does not run on this computer: {b:?}"
@@ -291,36 +306,70 @@ mod tests {
             .collect()
     }
 
+    /// How many of the five run, and which one is recommended.
+    fn reach(hw: &HardwareInfo) -> (usize, Option<PresetId>) {
+        let v = show(hw);
+        let n = v.iter().take_while(|p| p.1).count();
+        assert!(v[n..].iter().all(|p| !p.1), "nothing above one that does not run: {v:?}");
+        (n, v.iter().find(|p| p.2).map(|p| p.0))
+    }
+
     #[test]
     fn presets_follow_the_hardware() {
         use PresetId::*;
-        assert_eq!(
-            show(&pc(Some(12282), 32_000, 16)),
-            [(Fast, true, false), (Balanced, true, false), (Best, true, true)]
-        );
-        // It fits, but only while nothing else uses the card.
-        assert_eq!(
-            show(&pc(Some(8192), 32_000, 16)),
-            [(Fast, true, false), (Balanced, true, true), (Best, true, false)]
-        );
-        assert_eq!(
-            show(&pc(Some(6144), 16_000, 8)),
-            [(Fast, true, false), (Balanced, true, true), (Best, false, false)]
-        );
-        // The separation of the fast one cannot work in smaller pieces.
-        assert_eq!(
-            show(&pc(Some(4096), 16_000, 8)),
-            [(Fast, false, false), (Balanced, true, true), (Best, false, false)]
-        );
-        assert_eq!(
-            show(&pc(None, 32_000, 16)),
-            [(Fast, true, true), (Balanced, true, false), (Best, false, false)]
-        );
-        assert_eq!(
-            show(&pc(Some(2048), 16_000, 8)),
-            [(Fast, true, true), (Balanced, true, false), (Best, false, false)]
-        );
-        assert!(show(&pc(None, 3_000, 2)).iter().all(|p| !p.1 && !p.2));
+        assert_eq!(reach(&pc(Some(12_282), 32_000, 16)), (5, Some(Best)));
+        // They fit, but only while nothing else uses the card.
+        assert_eq!(reach(&pc(Some(8_192), 32_000, 16)), (5, Some(Balanced)));
+        assert_eq!(reach(&pc(Some(6_144), 16_000, 8)), (5, Some(Balanced)));
+        assert_eq!(reach(&pc(Some(4_096), 16_000, 8)), (3, Some(Balanced)));
+        // The processor has two.
+        assert_eq!(reach(&pc(None, 32_000, 16)), (2, Some(Fastest)));
+        assert_eq!(reach(&pc(Some(2_048), 16_000, 8)), (2, Some(Fastest)));
+        assert_eq!(reach(&pc(None, 3_000, 2)), (0, None));
+    }
+    #[test]
+    fn a_card_that_is_too_old_is_named_as_the_reason() {
+        let mut hw = pc(Some(8_192), 16_000, 8);
+        (hw.gpus[0].cuda, hw.gpus[0].old) = (false, true);
+        hw.recommended_tier = crate::recommend_tier(&hw.gpus, 16_000, 8);
+        assert_eq!(reach(&hw), (2, Some(PresetId::Fastest)));
+        let o = Manifest::embedded().options(&settings(), &hw);
+        assert_eq!(o.presets[4].blocked, Some(ModelBlock::OldGpu));
+        assert_eq!(o.vram_usable_mb, None);
+    }
+    #[test]
+    fn settings_of_older_versions_are_still_presets() {
+        let m = Manifest::embedded();
+        let now = |tier, separation: Option<&str>, hw: &HardwareInfo| {
+            let overrides =
+                separation.map(|x| ("separation".to_string(), x.to_string())).into_iter().collect();
+            m.options(&ModelSettings { tier, overrides, ..settings() }, hw).current
+        };
+        let (card, none) = (pc(Some(12_282), 32_000, 16), pc(None, 32_000, 16));
+        assert_eq!(now(ModelTier::Standard, None, &card), Some(PresetId::Fastest));
+        assert_eq!(now(ModelTier::Max, None, &card), Some(PresetId::Best));
+        assert_eq!(now(ModelTier::Auto, None, &card), Some(PresetId::Best));
+        assert_eq!(now(ModelTier::Light, None, &none), Some(PresetId::Fastest));
+        let onnx = Some("melband-roformer-kim-onnx");
+        assert_eq!(now(ModelTier::Light, onnx, &none), Some(PresetId::Faster));
+        // The former fast one was slower and less clean than what replaces it.
+        assert_eq!(now(ModelTier::Standard, Some("htdemucs-ft-vocals"), &card), None);
+    }
+    #[test]
+    fn the_memory_limit_decides_what_can_be_saved() {
+        let (m, hw) = (Manifest::embedded(), pc(Some(12_282), 32_000, 16));
+        let of = |mb| {
+            let s = ModelSettings { tier: ModelTier::Max, max_vram_mb: mb, ..settings() };
+            (m.check(&s, &hw).is_ok(), m.options(&s, &hw))
+        };
+        assert!(of(None).0 && of(Some(4_800)).0 && !of(Some(4_000)).0);
+        let (_, o) = of(Some(4_000));
+        assert!(o.blocked.is_some());
+        // The page compares these two itself.
+        assert!(o.presets.iter().all(|p| p.blocked.is_none()));
+        let need: Vec<u32> = o.presets.iter().map(|p| p.need_mb).collect();
+        assert_eq!(need, [2_100, 2_200, 2_200, 4_800, 4_800]);
+        assert_eq!(o.vram_usable_mb, Some(12_282 - BESIDE_MB));
     }
     #[test]
     fn every_graphics_card_leaves_something_to_choose() {
@@ -347,19 +396,12 @@ mod tests {
         };
         assert_eq!(tiers(&mac(3_072, 8_192)), tiers(&pc(None, 8_192, 8)));
         // It fits, but it has to be chosen.
-        assert_eq!(
-            show(&mac(10_922, 16_384)),
-            [(Fast, true, false), (Balanced, true, true), (Best, true, false)]
-        );
-        assert_eq!(
-            show(&mac(16_384, 24_576)),
-            [(Fast, true, false), (Balanced, true, false), (Best, true, true)]
-        );
-        // The first one keeps to the processor, which also is the way to turn the GPU off.
-        assert_eq!(
-            tiers(&mac(10_922, 16_384)),
-            [(ModelTier::Light, 0), (ModelTier::Standard, 0), (ModelTier::Max, 0)]
-        );
+        assert_eq!(reach(&mac(10_922, 16_384)), (5, Some(Balanced)));
+        assert_eq!(reach(&mac(16_384, 24_576)), (5, Some(Best)));
+        assert_eq!(tiers(&mac(10_922, 16_384)), tiers(&pc(Some(8_192), 16_384, 8)));
+        // Its memory belongs to everything, so there is no limit to set.
+        let o = Manifest::embedded().options(&settings(), &mac(10_922, 16_384));
+        assert_eq!(o.vram_usable_mb, None);
     }
     #[test]
     fn every_preset_that_is_offered_passes_the_check_in_any_language() {
@@ -388,6 +430,7 @@ mod tests {
                         tier: p.tier,
                         overrides: p.overrides.clone(),
                         split_backing: p.split_backing,
+                        short_pieces: p.short_pieces,
                         ..s.clone()
                     };
                     assert_eq!(
@@ -441,13 +484,11 @@ mod tests {
                 s,
             )
         };
-        assert!(
-            ["asr.ja", "asr.en", "asr.nan"].iter().all(|t| of(&max, &[t]))
-                && of(&max, &["f0", "notes", "beats"])
-        );
-        // The separation of the balanced preset needs more, and the aligners are the same.
+        assert!(["asr.ja", "asr.en", "asr.nan"].iter().all(|t| of(&max, &[t])));
+        // The rest is the same in the balanced preset, or uses smaller pieces by itself.
         assert!(
             !of(&max, &["separation", "separation.karaoke"])
+                && !of(&max, &["f0", "notes", "beats"])
                 && !of(&max, &["align.ja"])
                 && !of(&max, &["separation.voices"])
         );

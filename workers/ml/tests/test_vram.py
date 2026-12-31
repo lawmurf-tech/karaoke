@@ -60,6 +60,17 @@ def test_starts_with_the_minimum_and_stays_below_what_is_free(card):
     assert limit(card) == 4300
 
 
+def test_the_limit_of_the_user(card):
+    rt = R.Runtime()
+    rt.device("big", {"vram_limit_mb": 5000}, Ctx())
+    assert limit(card) == 5000 - R.CONTEXT_MB
+    card.driver = 5100  # what is free is less
+    rt.device("big", {"vram_limit_mb": 5600}, Ctx())
+    assert limit(card) == 5100 - R.RESERVE_MB
+    rt.device("big", {"vram_limit_mb": 4400}, Ctx())  # the model still has to fit
+    assert limit(card) == 4300
+
+
 def test_too_little_is_refused_unless_the_user_wants_it(card):
     card.driver = 3600
     with pytest.raises(GpuOutOfMemory):

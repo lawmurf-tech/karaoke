@@ -58,7 +58,10 @@ def test_split_is_optional(song, tmp_path, monkeypatch, errors, has_lead):
     monkeypatch.setattr(sep, "resolve", lambda task, want, tier: want)
     monkeypatch.setattr(sep, "_second_choice", lambda *a: None)
     ids = list(sep.ARCH)[:2]
-    rt = Rt({ids[0]: lambda x, c: x * 0.5, ids[1]: lambda x, c: x * 0.9}, {ids[1]: list(errors)})
+    rt = Rt(
+        {ids[0]: lambda x, c, short: x * 0.5, ids[1]: lambda x, c, short: x * 0.9},
+        {ids[1]: list(errors)},
+    )
     r = sep.separate(
         rt,
         {
@@ -74,11 +77,39 @@ def test_split_is_optional(song, tmp_path, monkeypatch, errors, has_lead):
     assert (r["karaoke_model"] == ids[1]) == has_lead
 
 
+@pytest.mark.parametrize("short", [False, True])
+def test_short_pieces_apply_to_both_models(song, tmp_path, monkeypatch, short):
+    monkeypatch.setattr(sep, "resolve", lambda task, want, tier: want)
+    monkeypatch.setattr(sep, "_second_choice", lambda *a: None)
+    ids, seen = list(sep.ARCH)[:2], []
+    net = lambda x, c, short: seen.append(short) or x * 0.5
+    p = {"input": str(song), "out_dir": str(tmp_path / "out"), "short_pieces": short}
+    sep.separate(
+        Rt(dict.fromkeys(ids, net), {}), {**p, "model": ids[0], "karaoke_model": ids[1]}, ctx()
+    )
+    assert seen == [short, short]
+
+
+def test_short_pieces_are_eight_seconds_long():
+    s = sep.Separator.__new__(sep.Separator)
+    s.id, s.device, s.chunk, s.stems = "x", "cpu", 882000, 1
+    x, sizes = np.random.default_rng(1).normal(0, 0.1, (2, 44100 * 30)).astype(np.float32), []
+    s._run = lambda piece, *a: sizes.append(piece.shape[1]) or piece
+    for short, most in ((False, 882000), (True, sep.SHORT)):
+        sizes.clear()
+        assert np.abs(s(x, ctx(), short) - x).max() < 1e-4  # the pieces fit together
+        assert set(sizes) == {most}
+    s.chunk = 110250  # a model with smaller pieces keeps them
+    sizes.clear()
+    s(x, ctx(), True)
+    assert set(sizes) == {110250}
+
+
 def test_a_broken_environment_is_not_hidden(song, tmp_path, monkeypatch):
     monkeypatch.setattr(sep, "resolve", lambda task, want, tier: want)
     monkeypatch.setattr(sep, "_second_choice", lambda *a: None)
     ids = list(sep.ARCH)[:2]
-    rt = Rt({ids[0]: lambda x, c: x * 0.5}, {ids[1]: [EnvironmentBroken("no torch")]})
+    rt = Rt({ids[0]: lambda x, c, short: x * 0.5}, {ids[1]: [EnvironmentBroken("no torch")]})
     with pytest.raises(EnvironmentBroken):
         sep.separate(
             rt,
@@ -137,8 +168,8 @@ def test_rough_vocals_are_split_with_some_instruments(song, tmp_path, monkeypatc
     seen, split = [], "bs-roformer-karaoke-anvuew"
     rt = Rt(
         {
-            model: lambda x, c: x * 0.5,
-            split: lambda x, c: (seen.append(float(np.abs(x).max())), x)[1],
+            model: lambda x, c, short: x * 0.5,
+            split: lambda x, c, short: (seen.append(float(np.abs(x).max())), x)[1],
         },
         {},
     )

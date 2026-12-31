@@ -238,9 +238,9 @@ impl WorkerEngine {
         }
 
         let start = models.iter().map(|m| m.vram_to_start()).max().unwrap_or(0);
-        let smaller = {
+        let (smaller, limit) = {
             let s = self.settings.lock().unwrap_or_else(|e| e.into_inner());
-            self.store.manifest().smaller(models, &s)
+            (self.store.manifest().smaller(models, &s), s.max_vram_mb)
         };
         const OOM_RETRIES: u32 = 2;
         let mut attempt = 0;
@@ -265,6 +265,9 @@ impl WorkerEngine {
             // The user said how much is enough: the worker then does not refuse either.
             if let Some(p) = params.as_object_mut() {
                 p.insert("force_vram".into(), self.gate.config().start_mb.is_some().into());
+                if let Some(mb) = limit {
+                    p.insert("vram_limit_mb".into(), mb.into());
+                }
             }
             let r = self.call(method, params.clone(), ctx).await;
             if self.sup.is_running() {
@@ -506,6 +509,9 @@ impl MlEngine for WorkerEngine {
         let mut p = json!({ "input": path(&req.input), "out_dir": path(&req.out_dir), "model": sep.id, "stems": ["instrumental", "vocals", "lead", "backing"] });
         if let Some(k) = &kar {
             p["karaoke_model"] = k.id.clone().into()
+        }
+        if crate::models::short_pieces(&self.settings.lock().unwrap_or_else(|e| e.into_inner())) {
+            p["short_pieces"] = true.into()
         }
         let models: Vec<_> = std::iter::once(&sep).chain(&kar).collect();
         let w: WireSeparated = parse("separate", self.run("separate", p, &models, ctx).await?)?;
