@@ -4,6 +4,7 @@
   import { glide } from '@/lib/ui/motion';
   import Button from '@/lib/ui/Button.svelte';
   import { clock } from '@/lib/ui/format';
+  import Word from '@/lib/ui/Word.svelte';
   import LineEdit from './LineEdit.svelte';
   import * as L from './lyrics';
   import { doubtful, lineText } from './model';
@@ -112,7 +113,7 @@
           {#if on || l.id === live}{#each l.tokens as k (k.id)}<span
                 class={{ sung: playing && k.start_ms <= at, sel: ed.toks.has(k.id) }}
               >
-                {#if k.ruby}<ruby>{k.text}<rt>{k.ruby}</rt></ruby>{:else}{k.text}{/if}
+                <Word text={k.text} reading={k.ruby} />
               </span>{/each}{:else}{lineText(l)}{/if}
         </span>
         <span class="tag">
@@ -236,7 +237,7 @@
     color: var(--on-accent);
     border-radius: 4px;
   }
-  rt {
+  span :global(rt) {
     font-size: 12px;
     font-weight: 500;
   }

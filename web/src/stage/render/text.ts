@@ -1,6 +1,6 @@
 import type { Lang, Line, LyricPrefs } from '@/lib/api/types';
 import { fontStack } from '@/lib/ui/lyricFont';
-import { lineLang, readings } from '@/lib/ui/reading';
+import { around, lineLang, readings } from '@/lib/ui/reading';
 import { canBreak, fillX, wrap, type Cell } from '../chart/lyrics';
 
 export { fontStack, lineLang };
@@ -59,7 +59,9 @@ export type Style = {
 type Glyph = {
   text: string;
   x: number;
-  w: number;
+  /** The middle of the text, and of the word without the punctuation around it. */
+  mid: number;
+  word: number;
   tw: number;
   ruby: string;
   rw: number;
@@ -120,13 +122,20 @@ export class LineArt {
     const rw = up.map((r) => (r ? g.measureText(r).width : 0));
     g.font = rom;
     const ow = tk.map((t) => (showRoman && t.roman ? g.measureText(t.roman).width : 0));
-    const w = tk.map((_, i) =>
+    // How far the word is from the middle of its text when there is a bracket on one side.
+    g.font = main;
+    const aside = tk.map((t, i) => {
+      const [before, , after] = rw[i] ? around(t.text) : ['', '', ''];
+      return before || after ? (g.measureText(before).width - g.measureText(after).width) / 2 : 0;
+    });
+    /** Room that a token needs left (-1) and right (1) of the middle of its text. */
+    const side = (i: number, to: -1 | 1) =>
         Math.max(
-          tw[i],
-          rw[i] ? rw[i] + size * (lang === 'zh' ? 0.16 : 0.05) : 0,
-          ow[i] ? ow[i] + size * 0.12 : 0,
+          tw[i] / 2,
+          rw[i] ? (rw[i] + size * (lang === 'zh' ? 0.16 : 0.05)) / 2 + to * aside[i] : 0,
+          ow[i] ? (ow[i] + size * 0.12) / 2 : 0,
         ),
-      ),
+      w = tk.map((_, i) => side(i, -1) + side(i, 1)),
       fit = wrap(
         tk.map((t, i) => ({ width: w[i], breakable: canBreak(t.text, tk[i + 1]?.text) })),
         s.max,
@@ -153,7 +162,8 @@ export class LineArt {
         glyphs.push({
           text: t.text,
           x,
-          w: ww,
+          mid: side(i, -1) * k,
+          word: (side(i, -1) + aside[i]) * k,
           tw: tw[i],
           ruby: up[i] ?? '',
           rw: rw[i],
@@ -250,16 +260,16 @@ export class LineArt {
             z = s.size * k;
           g.font = `900 ${z}px ${s.stack}`;
           if (mode === 'stroke') g.lineWidth = z * 0.035 * s.outline;
-          put(q.text, b + q.x + (q.w - q.tw * k) / 2 + dx, y);
+          put(q.text, b + q.x + q.mid - (q.tw * k) / 2 + dx, y);
           if (q.ruby) {
             g.font = `700 ${z * 0.32}px ${s.stack}`;
             if (mode === 'stroke') g.lineWidth = z * 0.02 * s.outline;
-            put(q.ruby, b + q.x + (q.w - q.rw * k) / 2 + dx, y - z * 0.94);
+            put(q.ruby, b + q.x + q.word - (q.rw * k) / 2 + dx, y - z * 0.94);
           }
           if (q.roman) {
             g.font = `500 ${z * 0.27}px ${s.stack}`;
             if (mode === 'stroke') g.lineWidth = z * 0.016 * s.outline;
-            put(q.roman, b + q.x + (q.w - q.ow * k) / 2 + dx, y + z * 0.46);
+            put(q.roman, b + q.x + q.mid - (q.ow * k) / 2 + dx, y + z * 0.46);
           }
         }
       if (trans) {

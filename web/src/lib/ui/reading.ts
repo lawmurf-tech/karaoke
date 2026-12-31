@@ -49,3 +49,11 @@ export function readings(
     return r ? (zh ? asZhuyin(r) : r) : null;
   });
 }
+/**
+ * A word split into the punctuation before it, the word itself, and the punctuation after it. The
+ * reading belongs above the middle part: brackets and spaces share a token with the word they touch.
+ */
+export function around(text: string): [before: string, word: string, after: string] {
+  const m = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{M}\p{N}]*)$/su.exec(text);
+  return m?.[2] ? [m[1], m[2], m[3]] : ['', text, ''];
+}

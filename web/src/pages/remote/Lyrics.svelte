@@ -6,6 +6,7 @@
   import { skin } from '@/lib/state/skin.svelte';
   import Button from '@/lib/ui/Button.svelte';
   import { readings } from '@/lib/ui/reading';
+  import Word from '@/lib/ui/Word.svelte';
   import { currentLine, untimed } from './lines';
 
   /**
@@ -69,7 +70,7 @@
       class={{ sung: on && p >= 1, now: on && p > 0 && p < 1 }}
       style:--p={p > 0 && p < 1 ? `${p * 100}%` : undefined}
     >
-      {#if read[i]}<ruby>{k.text}<rt>{read[i]}</rt></ruby>{:else}{k.text}{/if}
+      <Word text={k.text} reading={read[i]} />
     </span>{/each}{/snippet}
 
 {#if full}
@@ -180,11 +181,11 @@
     background-clip: text;
     color: transparent;
   }
-  rt {
+  span :global(rt) {
     font-size: 0.42em;
     font-weight: 700;
   }
-  .now rt {
+  .now :global(rt) {
     color: rgb(255 255 255 / 0.8);
   }
   .back {

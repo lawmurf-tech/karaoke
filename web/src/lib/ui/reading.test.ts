@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Line } from '@/lib/api/types';
-import { READING_LANGS, readings, rubyLangs } from './reading';
+import { around, READING_LANGS, readings, rubyLangs } from './reading';
 
 const line = (...t: [string, string | null][]) =>
   ({ tokens: t.map(([text, ruby]) => ({ text, ruby })) }) as unknown as Line;
@@ -38,4 +38,15 @@ it('reads the settings of older versions', () => {
     ['zh', 'ko'],
     null,
   ]);
+});
+it('leaves the punctuation around a word out of its reading', () => {
+  expect(around('「夢')).toEqual(['「', '夢', '']);
+  expect(around('空」')).toEqual(['', '空', '」']);
+  expect(around('『明日』、 ')).toEqual(['『', '明日', '』、 ']);
+  expect(around('人々')).toEqual(['', '人々', '']);
+  expect(around('ラー')).toEqual(['', 'ラー', '']);
+  expect(around('か\u3099、')).toEqual(['', 'か\u3099', '、']);
+  expect(around('愛・恋')).toEqual(['', '愛・恋', '']);
+  expect(around('…')).toEqual(['', '…', '']);
+  expect(around('')).toEqual(['', '', '']);
 });
