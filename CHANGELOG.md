@@ -4,6 +4,22 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-31
+
+### Added
+- Settings and setup: one slider for speed against quality, with five steps, and one for the video memory that KeyUp may use. Both show how long a song takes. The time is estimated from the model of the graphics card, measured after the models were downloaded, and corrected with the songs you process.
+- "Faster" and "Fine" are new steps between the old choices.
+
+### Changed
+- "Balanced" uses the cleaner separation model and the most accurate pitch model, and still runs with 4 GB of video memory. The old "Balanced" is now "Fastest"; the old "Fast" shows as "Custom" until you choose a step.
+- "Fine" and "Best" can be chosen with 6 GB of video memory.
+- On a Mac, `KARAOKE_MPS=0` is the only way to keep the GPU free. The fastest step uses it as well.
+
+### Fixed
+- Graphics cards that are too old for the current PyTorch, such as the GTX 10 series: KeyUp uses the processor and says why. Importing failed on them before.
+- Computers with several NVIDIA cards use the one that suits the models best.
+- Furigana sits over the word, not over the brackets and punctuation next to it. Songs already in the library look right without processing them again ([#28], [@torridfish]).
+
 ## [0.3.6] - 2026-12-31
 
 ### Changed
@@ -223,7 +239,12 @@ Most of 0.2.7 was made by [@Koios1143].
 
 The first public release.
 
-[Unreleased]: https://github.com/owenliu0924/KeyUp/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/owenliu0924/KeyUp/compare/v0.3.7...HEAD
+[0.3.7]: https://github.com/owenliu0924/KeyUp/compare/v0.3.6...v0.3.7
+[0.3.6]: https://github.com/owenliu0924/KeyUp/compare/v0.3.5...v0.3.6
+[0.3.5]: https://github.com/owenliu0924/KeyUp/compare/v0.3.4...v0.3.5
+[0.3.4]: https://github.com/owenliu0924/KeyUp/compare/v0.3.3...v0.3.4
+[0.3.3]: https://github.com/owenliu0924/KeyUp/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/owenliu0924/KeyUp/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/owenliu0924/KeyUp/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/owenliu0924/KeyUp/compare/v0.2.7...v0.3.0
@@ -255,5 +276,7 @@ The first public release.
 [#25]: https://github.com/owenliu0924/KeyUp/issues/25
 [#26]: https://github.com/owenliu0924/KeyUp/pull/26
 [#27]: https://github.com/owenliu0924/KeyUp/pull/27
+[#28]: https://github.com/owenliu0924/KeyUp/issues/28
 [@Koios1143]: https://github.com/Koios1143
 [@love306]: https://github.com/love306
+[@torridfish]: https://github.com/torridfish
