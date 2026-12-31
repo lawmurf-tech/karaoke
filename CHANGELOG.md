@@ -4,6 +4,8 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-31
+
 ### Changed
 - The best separation model needs about 0.5 GB less video memory and is a little faster, with the same result.
 - Separation starts with less free video memory and then works in shorter pieces, so songs wait less for games and browsers.
