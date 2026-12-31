@@ -18,6 +18,36 @@ The zh clip is hard to recognize for every model, see "Mandarin" below. At the t
 
 Full songs, separation only: 216.6 s of audio in 65.8 s, 240.6 s in 57.6 s, peak 2282 MB. Peak of Qwen3-ASR on a full song: 6090 MB.
 
+## Memory
+
+Measured 2026-12-31. VRAM reserved by torch at the peak; CUDA itself takes 163 MB more, which the figures in `models.json` include. Recognizers: eight clips of 25 s. Separators: two clips of 45 s, by the length of the pieces.
+
+| Recognizer | Batch of 8 | 4 | 2 | 1 |
+|---|---|---|---|---|
+| Qwen3-ASR 1.7B | 5404 MB | 4930 | 4452 | 4272 |
+| Qwen3-ASR 0.6B | 3012 MB | 2538 | 2060 | 1882 |
+| Cohere 2 | 5068 MB | 4726 | 4568 | 4496 |
+| Cohere 2 Nano | 1608 MB | 1290 | 1142 | 1060 |
+
+| Separator | Full length | 8 s | 4 s |
+|---|---|---|---|
+| Leap Xe | 1708 MB (20 s) | 854 | 566 |
+| Kim | 1880 MB (8 s) | 1880 | 1346 |
+| anvuew | 1192 MB (14.5 s) | 750 | 486 |
+
+RMVPE 720 MB, mms-fa 1208, wav2vec2-ja 1228, w2v-BERT 1560. With ONNX Runtime, on the whole card: GAME medium 2194 MB, large 2302, HT-Demucs 3048. A lower limit does not make those three smaller; they fail.
+
+The attention runs over 64 sequences at a time. Against all at once, Leap Xe takes 5.5 instead of 6.3 s for 40 s of music and 1708 instead of 2192 MB. The result is the same (difference below -240 dB).
+
+What shorter pieces cost, as SDR of the vocals. Three mixes of a solo voice (vocadito) and an instrumental, so the true vocals are known:
+
+| | Full length | 11 s | 8 s | 6 s | 4 s | 2.5 s |
+|---|---|---|---|---|---|---|
+| Leap Xe | 22.5, 22.0, 26.1 | 22.3, 21.8, 25.9 | 22.3, 21.9, 25.9 | 22.2, 21.4, 25.7 | 21.9, 21.1, 24.1 | 20.9, 20.4, 24.2 |
+| Kim | 20.8, 20.6, 25.6 | | the same | 20.6, 20.6, 25.6 | 20.5, 20.6, 25.5 | 19.5, 20.4, 25.1 |
+
+Whole songs with a limit as on a card of 4 GB, of which other programs hold 0.7 to 1 GB: the balanced preset finishes. This was simulated on the card above, not tried on a small one.
+
 ## Melody speed
 
 User song, 3:57. Before: 167 s, GAME on the CPU while compilers were running.
@@ -140,5 +170,5 @@ So the processing is not the cause; the models do not understand this singing. T
 
 - Hokkien: one 1933 record without reference; treat as unproven.
 - Real Cantonese singers, and Cantonese songs written in standard Chinese.
-- Whisper large-v3 for recognition, and the models that were never downloaded: Cohere 2 Nano, GAME medium and small. Their memory figures in `models.json` are estimates, as are those of Qwen3-ASR 0.6B, Kim and all `ram_mb`.
+- Whisper large-v3 for recognition, and GAME small. Its memory figure in `models.json` is an estimate, as are those of Whisper and all `ram_mb`.
 - Separators were not compared on songs with real stems.

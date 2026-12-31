@@ -4,6 +4,14 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+### Changed
+- The best separation model needs about 0.5 GB less video memory and is a little faster, with the same result.
+- Separation starts with less free video memory and then works in shorter pieces, so songs wait less for games and browsers.
+- Songs that were ended early move to the front of "Recently sung" when a score was kept, and count as sung if only the outro was cut ([#27], [@Koios1143]).
+
+### Fixed
+- Graphics cards with 4 GB: the balanced models can be chosen. Every choice was blocked because the memory that the models need was estimated too high.
+
 ## [0.3.5] - 2026-12-31
 
 ### Changed
@@ -244,5 +252,6 @@ The first public release.
 [#24]: https://github.com/owenliu0924/KeyUp/issues/24
 [#25]: https://github.com/owenliu0924/KeyUp/issues/25
 [#26]: https://github.com/owenliu0924/KeyUp/pull/26
+[#27]: https://github.com/owenliu0924/KeyUp/pull/27
 [@Koios1143]: https://github.com/Koios1143
 [@love306]: https://github.com/love306

@@ -134,6 +134,9 @@ fn starts_with_ci(p: &Path, root: &Path) -> bool {
     }
 }
 
+/// The balanced preset needs this much. With less, the processor does the work.
+pub(crate) const MIN_GPU_MB: u32 = 3_900;
+
 /// By total rather than free VRAM: other programs come and go, and [`crate::GpuGate`] handles
 /// waiting. The largest model of `Max` needs about 5.5 GB free. On an 8 GB card a game or a browser
 /// is enough to make it wait for hours, so there it has to be chosen. On a Mac the RAM decides,
@@ -142,13 +145,9 @@ pub fn recommend_tier(gpus: &[GpuInfo], ram_mb: u32, threads: u32) -> ModelTier 
     let vram = gpus.iter().filter(|g| g.cuda).map(|g| g.vram_total_mb).max().unwrap_or(0);
     match vram {
         v if v >= 9_800 && ram_mb >= 15_000 => ModelTier::Max,
-        v if v >= 3800 => ModelTier::Standard,
-        _ if gpus.iter().any(|g| g.mps && g.vram_total_mb >= 3800) => {
-            if ram_mb >= MAC_MAX_RAM_MB {
-                ModelTier::Max
-            } else {
-                ModelTier::Standard
-            }
+        v if v >= MIN_GPU_MB => ModelTier::Standard,
+        _ if gpus.iter().any(|g| g.mps && g.vram_total_mb >= MIN_GPU_MB) => {
+            if ram_mb >= MAC_MAX_RAM_MB { ModelTier::Max } else { ModelTier::Standard }
         }
         _ if ram_mb >= 6_000 && threads >= 4 => ModelTier::Light,
         _ => ModelTier::Off,

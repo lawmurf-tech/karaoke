@@ -400,7 +400,7 @@ export function systemMock({ info, me, profiles, songs, jobs, hits }: World) {
       false,
       got('ready'),
     ),
-    m('htdemucs-ft-vocals', 'HT-Demucs FT 人聲', 'separation', 'light', 0.17, 3500, 'MIT', true),
+    m('htdemucs-ft-vocals', 'HT-Demucs FT 人聲', 'separation', 'light', 0.17, 3300, 'MIT', true),
     m(
       'mel-roformer-kim',
       'Mel-Band RoFormer (Kim)',

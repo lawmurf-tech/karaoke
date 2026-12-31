@@ -60,7 +60,7 @@ The size of the models depends on the processing option and the song languages. 
 | Option | Models (4 default languages) | With tools and Python environment (NVIDIA) | Notes |
 |---|---|---|---|
 | Fast, Balanced (CPU only) | about 1.4 and 2.2 GB | about 0.2 GB more | No Python environment. Lyrics recognition is weaker, and separation takes about three times the length of the song |
-| Fast | 8.2 GB | about 10.7 GB | About 4 GB of video memory or more |
+| Fast | 8.2 GB | about 10.7 GB | About 6 GB of video memory or more |
 | Balanced | 9.0 GB | about 11.4 GB | About 4 GB of video memory or more |
 | Best | 16.9 GB | about 19.4 GB | 10 GB of video memory (8 GB works while nothing else needs it) and 16 GB of memory or more |
 

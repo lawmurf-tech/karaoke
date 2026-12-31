@@ -107,6 +107,23 @@ class Transformer(nn.Module):
         return self.norm(x)
 
 
+SLICE = 64
+
+
+def in_slices(net: nn.Module, x: torch.Tensor, size: int) -> torch.Tensor:
+    """`net(x)`, a part of the batch at a time. The sequences do not see each other, so the result is
+    the same; on an NVIDIA card this needs less memory and is faster than all at once."""
+    if len(x) <= size:
+        return net(x)
+    out = None
+    for i in range(0, len(x), size):
+        y = net(x[i : i + size])
+        if out is None:
+            out = y.new_empty((len(x), *y.shape[1:]))
+        out[i : i + len(y)] = y
+    return out
+
+
 class BandSplit(nn.Module):
     def __init__(self, dim: int, sizes: list[int]):
         super().__init__()
@@ -210,10 +227,12 @@ class BandRoformer(nn.Module):
         x = torch.view_as_real(spec[:, self.freq_indices] if self.mel else spec)
         x = self.band_split(x.permute(0, 2, 1, 3).reshape(b, t, -1))  # b t bands d
         n = len(self.layers)
+        size = SLICE if x.is_cuda else max(x.shape[:3])
         for i, (time_tr, freq_tr) in enumerate(self.layers):
             _, _, k, d = x.shape
-            x = time_tr(x.transpose(1, 2).reshape(b * k, t, d)).view(b, k, t, d).transpose(1, 2)
-            x = freq_tr(x.reshape(b * t, k, d)).view(b, t, k, d)
+            x = in_slices(time_tr, x.transpose(1, 2).reshape(b * k, t, d), size)
+            x = x.view(b, k, t, d).transpose(1, 2)
+            x = in_slices(freq_tr, x.reshape(b * t, k, d), size).view(b, t, k, d)
             if step:
                 step(i + 1, n)
         x = self.final_norm(x)

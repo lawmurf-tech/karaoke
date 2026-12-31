@@ -313,13 +313,14 @@ impl WorkerEngine {
     }
 }
 
-/// `RESERVE_MB` in runtime.py.
+/// As in runtime.py.
+pub(crate) const RESERVE_MB: u32 = 768;
 fn reserve_mb() -> u32 {
     std::env::var("KARAOKE_VRAM_RESERVE_MB")
         .ok()
         .and_then(|v| v.parse().ok())
         .filter(|v| *v > 0)
-        .unwrap_or(768)
+        .unwrap_or(RESERVE_MB)
 }
 fn path(p: &Path) -> String {
     p.display().to_string()

@@ -98,7 +98,7 @@ Four presets set the models: **Fast**, **Balanced** and **Best** for a GPU, and 
 | Preset | Models (Mandarin, Japanese, Korean, English) | Needs |
 | --- | --- | --- |
 | Processor only | 1.4 to 2.2 GB | No GPU. Separation takes about three times the length of the song on eight cores |
-| Fast | 8.2 GB | About 4 GB of video memory |
+| Fast | 8.2 GB | About 6 GB of video memory |
 | Balanced | 9.0 GB | About 4 GB of video memory |
 | Best | 16.9 GB | 10 GB of video memory (8 GB works while nothing else needs it), 16 GB of memory |
 

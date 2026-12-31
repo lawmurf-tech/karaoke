@@ -121,6 +121,19 @@ def test_sustain_follows_the_level():
     assert _sustain(act, 1000, 1200, 1300, True) == 1300  # legato
 
 
+def test_slices_change_nothing_but_the_memory():
+    torch = pytest.importorskip("torch")
+    from kara_worker.nets.roformer import Rotary, Transformer, in_slices
+
+    torch.manual_seed(1)
+    net = Transformer(16, 1, 2, 8, Rotary(8), False).eval()
+    x = torch.randn(11, 5, 16)
+    with torch.inference_mode():
+        whole = net(x)
+        for size in (1, 4, 11, 20):
+            assert torch.allclose(in_slices(net, x, size), whole, atol=1e-5), size
+
+
 def test_choir_has_no_lead():
     from kara_worker.tasks.separate import no_lead
 

@@ -10,6 +10,9 @@ use std::collections::BTreeMap;
 
 /// Taken by the system and the display, also with nothing else open.
 const SYSTEM_VRAM_MB: u32 = 700;
+/// A task starts when its model and the reserve of the worker fit into what is free. Desktops hold
+/// at least this much, so with less room than that it would wait forever.
+const DESKTOP_VRAM_MB: u32 = 300;
 const SYSTEM_RAM_MB: u32 = 2_500;
 /// Measured for a song of four minutes on an RTX 4070 SUPER and on eight cores of a Ryzen 7
 /// 7800X3D.
@@ -36,11 +39,10 @@ impl Manifest {
         // for.
         if m.engine() == EngineKind::Worker {
             let Some(have) = gpu_mb(hw) else { return Some(ModelBlock::NoGpu) };
-            if m.vram_mb > 0 && m.vram_mb + SYSTEM_VRAM_MB > have {
-                return Some(ModelBlock::Vram {
-                    need_mb: m.vram_mb + SYSTEM_VRAM_MB,
-                    have_mb: have,
-                });
+            let need = (m.vram_mb + SYSTEM_VRAM_MB)
+                .max(m.vram_to_start() + crate::worker::RESERVE_MB + DESKTOP_VRAM_MB);
+            if m.vram_mb > 0 && need > have {
+                return Some(ModelBlock::Vram { need_mb: need, have_mb: have });
             }
         }
         (hw.ram_mb > 0 && m.ram_mb + SYSTEM_RAM_MB > hw.ram_mb)
@@ -101,7 +103,7 @@ impl Manifest {
             ..s.clone()
         };
         // A small or old card is no help.
-        let gpu = gpu_mb(hw).is_some_and(|mb| mb >= 3_800);
+        let gpu = gpu_mb(hw).is_some_and(|mb| mb >= crate::hardware::MIN_GPU_MB);
         // On a Mac the fast preset is the one that leaves the GPU alone: the separation of the
         // other one is made for CUDA.
         let mac = gpu && !hw.gpus.iter().any(|g| g.cuda);
@@ -300,6 +302,11 @@ mod tests {
             show(&pc(Some(6144), 16_000, 8)),
             [(Fast, true, false), (Balanced, true, true), (Best, false, false)]
         );
+        // The separation of the fast one cannot work in smaller pieces.
+        assert_eq!(
+            show(&pc(Some(4096), 16_000, 8)),
+            [(Fast, false, false), (Balanced, true, true), (Best, false, false)]
+        );
         assert_eq!(
             show(&pc(None, 32_000, 16)),
             [(Fast, true, true), (Balanced, true, false), (Best, false, false)]
@@ -309,6 +316,15 @@ mod tests {
             [(Fast, true, true), (Balanced, true, false), (Best, false, false)]
         );
         assert!(show(&pc(None, 3_000, 2)).iter().all(|p| !p.1 && !p.2));
+    }
+    #[test]
+    fn every_graphics_card_leaves_something_to_choose() {
+        for mb in (1_000..=16_500).step_by(50) {
+            let hw = pc(Some(mb), 16_000, 8);
+            assert!(show(&hw).iter().any(|p| p.1 && p.2), "{mb} MB");
+            let auto = ModelSettings { tier: ModelTier::Auto, ..settings() };
+            assert!(Manifest::embedded().check(&auto, &hw).is_ok(), "{mb} MB");
+        }
     }
     #[test]
     fn presets_for_macs() {
