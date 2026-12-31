@@ -48,6 +48,22 @@ What shorter pieces cost, as SDR of the vocals. Three mixes of a solo voice (voc
 
 Whole songs with a limit as on a card of 4 GB, of which other programs hold 0.7 to 1 GB: the balanced preset finishes. This was simulated on the card above, not tried on a small one.
 
+## The five presets
+
+Seconds for each step of a song of four minutes, models loaded. The settings page starts from these and compares other computers with them (`crates/kara-ml/src/speed.rs`). In brackets: with less graphics memory, down to the least each model starts with.
+
+| | Seconds |
+|---|---|
+| Separation: Kim, Leap Xe in pieces of 8 s, Leap Xe at full length | 11.3, 22.9, 29.3 |
+| Lead and backing: anvuew in pieces of 8 s, at full length | 12.8, 14.7 |
+| Recognition: 0.6B, 1.7B | 7.1 (up to 11.6), 14.7 (up to 19.0) |
+| Telling the language | 13 |
+| Alignment with one model, with several | 7.2, 7.7 |
+| Pitch and notes: GAME medium, large | 11.6, 16.0 |
+| Everything else | 9.8 |
+
+On the processor (Ryzen 7 7800X3D, eight threads, a game and other programs running), from a clip of 30 s: a piece of 7.8 s takes HT-Demucs 2.0 s, one of 8 s takes Kim 11.3 s, and telling lead from backing takes 23.4 s for 11.6 s. With the overlap of the pieces a song of four minutes comes to about 90, 460 and 650 s.
+
 ## Melody speed
 
 User song, 3:57. Before: 167 s, GAME on the CPU while compilers were running.

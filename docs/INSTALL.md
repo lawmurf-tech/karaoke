@@ -59,20 +59,23 @@ The size of the models depends on the processing option and the song languages. 
 
 | Option | Models (4 default languages) | With tools and Python environment (NVIDIA) | Notes |
 |---|---|---|---|
-| Fast, Balanced (CPU only) | about 1.4 and 2.2 GB | about 0.2 GB more | No Python environment. Lyrics recognition is weaker, and separation takes about three times the length of the song |
-| Fast | 8.2 GB | about 10.7 GB | About 6 GB of video memory or more |
-| Balanced | 9.0 GB | about 11.4 GB | About 4 GB of video memory or more |
-| Best | 16.9 GB | about 19.4 GB | 10 GB of video memory (8 GB works while nothing else needs it) and 16 GB of memory or more |
+| Fastest, Faster (processor only) | about 1.4 and 2.2 GB | about 0.2 GB more | No Python environment. Lyrics recognition is weaker, and separation takes about three times the length of the song |
+| Fastest | 9.0 GB | about 11.4 GB | 4 GB of video memory or more |
+| Faster | 11.7 GB | about 14.1 GB | 4 GB of video memory or more |
+| Balanced | 11.0 GB | about 13.5 GB | 4 GB of video memory or more |
+| Fine, Best | 16.9 GB | about 19.4 GB | 6 GB of video memory while nothing else needs it, 10 GB recommended; 16 GB of memory |
 
-- Adding Taiwanese Hokkien or Cantonese does not change the size of Fast and Balanced. In Best, Taiwanese adds 4.7 GB and Cantonese adds 3.6 GB. With both, the total is 25.2 GB.
-- Fewer languages mean smaller downloads. With Mandarin only, Balanced is 5.7 GB and Best is 10.1 GB.
+- The five options are the steps of the slider under Settings → "Models". Steps that this computer cannot do are dimmed. The slider below it limits how much video memory KeyUp uses, for example to leave room for a game.
+- Graphics cards from NVIDIA have to be a GTX 16, an RTX 20 or newer. The GTX 10 series and older cards do not work with the current PyTorch; KeyUp then uses the processor.
+- Taiwanese Hokkien adds 4.7 GB to Fine and Best and nothing to the others. Cantonese adds 3.6 GB to all but Fastest. Fine and Best with both come to 25.2 GB.
+- Fewer languages mean smaller downloads. With Mandarin only, Fastest is 5.7 GB, Balanced 7.6 GB and Best 10.1 GB.
 - The sizes for graphics cards include the language model that reads video titles (1.3 GB). You can turn it off under Settings → "Models" → "Advanced".
 - Songs in other languages can still be imported. If a model is missing, KeyUp asks before downloading it.
 - The models that separate the two singers of a duet are optional and not included in these sizes. They need a graphics card: one for a man and a woman (527 MB, no commercial use) and one for two similar voices (630 MB, its author states no license). Download them under Settings → "Models" → "Duets (optional)". For songs that are already in the library, choose "Reprocess" on the song's page afterwards.
 
 If you only use Simple mode, which has no vocal separation or scoring, you need the tools but not the Python environment or the models.
 
-The Python environment supports Windows x64, Linux x86_64 and Macs with Apple silicon. Other platforms, such as ARM NAS devices, Windows on ARM and Intel Macs, cannot use Fast, Balanced or Best on a graphics card. They can leave song processing to [another computer](#sharing-work-between-computers) or use Simple mode.
+The Python environment supports Windows x64, Linux x86_64 and Macs with Apple silicon. Other platforms, such as ARM NAS devices, Windows on ARM and Intel Macs, cannot use a graphics card. They can leave song processing to [another computer](#sharing-work-between-computers) or use Simple mode.
 
 Neither the installer nor the Docker image contains models. The license of each model is shown under Settings → "Models". The default sets for graphics cards are for personal use: they include a model that does not allow commercial use, and Best also has one whose author states no license. For use in a business, see [Models and licenses](MODELS.md).
 
@@ -173,7 +176,7 @@ makepkg -si
 
 The Arch package has been built, installed and sung with on one computer (Hyprland, NVIDIA graphics card). The other builds come from the GitHub Actions workflow and **have not been tested on real machines**. The requirements and steps are based on documentation and may differ in practice. The web component on Linux has weaker video and audio support. If you have problems, use the server with Chromium instead.
 
-On a Mac with macOS 14 and at least 16 GB of memory, KeyUp prepares songs on the GPU and falls back to the processor when that fails. This has been tested in GitHub's virtual Macs at most, not on a real one. To keep the GPU free, choose the Fast preset or start KeyUp with `KARAOKE_MPS=0`.
+On a Mac with macOS 14 and at least 16 GB of memory, KeyUp prepares songs on the GPU and falls back to the processor when that fails. This has been tested in GitHub's virtual Macs at most, not on a real one. To keep the GPU free, start KeyUp with `KARAOKE_MPS=0`.
 
 On Linux:
 

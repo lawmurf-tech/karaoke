@@ -151,8 +151,8 @@ export function mockOptions(
       kim = id === 'fastest' || id === 'faster';
     if (!gpu)
       return [
-        step('separation', kim ? (id === 'faster' ? 1 : 0) : 2, [0, id === 'faster' ? 420 : 230]),
-        step('backing', 0, [0, 300]),
+        step('separation', kim ? (id === 'faster' ? 1 : 0) : 2, [0, id === 'faster' ? 460 : 90]),
+        step('backing', 0, [0, 650]),
         step('lyrics', 0, [0, 60]),
         step('timing', 0, [0, 30]),
         step('pitch', 0, [0, 5]),

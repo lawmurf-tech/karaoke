@@ -199,12 +199,13 @@ impl Router {
         let s = self.settings();
         let Some(song) = separating(self.store.manifest(), &s) else { return Ok(()) };
         let gpu = accelerator_for(&self.hw.gpus, s.tier) != crate::worker::Accelerator::Cpu;
-        let long = if gpu { 40 } else { 12 };
+        // On the graphics card a first one loads the models. The processor keeps only one of them
+        // in memory, and 20 seconds are made of as many pieces as a fair share of a song.
+        let (first, long) = if gpu { (Some(4), 40) } else { (None, 20) };
         let dir = std::env::temp_dir().join(format!("keyup-speed-{}", std::process::id()));
         let r = async {
             let mut took = 0.0;
-            // The first one also loads the models.
-            for secs in [4, long] {
+            for secs in first.into_iter().chain([long]) {
                 let input = dir.join(format!("{secs}.wav"));
                 std::fs::create_dir_all(&dir)?;
                 std::fs::write(&input, sound(secs))?;

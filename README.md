@@ -78,7 +78,7 @@ KeyUp checks for a new version once a day and tells you when there is one. It do
 | --- | --- | --- |
 | System | Windows 10 21H2, macOS 12, Ubuntu 22.04 | Windows 11 |
 | Memory | 8 GB | 16 GB |
-| GPU | None, but importing is slow | NVIDIA with 8 GB or more, or Apple silicon with 16 GB of memory and macOS 14 (new, not yet tried on a real Mac) |
+| GPU | None, but importing is slow | NVIDIA (GTX 16, RTX 20 or newer) with 8 GB or more, or Apple silicon with 16 GB of memory and macOS 14 (new, not yet tried on a real Mac) |
 | Disk | 30 GB | 60 GB or more, SSD |
 
 The step-by-step guide, with macOS, Linux, Docker and NAS, is in [docs/INSTALL.md](docs/INSTALL.md).
@@ -93,16 +93,19 @@ link or file ─→ separate vocals ─→ split lead and backing ─→ find ly
 
 A song can be sung as soon as the vocals are separated; timing and the pitch guide are added when they are ready. **Simple mode**, a setting of the host, skips the models entirely: just music, video and lyrics, with no scoring.
 
-Four presets set the models: **Fast**, **Balanced** and **Best** for a GPU, and lighter ones for the processor alone. The numbers below are for NVIDIA; on a Mac, Fast stays on the processor, Balanced needs 16 GB of memory and Best 24 GB. Every preset separates lead from backing vocals, so the pitch guide follows the lead.
+A slider sets speed against quality in five steps, and shows how long a song takes on your computer. A second one limits the video memory that KeyUp may use. Every step separates lead from backing vocals, so the pitch guide follows the lead.
 
-| Preset | Models (Mandarin, Japanese, Korean, English) | Needs |
+| Step | Models (Mandarin, Japanese, Korean, English) | Needs |
 | --- | --- | --- |
-| Processor only | 1.4 to 2.2 GB | No GPU. Separation takes about three times the length of the song on eight cores |
-| Fast | 8.2 GB | About 6 GB of video memory |
-| Balanced | 9.0 GB | About 4 GB of video memory |
-| Best | 16.9 GB | 10 GB of video memory (8 GB works while nothing else needs it), 16 GB of memory |
+| Fastest | 9.0 GB | 4 GB of video memory |
+| Faster | 11.7 GB | 4 GB |
+| Balanced | 11.0 GB | 4 GB |
+| Fine, Best | 16.9 GB | 6 GB; 10 GB is recommended, and 16 GB of memory |
+| Processor only: Fastest, Faster | 1.4 to 2.2 GB | No GPU. Separation takes about three times the length of the song on eight cores |
 
-The GPU presets also download a Python environment of about 2.3 GB.
+A GTX 16, an RTX 20 or anything newer from NVIDIA works. The GTX 10 series and older cards are too old for the current PyTorch, so the processor does the work there. On a Mac, Balanced needs 16 GB of memory, and 24 GB is recommended for Best.
+
+With a GPU, a Python environment of about 2.3 GB is downloaded as well.
 
 ## Repository
 
@@ -158,7 +161,7 @@ Pitch detection, scoring, echo cancelling and howling suppression were measured 
 
 KeyUp's own code is available under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your choice.
 
-**The models are not included, and the default presets are for personal use.** They are downloaded from their authors when you choose them, each under its own license, which the app shows first. Some do not allow commercial use, and some state no license. [docs/MODELS.md](docs/MODELS.md) lists all of them, and what to change for a venue or a public service.
+**The models are not included, and the default choices are for personal use.** They are downloaded from their authors when you choose them, each under its own license, which the app shows first. Some do not allow commercial use, and some state no license. [docs/MODELS.md](docs/MODELS.md) lists all of them, and what to change for a venue or a public service.
 
 FFmpeg, yt-dlp, Deno, uv and cloudflared are separate programs, also downloaded when needed. Third-party packages and their licenses are in [`web/public/licenses.txt`](web/public/licenses.txt). The animated emoji are Google's [Animated Noto Emoji](https://googlefonts.github.io/noto-emoji-animation/), CC BY 4.0.
 

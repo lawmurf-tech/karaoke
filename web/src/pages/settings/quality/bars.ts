@@ -1,7 +1,7 @@
 import { motion } from '@/lib/ui/motion';
 
 type Spring = { h: number; v: number };
-/** What a painter gets to see. Positions and `lit` run from 0 to 1. */
+/** What a painter gets to see. Positions run from 0 to 1. */
 export type Bars = {
   g: CanvasRenderingContext2D;
   w: number;
@@ -132,7 +132,7 @@ const wave = (u: number) =>
   (0.16 + 0.84 * u ** 1.15) *
   (0.5 + 0.5 * Math.abs(Math.sin(u * 21 + 0.6) * 0.62 + Math.sin(u * 47 + 1.1) * 0.38));
 /** The voice: it grows with the quality, and what this computer cannot do stays flat. */
-export function voice(b: Bars, lit: number, bare: boolean) {
+export function voice(b: Bars, from: number, to: number, bare: boolean) {
   const n = Math.round(b.w / 9),
     gap = (b.w - 2 * PAD) / (n - 1),
     at = PAD + b.x * (b.w - 2 * PAD),
@@ -142,7 +142,7 @@ export function voice(b: Bars, lit: number, bare: boolean) {
       x = PAD + i * gap,
       d = (x - at) / 46,
       near = bare ? 0 : Math.exp(-d * d),
-      no = u > lit + 0.004,
+      no = u > to + 0.004 || u < from - 0.004,
       on = !bare && x <= at;
     let h = wave(u) * b.h * 0.74;
     if (no) h *= 0.5;

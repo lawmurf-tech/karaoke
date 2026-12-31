@@ -48,10 +48,14 @@ test('at its end the slider saves no limit', () => {
   expect(toLimit(4.7, 5.5)).toBeGreaterThanOrEqual(all[2].need_mb);
 });
 test('the presets within the memory', () => {
-  expect(reach(all, null)).toBe(2);
-  expect(reach(all, 4.7)).toBe(2);
-  expect(reach(all, 4.6)).toBe(1);
-  expect(reach([all[0], preset('fine', 0, { blocked: { type: 'no_gpu' } })], null)).toBe(0);
+  expect(reach(all, null)).toEqual([0, 2]);
+  expect(reach(all, 4.7)).toEqual([0, 2]);
+  expect(reach(all, 4.6)).toEqual([0, 1]);
+  expect(reach([all[0], preset('fine', 0, { blocked: { type: 'no_gpu' } })], null)).toEqual([0, 0]);
+  const ram = preset('fastest', 0, { blocked: { type: 'ram', need_mb: 8500, have_mb: 8192 } });
+  expect(reach([ram, all[1]], null)).toEqual([1, 1]);
+  expect(reach([ram], null)).toEqual([-1, -1]);
+  expect(lack(ram)).toBe('要 9 GB 記憶體');
 });
 test('less memory takes longer', () => {
   expect([5.5, 5.0, 4.7].map((gb) => total(all[2], gb))).toEqual([15, 17, 25]);

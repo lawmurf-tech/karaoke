@@ -26,10 +26,13 @@ export const fromLimit = (mb: number | null | undefined, cap: number) =>
 
 /** What a preset needs, rounded up so that the slider at this number is enough. */
 export const need = (p: ModelPreset) => Math.ceil((p.need_mb / 1024) * 10 - 0.001) / 10;
-/** The best preset that runs with `gb` of graphics memory; -1 when none does. */
-export function reach(presets: ModelPreset[], gb: number | null) {
-  const i = presets.findIndex((p) => p.blocked || (gb != null && need(p) > gb + STEP / 2));
-  return i < 0 ? presets.length - 1 : i - 1;
+/**
+ * The first and the last preset that run with `gb` of graphics memory; -1 when none does. The first
+ * is not always 0: on the processor the fastest model needs more memory than the next.
+ */
+export function reach(presets: ModelPreset[], gb: number | null): [low: number, top: number] {
+  const runs = (p: ModelPreset) => !p.blocked && (gb == null || need(p) <= gb + STEP / 2);
+  return [presets.findIndex(runs), presets.findLastIndex(runs)];
 }
 
 const run = (s: PresetStep, gb: number | null) =>
@@ -74,7 +77,7 @@ export function lack(p: ModelPreset) {
   const b = p.blocked;
   if (!b || b.type === 'vram') return t('settings.quality.need', { n: need(p).toFixed(1) });
   return b.type === 'ram'
-    ? t('settings.quality.need_ram', { n: Math.round(b.need_mb / 1024) })
+    ? t('settings.quality.need_ram', { n: Math.ceil(b.need_mb / 1024) })
     : b.type === 'no_gpu' || b.type === 'old_gpu'
       ? t('settings.quality.need_gpu')
       : '';

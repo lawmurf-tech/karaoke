@@ -2,7 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import { cubicOut } from 'svelte/easing';
   import { Tween } from 'svelte/motion';
-  import type { ModelOptions, PresetId } from '@/lib/api';
+  import type { ModelOptions, ModelPreset, PresetId } from '@/lib/api';
   import { t } from '@/lib/i18n';
   import { motion } from '@/lib/ui/motion';
   import { BarSlider, cells, PAD, pull, voice } from './bars';
@@ -36,16 +36,17 @@
   /** What the user asked for. It comes back when there is enough memory for it again. */
   let want = $state(untrack(() => indexOf(value))),
     gb = $state(untrack(() => (mem ? q.fromLimit(limit, mem.cap) : 0))),
-    bump = $state(false),
+    bump = $state<ModelPreset | null>(null),
     hold = $state<'a' | 'b' | null>(null);
-  const top = $derived(q.reach(list, mem && gb)),
-    cur = $derived(Math.min(want, top)),
+  const ends = $derived(q.reach(list, mem && gb)),
+    low = $derived(ends[0]),
+    top = $derived(ends[1]),
+    cur = $derived(want < 0 ? want : Math.max(low, Math.min(want, top))),
     now = $derived(cur < 0 ? null : list[cur]),
     use = $derived(mem && gb),
     seconds = $derived(now ? Math.round(q.total(now, use) / 5) * 5 : 0),
     used = $derived(now ? q.peak(now, use) : 0),
-    rows = $derived(now && !compact ? q.details(now, use) : []),
-    stopped = $derived(list[Math.min(last, top + 1)]);
+    rows = $derived(now && !compact ? q.details(now, use) : []);
   $effect(() => {
     const i = indexOf(value),
       m = mem && q.fromLimit(limit, mem.cap);
@@ -77,17 +78,17 @@
       if (id !== value || max !== limit) onchange(id, max);
     }, wait);
   }
-  function quality(i: number, over = false) {
-    const next = Math.max(0, Math.min(top, i));
+  function quality(i: number, over = 0) {
     if (top < 0) return;
+    const next = Math.max(low, Math.min(top, i));
     if (next !== cur && hold) navigator.vibrate?.(8);
     want = next;
-    bump = over;
+    bump = over ? (list[over < 0 ? low - 1 : top + 1] ?? null) : null;
   }
   function amount(x: number) {
     if (!mem) return;
     gb = Math.round(Math.max(q.LEAST, Math.min(mem.cap, x)) * 10) / 10;
-    bump = false;
+    bump = null;
   }
 
   let ca = $state<HTMLCanvasElement>(),
@@ -98,7 +99,11 @@
     cellOf = (x: number) => Math.round((x - q.LEAST) / q.STEP),
     atB = $derived(mem ? (gb - q.LEAST) / (mem.end - q.LEAST) : 0);
   onMount(() => {
-    const s = new BarSlider(ca!, (x) => voice(x, top / last, cur < 0), Math.max(0, cur) / last);
+    const s = new BarSlider(
+      ca!,
+      (x) => voice(x, low / last, top / last, cur < 0),
+      Math.max(0, cur) / last,
+    );
     a = s;
     const o = new ResizeObserver(() => {
       s.size();
@@ -125,7 +130,7 @@
   });
   $effect(() => {
     if (!a) return;
-    void top;
+    void ends;
     a.bare = cur < 0;
     if (hold === 'a') a.wake();
     else a.go(Math.max(0, cur) / last);
@@ -166,9 +171,10 @@
     };
   }
   const onA = grip('a', (v) => {
-      const end = Math.max(0, top) / last;
-      a!.go(pull(v, end));
-      quality(Math.round(Math.min(v, end) * last), v > end + 0.05);
+      const start = Math.max(0, low) / last,
+        end = Math.max(0, top) / last;
+      a!.go(v < start ? start - (pull(2 * start - v, start) - start) : pull(v, end));
+      quality(Math.round(v * last), v > end + 0.05 ? 1 : v < start - 0.05 ? -1 : 0);
     }),
     onB = grip('b', (v) => {
       const span = mem!.end - q.LEAST,
@@ -212,27 +218,29 @@
     aria-valuetext={now
       ? `${q.name(now.id)}${t('common.sep.comma')}${q.what(now)}`
       : t('settings.models.custom.l')}
-    onkeydown={keys((d) => quality(cur + d, d > 0 && cur + d > top && cur < last))}
+    onkeydown={keys((d) =>
+      quality(cur + d, Math.abs(d) > 1 ? 0 : cur + d > top ? 1 : cur + d < low ? -1 : 0),
+    )}
     {...onA}
   >
     <canvas bind:this={ca}></canvas>
   </div>
   <div class="names">
     {#each list as p, i (p.id)}<button
-        class={{ on: i === cur, in: i < cur, no: i > top }}
+        class={{ on: i === cur, in: i < cur, no: i > top || i < low }}
         style:left="calc({PAD}px + (100% - {2 * PAD}px) * {i / last})"
         tabindex="-1"
         onclick={() => {
-          quality(i, i > top);
+          quality(i, i > top ? 1 : i < low ? -1 : 0);
           settle();
         }}
       >
-        {q.name(p.id)}{#if i > top}<small>{q.lack(p)}</small>
+        {q.name(p.id)}{#if i > top || i < low}<small>{q.lack(p)}</small>
         {:else if p.recommended}<small>{t('settings.models.recommended')}</small>{/if}
       </button>{/each}
   </div>
-  <p class={['why', { on: bump }]} role="status">
-    {bump && stopped ? q.reason(stopped, options) : ''}
+  <p class={['why', { on: !!bump }]} role="status">
+    {bump ? q.reason(bump, options) : ''}
   </p>
 
   {#if mem}

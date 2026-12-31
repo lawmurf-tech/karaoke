@@ -29,8 +29,8 @@ fn separation(id: &str, short: bool) -> Option<Cost> {
         ("mel-roformer-kim", _) => (0, &[(0, 11.3)]),
         ("bs-roformer-leap-xe", true) => (1, &[(0, 22.9)]),
         ("bs-roformer-leap-xe", false) => (2, &[(0, 29.3)]),
-        ("htdemucs-ft-vocals-onnx", _) => (0, &[(0, 230.0)]),
-        ("melband-roformer-kim-onnx", _) => (1, &[(0, 420.0)]),
+        ("htdemucs-ft-vocals-onnx", _) => (0, &[(0, 90.0)]),
+        ("melband-roformer-kim-onnx", _) => (1, &[(0, 460.0)]),
         _ => return None,
     })
 }
@@ -38,7 +38,7 @@ fn backing(id: &str, short: bool) -> Option<Cost> {
     Some(match (id, short) {
         ("bs-roformer-karaoke-anvuew", true) => (0, &[(0, 12.8)]),
         ("bs-roformer-karaoke-anvuew", false) => (1, &[(0, 14.7)]),
-        ("bs-roformer-karaoke-anvuew-cpu", _) => (0, &[(0, 300.0)]),
+        ("bs-roformer-karaoke-anvuew-cpu", _) => (0, &[(0, 650.0)]),
         _ => return None,
     })
 }
