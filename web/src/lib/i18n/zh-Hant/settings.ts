@@ -539,6 +539,8 @@ export default {
     min: ' 分',
     sec: ' 秒',
     by: {
+      unknown_ready: '處理過歌曲後，會顯示一首歌要多久。',
+      guess_ready: '四分鐘的歌，依顯示卡型號估計，處理過歌曲後會更準。',
       unknown: '下載後會實測這台處理一首歌要多久。',
       guess: '四分鐘的歌，依顯示卡型號估計，下載後會實測。',
       test: '四分鐘的歌，依這台的實測速度估算。',
@@ -555,6 +557,7 @@ export default {
     absent: '這張卡沒有',
     others: '留給其他程式',
     about: '{n} 秒',
+    about_min: '{n} 分',
     batches: '，分小批執行',
     fastest: {
       l: '最快',

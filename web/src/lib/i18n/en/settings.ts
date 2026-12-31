@@ -752,6 +752,9 @@ export default {
     min: ' min',
     sec: ' s',
     by: {
+      unknown_ready: 'How long a song takes is shown after the first songs.',
+      guess_ready:
+        'For a four-minute song, estimated from the GPU model. More accurate after the first songs.',
       unknown: 'How long a song takes is measured after the download.',
       guess: 'For a four-minute song, estimated from the GPU model. Measured after the download.',
       test: 'For a four-minute song, based on a speed test on this computer.',
@@ -759,7 +762,7 @@ export default {
     },
     need: '{n} GB',
     need_ram: '{n} GB RAM',
-    need_gpu: 'Needs a GPU',
+    need_gpu: 'GPU only',
     card: 'This GPU can give {have} GB. {name} needs {need} GB.',
     not: '{name} can’t run on this computer. ',
     raise: 'Raise the memory limit below to {need} GB to use this.',
@@ -768,6 +771,7 @@ export default {
     absent: 'Not on this GPU',
     others: 'Left for other apps',
     about: '{n} s',
+    about_min: '{n} min',
     batches: ', in small batches',
     fastest: {
       l: 'Fastest',

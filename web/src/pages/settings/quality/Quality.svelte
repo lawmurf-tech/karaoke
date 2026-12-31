@@ -17,6 +17,7 @@
     value,
     limit,
     compact = false,
+    ready = false,
     onchange,
   }: {
     options: ModelOptions;
@@ -25,6 +26,8 @@
     /** MB, null without a limit. */
     limit: number | null;
     compact?: boolean;
+    /** The models of `value` are downloaded. */
+    ready?: boolean;
     /** The sliders came to rest. */
     onchange: (id: PresetId | null, limit: number | null) => void;
   } = $props();
@@ -205,7 +208,7 @@
     {:else}<p class="time word">{t('settings.models.custom.l')}</p>
       <p class="what">{t('settings.models.custom.h')}</p>{/if}
   </div>
-  {#if now}<p class="est">{q.basisText(options.speed)}</p>{/if}
+  {#if now}<p class="est">{q.basisText(options.speed, ready)}</p>{/if}
 
   <div
     class={['sl', 'a', { drag: hold === 'a' }]}
@@ -280,7 +283,9 @@
           <dd class="s num">
             {options.speed === 'unknown'
               ? ''
-              : t('settings.quality.about', { n: Math.max(1, Math.round(r.s)) })}
+              : r.s < 100
+                ? t('settings.quality.about', { n: Math.max(1, Math.round(r.s)) })
+                : t('settings.quality.about_min', { n: Math.round(r.s / 60) })}
           </dd>
         </div>{/each}
     </dl>{/if}

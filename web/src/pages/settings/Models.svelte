@@ -382,6 +382,7 @@
           options={opt}
           value={draft?.id ?? opt.current ?? null}
           limit={draft ? draft.limit : (m.max_vram_mb ?? null)}
+          ready={!draft}
           onchange={tune}
         />
         {#if draft}

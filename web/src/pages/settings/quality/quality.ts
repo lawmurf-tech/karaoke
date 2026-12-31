@@ -60,7 +60,11 @@ export function range(s: number): Clock {
     to = Math.max(from + 1, Math.ceil((s * 1.35) / 60));
   return [{ n: `${from}–${to}`, unit: t('settings.quality.min') }];
 }
-export const basisText = (b: SpeedBasis) => t(`settings.quality.by.${b}`);
+/** `ready`: the models are here, so the test that follows the download is over or never comes. */
+export const basisText = (b: SpeedBasis, ready: boolean) =>
+  t(
+    `settings.quality.by.${b}${ready && (b === 'guess' || b === 'unknown') ? '_ready' : ''}` as Key,
+  );
 
 export const name = (id: PresetId) => t(`settings.quality.${id}.l`);
 export const what = (p: ModelPreset) =>

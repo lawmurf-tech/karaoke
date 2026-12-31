@@ -546,6 +546,8 @@ export default {
     min: ' 分',
     sec: ' 秒',
     by: {
+      unknown_ready: '处理过歌曲后，会显示一首歌要多久。',
+      guess_ready: '四分钟的歌，按显卡型号估计，处理过歌曲后会更准。',
       unknown: '下载后会实测本机处理一首歌要多久。',
       guess: '四分钟的歌，按显卡型号估计，下载后会实测。',
       test: '四分钟的歌，按本机的实测速度估算。',
@@ -562,6 +564,7 @@ export default {
     absent: '这张卡没有',
     others: '留给其他程序',
     about: '{n} 秒',
+    about_min: '{n} 分',
     batches: '，分小批运行',
     fastest: {
       l: '最快',
