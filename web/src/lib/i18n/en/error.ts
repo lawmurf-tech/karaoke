@@ -49,7 +49,8 @@ export default {
   tools_missing: 'Download the search and video tools first.',
   upload_quota: 'You’ve reached your upload limit. Try again when your imports finish.',
   skin_invalid: 'This skin file can’t be read. It may be damaged or incomplete.',
-  skin_newer: 'This skin was made with a newer version of KeyUp. Update KeyUp first.',
+  skin_newer:
+    'This skin was made with a newer version of Karaoke Anything. Update Karaoke Anything first.',
   skin_css: 'style.css contains something that isn’t allowed.',
   skin_limit: 'You have reached the limit for skins or files. Delete ones you don’t need first.',
   skin_sound: 'This sound can’t be used. Use FLAC, WAV, MP3, M4A or Ogg, up to 10 seconds.',

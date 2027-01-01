@@ -35,7 +35,7 @@ model! {
         /// The domain cannot be found.
         NoName,
         BadCertificate,
-        /// Something responds, but it is not this KeyUp, e.g. another website or a sign-in page.
+        /// Something responds, but it is not this Karaoke Anything, e.g. another website or a sign-in page.
         NotThisServer,
     }
 }

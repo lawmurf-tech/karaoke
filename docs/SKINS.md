@@ -1,6 +1,6 @@
 # Making a skin
 
-A skin changes how KeyUp looks and sounds: rank marks, judgment pictures, backgrounds, the lyric font, sounds, colors, and any page through CSS. Whatever a skin leaves out stays built in, so a skin can be a single picture.
+A skin changes how Karaoke Anything looks and sounds: rank marks, judgment pictures, backgrounds, the lyric font, sounds, colors, and any page through CSS. Whatever a skin leaves out stays built in, so a skin can be a single picture.
 
 Skins live in **Settings > Appearance > Skin**. The owner adds them. The owner can use one for the stage of the host, which everybody sees, and each person can choose another one for their own account. Every part can be switched off, and nobody's own settings are ever changed.
 
@@ -30,7 +30,7 @@ license.txt  readme.txt  credits.txt
 
 - Free names use `a-z`, `0-9`, `-` and `_`, 60 characters at most. No folders inside the folders.
 - Limits: 100 MB and 200 files per skin, 30 MB per picture or font, 10 MB per sound, 512 KB of CSS, 50 skins on one host.
-- KeyUp recognizes files by their content and stores pictures and sounds again in its own format. In CSS, keep writing the name you used; the ending does not matter.
+- Karaoke Anything recognizes files by their content and stores pictures and sounds again in its own format. In CSS, keep writing the name you used; the ending does not matter.
 - Share only pictures, fonts and sounds that you are allowed to share. `license.txt` and `credits.txt` stay in the file.
 
 ## skin.json
@@ -66,7 +66,7 @@ Lyrics, the pitch lines and the judgments are drawn on a canvas, which CSS canno
 
 ## style.css
 
-Class names inside KeyUp change with every version. Use these names, which stay the same:
+Class names inside Karaoke Anything change with every version. Use these names, which stay the same:
 
 ```css
 [data-skin="song-title"] { letter-spacing: .02em; }
@@ -101,7 +101,7 @@ Variables to set on `:root`:
 | `--glass` `--radius` `--radius-lg` | Panels and corners |
 | `--font` | Font of the interface |
 
-The CSS of a skin always wins over the CSS of KeyUp, so `!important` is not needed.
+The CSS of a skin always wins over the CSS of Karaoke Anything, so `!important` is not needed.
 
 ### What is not allowed
 
@@ -109,7 +109,7 @@ The CSS is checked when it is saved, and the editor shows the line of each probl
 
 - Files outside the skin. `url()`, `src()` and `image-set()` take only a file of the skin, such as `url(images/petal.png)`. No addresses, no `data:`, no `#id`.
 - `@import`, `@layer`, `@scope`, `@namespace`, `@property`, `@page`. Allowed are `@media`, `@supports`, `@container`, `@starting-style`, `@keyframes` and `@font-face`, the last two only outside other blocks.
-- `attr()`, `image()`, `element()`, `paint()`, `cross-fade()` and functions KeyUp does not know.
+- `attr()`, `image()`, `element()`, `paint()`, `cross-fade()` and functions Karaoke Anything does not know.
 - `@font-face` names must start with `skin-`, for example `font-family: "skin-title"`.
 - Variables that start with `--safe-` or `--toast-`.
 

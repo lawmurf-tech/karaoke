@@ -6,8 +6,9 @@ Like KeyUp, it is available under [MIT](../LICENSE-MIT) or [Apache-2.0](../LICEN
 
 ## What is different
 
+- **Name.** The app is called Karaoke Anything. The symbol in the logo is still the one of KeyUp.
 - **Spotify links.** `crates/kara-media/src/sources/spotify.rs` finds the YouTube video for a song; `web/src/pages/import/matched.ts` and `Match.svelte` show it and let you change it. The design is in `docs/superpowers/specs`.
-- **Releases.** GitHub Actions builds the Docker image `ghcr.io/lawmurf-tech/karaoke` and a Windows server. The desktop apps and installers are not built here, and their update check still points to KeyUp.
+- **Releases.** GitHub Actions builds the Docker image `ghcr.io/lawmurf-tech/karaoke-anything` and a Windows server. The desktop apps and installers are not built here, and their update check still points to KeyUp.
 - **Texts.** README, the install guide and links to this repository.
 
 ## Taking over a new version of KeyUp

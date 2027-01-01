@@ -275,7 +275,7 @@
                   ></span>{:else}<span class="mark"><Logo size={56} /></span>{/if}<span class="sh"
                 ></span>
                 <span class="tx">
-                  <b class="cut">{s?.name ?? 'KeyUp'}</b><small class="cut">
+                  <b class="cut">{s?.name ?? 'Karaoke Anything'}</b><small class="cut">
                     {s ? s.author || t('skin.no_author') : t('skin.builtin')}
                   </small>{#if (s?.id ?? null) === skin.choice.id}<em>
                       {mine ? t(session.me ? 'skin.used_me' : 'skin.device') : t('skin.used_host')}
@@ -298,7 +298,7 @@
     <section class="info">
       {#if editing && cur}{#key cur.id}<Editor s={cur} />{/key}
       {:else}
-        <h2>{cur?.name ?? 'KeyUp'}</h2>
+        <h2>{cur?.name ?? 'Karaoke Anything'}</h2>
         <p class="dim num by">
           {cur
             ? [

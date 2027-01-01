@@ -54,7 +54,7 @@ const mk = (mode: RoomMode, members: Member[], o: Partial<Room> = {}): Room => (
     can_once: 'everyone',
     can_import: 'members',
     start_countdown_s: 4,
-    host_name: 'KeyUp',
+    host_name: 'Karaoke Anything',
     singer_defaults: { guide_level: 0.15, fill_in: false },
     allow_duplicates: true,
     max_per_person: null,

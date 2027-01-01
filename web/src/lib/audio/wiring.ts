@@ -14,7 +14,7 @@ export const wiringOf = (
   features: Pick<Features, 'microphone'>,
 ): Wiring | null => (features.microphone ? (audio.mic_wiring ?? null) : 'playback');
 /**
- * When the amplifier plays the singing directly, KeyUp does not play the dry voice: nothing at all
+ * When the amplifier plays the singing directly, Karaoke Anything does not play the dry voice: nothing at all
  * if the amplifier adds the effects, otherwise only reverb and echo.
  */
 export const effectsBy = (monitor: MonitorMode): EffectsBy => (monitor === 'off' ? 'amp' : 'keyup');

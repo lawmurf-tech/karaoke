@@ -66,7 +66,7 @@ describe('file name', () => {
     ));
   it('has nothing a file system refuses', () => {
     expect(fileName('A/B', 'x:y?"z"', ['a|b'], 'mp4')).toBe('A_B - x_y__z_ (a_b).mp4');
-    expect(fileName('', '..', [], 'mp4')).toBe('KeyUp.mp4');
+    expect(fileName('', '..', [], 'mp4')).toBe('Karaoke Anything.mp4');
     expect(fileName('', 'con', [], 'm4a')).toBe('_con.m4a');
     expect(fileName('a\nb', 'c\u202e', [], 'mp4')).toBe('ab - c.mp4');
   });

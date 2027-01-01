@@ -5,6 +5,9 @@
 !workers
 !scripts
 !web
+!LICENSE-MIT
+!LICENSE-APACHE
+!docs/UPSTREAM.md
 **/node_modules
 **/dist
 **/.venv

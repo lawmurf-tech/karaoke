@@ -29,7 +29,7 @@ pub(super) fn recognise(v: &Value) -> Option<Found> {
 impl Jellyfin<'_> {
     fn sign(&self, req: RequestBuilder) -> RequestBuilder {
         let mut h = format!(
-            r#"MediaBrowser Client="KeyUp", Device="KeyUp", DeviceId="{}", Version="{}""#,
+            r#"MediaBrowser Client="Karaoke Anything", Device="Karaoke Anything", DeviceId="{}", Version="{}""#,
             self.device,
             env!("CARGO_PKG_VERSION")
         );

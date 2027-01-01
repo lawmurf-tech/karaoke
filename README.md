@@ -1,17 +1,12 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
-    <img src="docs/assets/logo-dark.svg" width="440" alt="KeyUp">
-  </picture>
-</p>
+<p align="center"><img src="web/public/icon.svg" width="96" alt=""></p>
 
-<h1 align="center">Karaoke</h1>
+<h1 align="center">Karaoke Anything</h1>
 
 <p align="center"><b>Paste a YouTube or Spotify link and sing. It removes the vocals, finds the lyrics, times every word and scores you. A website you host yourself.</b></p>
 
 <p align="center">
-  <a href="https://github.com/lawmurf-tech/karaoke/releases/latest"><img src="https://img.shields.io/github/v/release/lawmurf-tech/karaoke?style=flat-square&label=Release&color=ff9ec0" alt="Latest release"></a>
-  <a href="https://github.com/lawmurf-tech/karaoke/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/lawmurf-tech/karaoke/build.yml?branch=main&style=flat-square&label=Build" alt="Build"></a>
+  <a href="https://github.com/lawmurf-tech/karaoke-anything/releases/latest"><img src="https://img.shields.io/github/v/release/lawmurf-tech/karaoke-anything?style=flat-square&label=Release&color=ff9ec0" alt="Latest release"></a>
+  <a href="https://github.com/lawmurf-tech/karaoke-anything/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/lawmurf-tech/karaoke-anything/build.yml?branch=main&style=flat-square&label=Build" alt="Build"></a>
   <img src="https://img.shields.io/badge/License-MIT_or_Apache--2.0-555555.svg?style=flat-square" alt="License">
 </p>
 
@@ -19,18 +14,18 @@
   <a href="#host-it">Host it</a> · <a href="#spotify-links">Spotify links</a> · <a href="#what-it-does">What it does</a> · <a href="#how-a-song-is-made">How a song is made</a> · <a href="#guides">Guides</a> · <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-This is [KeyUp](https://github.com/owenliu0924/KeyUp) by Owen Liu and contributors, with Spotify links added. Nearly everything here is their work; [docs/UPSTREAM.md](docs/UPSTREAM.md) lists what was changed. The app itself still calls itself KeyUp.
+This is [KeyUp](https://github.com/owenliu0924/KeyUp) by Owen Liu and contributors, with Spotify links added. Nearly everything here is their work; [docs/UPSTREAM.md](docs/UPSTREAM.md) lists what was changed.
 
 ## Host it
 
 GitHub only stores the program. It runs on your own computer or server, and everybody else opens it in a browser.
 
-**Windows:** download `karaoke-server-<version>-windows-x64.zip` from [Releases](https://github.com/lawmurf-tech/karaoke/releases/latest), extract it, run `karaoke-server.exe` and open <http://localhost:7800>.
+**Windows:** download `karaoke-server-<version>-windows-x64.zip` from [Releases](https://github.com/lawmurf-tech/karaoke-anything/releases/latest), extract it, run `karaoke-server.exe` and open <http://localhost:7800>.
 
 **Docker** (Linux, NAS, server):
 
 ```sh
-docker run -d --name karaoke --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v karaoke:/data ghcr.io/lawmurf-tech/karaoke:latest
+docker run -d --name karaoke --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v karaoke:/data ghcr.io/lawmurf-tech/karaoke-anything:latest
 docker logs karaoke | grep "Setup code"
 ```
 
@@ -43,13 +38,13 @@ Do not open port 7800 to the internet. [docs/INSTALL.md](docs/INSTALL.md) explai
 Paste a link to one song. Spotify is asked for the title, artist and length only, and no account is needed. The sound comes from the YouTube video that fits best, and you can choose another video if it picked the wrong version. Albums and playlists from Spotify are not supported.
 
 <p align="center">
-  <img src="docs/assets/songs.webp" width="100%" alt="KeyUp song select: the chosen song fills the screen, with a slanted list of songs, difficulty and best scores on the right.">
+  <img src="docs/assets/songs.webp" width="100%" alt="Karaoke Anything song select: the chosen song fills the screen, with a slanted list of songs, difficulty and best scores on the right.">
 </p>
 
 ## What it does
 
 <p align="center">
-  <img src="docs/assets/showcase.webp" width="100%" alt="KeyUp on the stage, in song select and on a phone. The stage shows large lyrics with furigana and romaji below a pitch guide, over the song's video.">
+  <img src="docs/assets/showcase.webp" width="100%" alt="Karaoke Anything on the stage, in song select and on a phone. The stage shows large lyrics with furigana and romaji below a pitch guide, over the song's video.">
 </p>
 
 | Area | What it does |
@@ -98,7 +93,7 @@ link or file ─→ separate vocals ─→ split lead and backing ─→ find ly
 
 A song can be sung as soon as the vocals are separated; timing and the pitch guide are added when they are ready. **Simple mode**, a setting of the host, skips the models entirely: just music, video and lyrics, with no scoring.
 
-A slider sets speed against quality in five steps, and shows how long a song takes on your computer. A second one limits the video memory that KeyUp may use. Every step separates lead from backing vocals, so the pitch guide follows the lead.
+A slider sets speed against quality in five steps, and shows how long a song takes on your computer. A second one limits the video memory that Karaoke Anything may use. Every step separates lead from backing vocals, so the pitch guide follows the lead.
 
 | Step | Models (Mandarin, Japanese, Korean, English) | Needs |
 | --- | --- | --- |
@@ -164,12 +159,12 @@ Pitch detection, scoring, echo cancelling and howling suppression were measured 
 
 ## License
 
-KeyUp's own code is available under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your choice.
+The code, KeyUp's included, is available under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your choice.
 
 **The models are not included, and the default choices are for personal use.** They are downloaded from their authors when you choose them, each under its own license, which the app shows first. Some do not allow commercial use, and some state no license. [docs/MODELS.md](docs/MODELS.md) lists all of them, and what to change for a venue or a public service.
 
 FFmpeg, yt-dlp, Deno, uv and cloudflared are separate programs, also downloaded when needed. Third-party packages and their licenses are in [`web/public/licenses.txt`](web/public/licenses.txt). The animated emoji are Google's [Animated Noto Emoji](https://googlefonts.github.io/noto-emoji-animation/), CC BY 4.0.
 
-You need the rights to the songs and lyrics you use, and to any public performance. YouTube's terms of service do not allow downloading videos, and some lyrics sources have no official public API; whether to use them is your decision. KeyUp is not affiliated with any of the services, artists or karaoke companies it mentions.
+You need the rights to the songs and lyrics you use, and to any public performance. YouTube's terms of service do not allow downloading videos, and some lyrics sources have no official public API; whether to use them is your decision. Karaoke Anything is not affiliated with any of the services, artists or karaoke companies it mentions.
 
 Song titles, lyrics, covers and video frames in the screenshots belong to their owners and only show what the program looks like.

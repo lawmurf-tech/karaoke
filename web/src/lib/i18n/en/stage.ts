@@ -185,7 +185,7 @@ export default {
     bonus: '+{n} for technique',
     combo: 'Best streak: {n} {n|line|lines}',
     coverage: 'Only {n}% sung, so it won’t be ranked.',
-    get: 'Get KeyUp',
+    get: 'Get Karaoke Anything',
     again: 'Sing again',
     next: 'Next song',
     next_in: 'in {n} sec',
@@ -237,8 +237,9 @@ export default {
     monitors: { off: 'Off', software: 'Software', hardware: 'Hardware' },
     monitor_hints: {
       off: 'Your voice doesn’t play through the speakers.',
-      software: 'KeyUp plays your voice and effects, with a slight delay.',
-      hardware: 'Your audio interface plays your voice directly. KeyUp only adds reverb and echo.',
+      software: 'Karaoke Anything plays your voice and effects, with a slight delay.',
+      hardware:
+        'Your audio interface plays your voice directly. Karaoke Anything only adds reverb and echo.',
     },
     capture: 'Input options',
     monitor_level: 'Monitor volume',

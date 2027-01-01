@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "KeyUp Karaoke",
-  "short_name": "KeyUp",
+  "name": "Karaoke Anything",
+  "short_name": "Karaoke",
   "description": "Request songs, control playback and sing",
   "lang": "en",
   "start_url": "/",

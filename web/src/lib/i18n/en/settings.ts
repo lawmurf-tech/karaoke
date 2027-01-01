@@ -57,7 +57,7 @@ export default {
     party: 'Queue order, limits, and who can skip or play next.',
     users: 'Accounts, roles and PINs.',
     library: 'Where songs are stored, space used and backups.',
-    api: 'Let other programs control KeyUp.',
+    api: 'Let other programs control Karaoke Anything.',
     about: 'Version and licenses.',
   },
   items: {
@@ -65,7 +65,10 @@ export default {
       l: 'How it’s used',
       h: 'A group of settings that change together. Each one remembers what you changed.',
     },
-    start: { l: 'First screen', h: 'What you see first when you open KeyUp on this computer.' },
+    start: {
+      l: 'First screen',
+      h: 'What you see first when you open Karaoke Anything on this computer.',
+    },
     host_name: { l: 'Host name', h: 'Shown on phones and in the room when people join.' },
     f_microphone: { l: 'Microphones', h: 'Use mics on this computer. Turn off for playback only.' },
     f_phone_mic: {
@@ -99,7 +102,10 @@ export default {
       h: 'People can join without an account. Nothing is kept after they leave.',
     },
     f_recording: { l: 'Recording', h: 'Allow singing to be recorded and saved.' },
-    f_public_api: { l: 'Public API', h: 'Let other programs control KeyUp through the API.' },
+    f_public_api: {
+      l: 'Public API',
+      h: 'Let other programs control Karaoke Anything through the API.',
+    },
     engine: {
       l: 'Audio engine',
       h: 'Native has lower latency and uses mics on the host computer. Browser uses the mics and speakers of the current device.',
@@ -144,7 +150,7 @@ export default {
     },
     wiring_fx: {
       l: 'Echo and effects from',
-      h: 'With Amp, KeyUp plays no mic sound. With KeyUp, turn down the amp’s echo so it isn’t added twice.',
+      h: 'With Amp, Karaoke Anything plays no mic sound. With Karaoke Anything, turn down the amp’s echo so it isn’t added twice.',
     },
     difficulty: {
       l: 'Difficulty',
@@ -516,9 +522,9 @@ export default {
     version: { l: 'Version', h: 'Include this number when you report a problem.' },
     auto_update: {
       l: 'Check for new versions',
-      h: 'Asks GitHub when KeyUp starts, then once a day. Nothing is downloaded until you choose to update.',
+      h: 'Asks GitHub when Karaoke Anything starts, then once a day. Nothing is downloaded until you choose to update.',
     },
-    licenses: { l: 'Licenses', h: 'Open-source software and models used in KeyUp.' },
+    licenses: { l: 'Licenses', h: 'Open-source software and models used in Karaoke Anything.' },
   },
   bg: {
     title: 'Slideshow background',
@@ -560,7 +566,7 @@ export default {
     remove_hint: 'The file is deleted from the host computer. This can’t be undone.',
   },
   scenario: {
-    host_ph: 'KeyUp',
+    host_ph: 'Karaoke Anything',
     host_long: 'Host names can be up to 40 characters.',
     features: 'Features',
   },
@@ -604,11 +610,11 @@ export default {
     frames: '{n} ({ms} ms)',
     monitor_hardware: {
       l: 'Hardware monitoring',
-      h: 'Your audio interface or mixer plays your voice directly, with almost no delay. KeyUp only adds effects like reverb and echo, so you won’t hear pitch correction or voice changes in headphones.',
+      h: 'Your audio interface or mixer plays your voice directly, with almost no delay. Karaoke Anything only adds effects like reverb and echo, so you won’t hear pitch correction or voice changes in headphones.',
     },
     monitor_software: {
       l: 'Software monitoring',
-      h: 'KeyUp plays your voice with reverb. Best when round-trip latency is under 15 ms.',
+      h: 'Karaoke Anything plays your voice with reverb. Best when round-trip latency is under 15 ms.',
     },
     monitor_off: { l: 'Off', h: 'Doesn’t play mic sound. Choose this for Bluetooth headphones.' },
     monitor_slow:
@@ -826,7 +832,7 @@ export default {
       pick: 'Choose folder',
       size: 'To move',
       nothing: 'No files yet, used right away',
-      ask: 'Enter a full path on the host. If the folder already has other files, a “KeyUp” folder is created inside it.',
+      ask: 'Enter a full path on the host. If the folder already has other files, a “KaraokeAnything” folder is created inside it.',
       hint: 'Files are copied to the new location first. The old ones are deleted only after that.',
       same: 'This is the current location.',
       full: 'Not enough space. Choose another disk.',
@@ -1380,8 +1386,8 @@ export default {
     pin: 'Your PIN',
     pin_need: 'Enter your PIN.',
     pin_wrong: 'Wrong PIN.',
-    bad_file: 'This isn’t a KeyUp backup, or the file is damaged.',
-    newer: 'This backup is from a newer version. Update KeyUp first.',
+    bad_file: 'This isn’t a Karaoke Anything backup, or the file is damaged.',
+    newer: 'This backup is from a newer version. Update Karaoke Anything first.',
     gone: 'Backup not found.',
     expired: 'This has expired. Choose the file again.',
     busy: 'Another backup is being restored. Try again in a moment.',
@@ -1425,13 +1431,13 @@ export default {
     found: 'Version {v} is available',
     now: 'Update',
     page: 'Go to download',
-    title: 'KeyUp {v} is available',
-    text: 'KeyUp will close, install the update and open again by itself. Your songs and settings are kept.',
+    title: 'Karaoke Anything {v} is available',
+    text: 'Karaoke Anything will close, install the update and open again by itself. Your songs and settings are kept.',
     notes: 'Release notes',
     later: 'Later',
     skip: 'Skip this version',
     downloading: 'Downloading {n}%',
-    installing: 'Installing. KeyUp will reopen when it’s done',
+    installing: 'Installing. Karaoke Anything will reopen when it’s done',
     offline: 'Couldn’t reach GitHub. Check your connection and try again.',
     failed: 'The update failed. Try again, or download it from GitHub.',
     busy: 'Songs are being imported or sung. Update when that’s finished.',

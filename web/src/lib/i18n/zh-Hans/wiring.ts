@@ -5,12 +5,12 @@ export default {
   title: '麦克风怎么接',
   direct: {
     l: '麦克风直连这台电脑',
-    h: 'USB 麦克风、声卡或电脑内置的麦克风。歌声由 KeyUp 播放。',
+    h: 'USB 麦克风、声卡或电脑内置的麦克风。歌声由 Karaoke Anything 播放。',
     n: '每支麦克风各自评分。',
   },
   channels: {
     l: '接功放或调音台，每支麦克风各有一路信号到电脑',
-    h: '多通道声卡或 USB 调音台。歌声由功放播放，KeyUp 不重复播放。',
+    h: '多通道声卡或 USB 调音台。歌声由功放播放，Karaoke Anything 不重复播放。',
     n: '每支麦克风各自评分。',
   },
   mixed: {
@@ -25,8 +25,9 @@ export default {
   },
   playback: { l: '不收音，只播放', h: '播放音乐、视频和歌词，不使用麦克风，也不评分。' },
   applied: '已应用“{name}”',
-  effects: { amp: '功放', keyup: 'KeyUp' },
-  level: '音乐和歌声的比例在功放上调整。主音量设置好之后，KeyUp 的输出不会随麦克风改变。',
+  effects: { amp: '功放', keyup: 'Karaoke Anything' },
+  level:
+    '音乐和歌声的比例在功放上调整。主音量设置好之后，Karaoke Anything 的输出不会随麦克风改变。',
   no_monitor: '这种接法不会播放麦克风的声音。',
   room_tips: '建议关闭原唱，并把手机放在距离音箱 1 米以上、能听清歌声的位置。',
   phone: '用手机扫描舞台上的二维码，在遥控页打开麦克风。',

@@ -44,7 +44,7 @@ export function plainName(name: string, taken: string[]): string {
     n = `${base}-${i}`;
   return n;
 }
-export const TEMPLATE = `/* KeyUp skin. Full guide: docs/SKINS.md
+export const TEMPLATE = `/* Karaoke Anything skin. Full guide: docs/SKINS.md
    Select elements with [data-skin="..."]. Files: url(images/name.png)
    Settings, sign-in and dialogs are never styled. */
 

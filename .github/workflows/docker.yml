@@ -1,4 +1,4 @@
-# Publishes ghcr.io/lawmurf-tech/karaoke when a release is published. A manual run only builds and
+# Publishes ghcr.io/lawmurf-tech/karaoke-anything when a release is published. A manual run only builds and
 # tests the image.
 name: docker
 on:
@@ -7,7 +7,7 @@ on:
 permissions: { contents: read, packages: write }
 concurrency: { group: "docker-${{ github.ref }}", cancel-in-progress: true }
 env:
-  IMAGE: ghcr.io/lawmurf-tech/karaoke
+  IMAGE: ghcr.io/lawmurf-tech/karaoke-anything
 
 jobs:
   image:

@@ -23,8 +23,8 @@ pub(super) fn recognise(v: &Value) -> Option<String> {
 fn sign(req: RequestBuilder, device: &str, token: Option<&str>) -> RequestBuilder {
     let mut req = req
         .header("X-Plex-Client-Identifier", device)
-        .header("X-Plex-Product", "KeyUp")
-        .header("X-Plex-Device-Name", "KeyUp")
+        .header("X-Plex-Product", "Karaoke Anything")
+        .header("X-Plex-Device-Name", "Karaoke Anything")
         .header("X-Plex-Version", env!("CARGO_PKG_VERSION"));
     if let Some(mut t) = token.and_then(|t| reqwest::header::HeaderValue::from_str(t).ok()) {
         t.set_sensitive(true);

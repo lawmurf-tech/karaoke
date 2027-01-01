@@ -52,7 +52,7 @@ export default {
   skin_invalid:
     'このスキンを読み込めません。ファイルが壊れているか、内容が足りない可能性があります。',
   skin_newer:
-    'このスキンは新しいバージョンの KeyUp で作られています。先に KeyUp を更新してください。',
+    'このスキンは新しいバージョンの Karaoke Anything で作られています。先に Karaoke Anything を更新してください。',
   skin_css: 'style.css に使えない書き方があります。',
   skin_limit: 'スキンまたはファイルの数が上限に達しました。使わないものを先に削除してください。',
   skin_sound:

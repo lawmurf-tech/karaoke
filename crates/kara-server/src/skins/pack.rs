@@ -188,7 +188,7 @@ struct Info {
     author: String,
     #[serde(default)]
     version: String,
-    /// The KeyUp version it was made with.
+    /// The Karaoke Anything version it was made with.
     #[serde(default)]
     app: String,
     #[serde(default)]

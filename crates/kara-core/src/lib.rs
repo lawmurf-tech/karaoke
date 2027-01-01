@@ -3,7 +3,7 @@
 //! regenerate the TypeScript types.
 
 /// The product name is defined only here .
-pub const PRODUCT_NAME: &str = "KeyUp";
+pub const PRODUCT_NAME: &str = "Karaoke Anything";
 /// The ASCII identifier used for folders, executables and so on.
 pub const PRODUCT_SLUG: &str = "karaoke";
 /// Version of the song package format.

@@ -14,7 +14,7 @@ use tokio_util::sync::CancellationToken;
 const POINTER: &str = "models-folder.json";
 /// In a folder chosen by the user: everything in it is ours.
 const MARKER: &str = ".keyup-models";
-const FOLDER: &str = "KeyUp";
+const FOLDER: &str = "KaraokeAnything";
 /// Being copied.
 const TEMP: &str = ".moving";
 /// Must stay free on the new disk.
@@ -119,7 +119,7 @@ pub struct Moving {
 }
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct FolderCheck {
-    /** The folder that will be used, e.g. `D:\KeyUp` for `D:\`. */
+    /** The folder that will be used, e.g. `D:\KaraokeAnything` for `D:\`. */
     pub path: PathBuf,
     /** What has to be moved. */
     pub bytes: f64,
@@ -527,15 +527,17 @@ mod tests {
         let other = t.path().join("ai");
         put(other.join("models/theirs.bin"), "theirs");
         let to = choose(&now, other.to_str()).unwrap();
-        assert_eq!(to.folder, other.join("KeyUp"));
+        assert_eq!(to.folder, other.join("KaraokeAnything"));
         go(&now, &to);
         // Chosen again it is the same one, although it is no longer empty.
         assert_eq!(choose(&to, other.to_str()).unwrap(), to);
         go(&to, &choose(&to, None).unwrap());
-        assert!(other.join("models/theirs.bin").is_file() && !other.join("KeyUp").exists());
+        assert!(
+            other.join("models/theirs.bin").is_file() && !other.join("KaraokeAnything").exists()
+        );
         // The top of a disk is never used directly, even when it is empty.
         let top = if cfg!(windows) { r"C:\" } else { "/" };
-        assert_eq!(choose(&now, Some(top)).unwrap().folder, Path::new(top).join("KeyUp"));
+        assert_eq!(choose(&now, Some(top)).unwrap().folder, Path::new(top).join("KaraokeAnything"));
     }
     #[test]
     fn refuses_folders_that_cannot_work() {

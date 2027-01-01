@@ -4,12 +4,12 @@ export default {
   title: 'Mic setup',
   direct: {
     l: 'Mics plug straight into this computer',
-    h: 'USB mics, an audio interface or the built-in mic. KeyUp plays the voices.',
+    h: 'USB mics, an audio interface or the built-in mic. Karaoke Anything plays the voices.',
     n: 'Each mic gets its own score.',
   },
   channels: {
     l: 'Amp or mixer, with a separate signal per mic',
-    h: 'A multichannel audio interface or USB mixer. The amp plays the voices, so KeyUp doesn’t.',
+    h: 'A multichannel audio interface or USB mixer. The amp plays the voices, so Karaoke Anything doesn’t.',
     n: 'Each mic gets its own score.',
   },
   mixed: {
@@ -27,10 +27,10 @@ export default {
     h: 'Plays music, video and lyrics. No mics and no scoring.',
   },
   applied: 'Applied “{name}”',
-  effects: { amp: 'Amp', keyup: 'KeyUp' },
+  effects: { amp: 'Amp', keyup: 'Karaoke Anything' },
   level:
-    'Balance the music and voices on the amp. Once the main volume is set, mics don’t change KeyUp’s output.',
-  no_monitor: 'With this setup, KeyUp doesn’t play mic sound.',
+    'Balance the music and voices on the amp. Once the main volume is set, mics don’t change Karaoke Anything’s output.',
+  no_monitor: 'With this setup, Karaoke Anything doesn’t play mic sound.',
   room_tips:
     ' Turn off lead vocals, and place the phone at least 1 m from the speakers where it can hear the singing clearly.',
   phone: 'Scan the QR code on the stage with your phone, then turn on the mic in Remote.',

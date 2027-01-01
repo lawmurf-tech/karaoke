@@ -129,7 +129,7 @@
 </p>
 <Row id="skin">
   <Button onclick={() => go('/settings/skins')}>
-    <span class="cut">{skin.current?.name ?? 'KeyUp'}</span><ChevronRight size={18} />
+    <span class="cut">{skin.current?.name ?? 'Karaoke Anything'}</span><ChevronRight size={18} />
   </Button>
 </Row>
 {#if Object.keys(skin.look.draw.sounds).length}{@render range(

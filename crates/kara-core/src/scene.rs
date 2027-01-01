@@ -5,7 +5,7 @@
 use crate::*;
 
 model! {
-    /// Which page is shown first when KeyUp is opened.
+    /// Which page is shown first when Karaoke Anything is opened.
     #[derive(Default)]
     pub enum StartPage {
         #[default]

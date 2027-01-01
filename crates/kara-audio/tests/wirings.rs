@@ -1,4 +1,4 @@
-//! A karaoke box: singers on microphones that belong to an amplifier, KeyUp only plays the music.
+//! A karaoke box: singers on microphones that belong to an amplifier, Karaoke Anything only plays the music.
 //! Every way to get the voices back to the computer, simulated with real or synthetic singing.
 //!
 //! The `#[ignore]`d tests print the tables of the README from the Vocadito recordings, see

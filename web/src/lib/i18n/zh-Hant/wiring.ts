@@ -2,12 +2,12 @@ export default {
   title: '麥克風怎麼接',
   direct: {
     l: '麥克風直接接這台電腦',
-    h: 'USB 麥克風、錄音介面或電腦內建的麥克風。歌聲由 KeyUp 播放。',
+    h: 'USB 麥克風、錄音介面或電腦內建的麥克風。歌聲由 Karaoke Anything 播放。',
     n: '每支麥克風各自評分。',
   },
   channels: {
     l: '接擴大機或混音器，每支麥克風各有一路訊號到電腦',
-    h: '多聲道錄音介面或 USB 混音器。歌聲由擴大機播放，KeyUp 不重複播放。',
+    h: '多聲道錄音介面或 USB 混音器。歌聲由擴大機播放，Karaoke Anything 不重複播放。',
     n: '每支麥克風各自評分。',
   },
   mixed: {
@@ -22,8 +22,9 @@ export default {
   },
   playback: { l: '不收音，只播放', h: '播放音樂、影片與歌詞，不使用麥克風，也不評分。' },
   applied: '已套用「{name}」',
-  effects: { amp: '擴大機', keyup: 'KeyUp' },
-  level: '音樂與歌聲的比例在擴大機上調整。主音量設定好之後，KeyUp 的輸出不會隨麥克風改變。',
+  effects: { amp: '擴大機', keyup: 'Karaoke Anything' },
+  level:
+    '音樂與歌聲的比例在擴大機上調整。主音量設定好之後，Karaoke Anything 的輸出不會隨麥克風改變。',
   no_monitor: '這種接法不會播放麥克風的聲音。',
   room_tips: '建議關閉原唱，並把手機放在離喇叭 1 公尺以上、歌聲聽得清楚的位置。',
   phone: '用手機掃描舞台上的 QR 碼，在遙控頁開啟麥克風。',

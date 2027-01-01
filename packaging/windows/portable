@@ -1,2 +1,2 @@
-With this file, KeyUp keeps its data in the "data" folder next to it, so the whole folder can be moved.
+With this file, Karaoke Anything keeps its data in the "data" folder next to it, so the whole folder can be moved.
 Without it, the data goes to %LOCALAPPDATA%\karaoke.

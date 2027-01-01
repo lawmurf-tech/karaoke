@@ -25,7 +25,7 @@ export const soundElsewhere = () => !onHost && !!session.info?.native_audio && !
  */
 export const hostName = () => {
   const n = session.info?.host_name?.trim();
-  return n && n !== 'KeyUp' ? n : t('common.host');
+  return n && n !== 'Karaoke Anything' ? n : t('common.host');
 };
 /**
  * Whether the song selection page should stop previews: the host is playing a song or about to.

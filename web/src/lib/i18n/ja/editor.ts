@@ -329,7 +329,7 @@ export default {
     auto: '自動判定',
     yes: 'はい',
     no: 'いいえ',
-    auto_h: 'KeyUpが判定します。',
+    auto_h: 'Karaoke Anythingが判定します。',
     yes_h:
       '二人の声を分けて、それぞれの音程データを作ります。分けられない場合は通常の曲として処理します。',
     no_h: '一人で歌う曲として処理します。',

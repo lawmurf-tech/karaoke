@@ -623,7 +623,7 @@ impl Reader {
         Ok(())
     }
     fn header(&mut self) -> ApiResult<Header> {
-        let not_ours = || AppError::invalid("this is not a KeyUp backup");
+        let not_ours = || AppError::invalid("this is not a Karaoke Anything backup");
         match self.next(64 << 10) {
             Ok(true) => {}
             Ok(false) => return Err(not_ours()),

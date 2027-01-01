@@ -226,7 +226,7 @@ fn migrate(c: &mut Connection) -> anyhow::Result<()> {
     let have: usize = c.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? as usize;
     anyhow::ensure!(
         have <= MIGRATIONS.len(),
-        "the database (version {have}) was made by a newer KeyUp, update the program"
+        "the database (version {have}) was made by a newer Karaoke Anything, update the program"
     );
     for (i, sql) in MIGRATIONS.iter().enumerate().skip(have) {
         let tx = c.transaction()?;

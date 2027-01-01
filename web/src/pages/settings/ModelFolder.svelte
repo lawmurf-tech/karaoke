@@ -151,7 +151,9 @@
     <div class="line">
       <input
         bind:value={path}
-        placeholder={info.default_path.startsWith('/') ? '/mnt/disk/KeyUp' : 'D:\\KeyUp'}
+        placeholder={info.default_path.startsWith('/')
+          ? '/mnt/disk/KaraokeAnything'
+          : 'D:\\KaraokeAnything'}
         aria-label={t('settings.models.folder.path')}
         aria-invalid={!!bad}
         spellcheck="false"

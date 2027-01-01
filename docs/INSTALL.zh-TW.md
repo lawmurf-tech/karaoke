@@ -8,7 +8,7 @@
 
 1. **安裝**：點兩下 `karaoke-<版本>-windows-x64-setup.exe`，依畫面按「下一步」。
    出現「Windows 已保護您的電腦」時，確認檔案來源可信，再按「其他資訊」→「仍要執行」。
-2. **開啟 KeyUp，選擇使用情境**：大家一起唱選「客廳」或「派對」，和不在現場的朋友唱選「跟遠方朋友」，只在這台電腦唱選「自己唱」。
+2. **開啟 Karaoke Anything，選擇使用情境**：大家一起唱選「客廳」或「派對」，和不在現場的朋友唱選「跟遠方朋友」，只在這台電腦唱選「自己唱」。
 3. **建立擁有者帳號**：輸入名稱。PIN 是 6 位以上的數字；要讓手機連線就請設定。
 4. **選擇演唱語言與模型**：使用標示「建議」的等級即可。選擇設定完成後下載，下一步會列出全部項目與大小，確認後才開始。
 5. **選擇喇叭與麥克風**，完成設定。Windows 詢問是否允許網路連線時，要用手機點歌就按「允許」。
@@ -39,7 +39,7 @@
 
 ## Windows 桌面版
 
-安裝檔只安裝到目前的使用者（`%LOCALAPPDATA%\KeyUp`），不需要系統管理員權限，也不會安裝服務或修改防火牆。畫面使用系統內建的 Microsoft Edge WebView2；Windows 11 已內建，Windows 10 沒有時安裝程式會向微軟下載。
+安裝檔只安裝到目前的使用者（`%LOCALAPPDATA%\Karaoke Anything`），不需要系統管理員權限，也不會安裝服務或修改防火牆。畫面使用系統內建的 Microsoft Edge WebView2；Windows 11 已內建，Windows 10 沒有時安裝程式會向微軟下載。
 
 模型需要的 Microsoft Visual C++ 執行階段已經附在程式旁邊（`msvcp140*.dll`、`vcruntime140*.dll`），不必另外安裝。使用 zip 版時請完整解壓縮，不要只拿出 exe。
 
@@ -64,8 +64,8 @@
 | 均衡 | 11.0 GB | 約 13.5 GB | 顯示卡記憶體 4 GB 以上 |
 | 精細、最佳 | 16.9 GB | 約 19.4 GB | 顯示卡記憶體 6 GB（沒有其他程式使用時），建議 10 GB；電腦記憶體 16 GB 以上 |
 
-- 這五種就是設定 →「模型」裡拉桿的五格，這台電腦做不到的會變灰。下面另一條拉桿可以限制 KeyUp 最多用多少顯示卡記憶體，例如留一些給遊戲。
-- NVIDIA 顯示卡要 GTX 16、RTX 20 之後的型號。GTX 10 系列以前的卡不支援現在的 PyTorch，KeyUp 會改用處理器。
+- 這五種就是設定 →「模型」裡拉桿的五格，這台電腦做不到的會變灰。下面另一條拉桿可以限制 Karaoke Anything 最多用多少顯示卡記憶體，例如留一些給遊戲。
+- NVIDIA 顯示卡要 GTX 16、RTX 20 之後的型號。GTX 10 系列以前的卡不支援現在的 PyTorch，Karaoke Anything 會改用處理器。
 - 加選台語：精細與最佳多 4.7 GB，其他不增加。加選粵語：除了最快，都多 3.6 GB。精細與最佳兩者都加為 25.2 GB。
 - 少選語言可以減少下載。例如只選華語：最快 5.7 GB、均衡 7.6 GB、最佳 10.1 GB。
 - 使用顯示卡的數字包含讀影片標題的語言模型（1.3 GB），可以在設定 →「模型」→「進階」關閉。
@@ -99,7 +99,7 @@ Python 環境支援 Windows x64、Linux x86_64 和 Apple 晶片的 Mac。其他�
 | `worker/`、`tools/` | | 工具，可重新下載 |
 | `cache/` | | 下載暫存，可能有數 GB，關閉程式後可以刪除 |
 | `karaoke.db`、`settings.json` | | 帳號、成績、設定。**先關閉程式，再備份這兩個檔案和 `library`** |
-| `backgrounds/`、`avatars/`、`recordings/` | | 輪播背景、使用者的圖片、錄音。錄音檔只有歌聲，在 KeyUp 播放或匯出時才會加上伴奏。需要時一起備份 |
+| `backgrounds/`、`avatars/`、`recordings/` | | 輪播背景、使用者的圖片、錄音。錄音檔只有歌聲，在 Karaoke Anything 播放或匯出時才會加上伴奏。需要時一起備份 |
 | `tls/` | | 自簽憑證。刪除後手機要重新安裝憑證 |
 | `desktop.json` | | 視窗位置、舞台螢幕 |
 | `logs/` | | `desktop.log`、`crash-*.log` |
@@ -109,7 +109,7 @@ Python 環境支援 Windows x64、Linux x86_64 和 Apple 晶片的 Mac。其他�
 最佔空間的是模型和 Python 環境。要放在其他磁碟，可以在初始設定選擇資料夾，或到設定 →「模型」→「存放位置」更改。歌曲、帳號和設定留在原處。
 
 - 已經下載的檔案會一起搬過去。程式會先複製，確認完整後才刪除舊檔，所以隨時可以停止。搬移期間可以照常唱歌，但不能下載或刪除模型。
-- 選擇整個磁碟，或已經有其他檔案的資料夾時，會在裡面建立 `KeyUp` 資料夾。
+- 選擇整個磁碟，或已經有其他檔案的資料夾時，會在裡面建立 `Karaoke Anything` 資料夾。
 - 磁碟沒接上時，處理好的歌仍然可以唱，但無法處理新的歌。
 - 使用 `--models` 或 `KARAOKE_MODELS` 時，那個資料夾只放模型，而且不能在設定更改。
 
@@ -175,13 +175,13 @@ makepkg -si
 
 Arch 套件已在一台電腦（Hyprland、NVIDIA 顯示卡）上建置、安裝並實際唱過。其他版本由 GitHub Actions 設定檔產生，**尚未在實機上測試**。系統需求與畫面操作依文件撰寫，實際情況可能不同。Linux 的網頁元件對影片與音訊的支援較弱，遇到問題時請改用伺服器版加 Chromium。
 
-在 macOS 14 以上、記憶體 16 GB 以上的 Mac，KeyUp 用 GPU 處理歌曲，失敗時自動改用處理器。這項功能只在 GitHub 的虛擬 Mac 上測試，還沒有在真實的 Mac 上試過。不想使用 GPU 時，以 `KARAOKE_MPS=0` 啟動。
+在 macOS 14 以上、記憶體 16 GB 以上的 Mac，Karaoke Anything 用 GPU 處理歌曲，失敗時自動改用處理器。這項功能只在 GitHub 的虛擬 Mac 上測試，還沒有在真實的 Mac 上試過。不想使用 GPU 時，以 `KARAOKE_MPS=0` 啟動。
 
 在 Linux 上：
 
-- WebKitGTK 需要 GStreamer 外掛才能播放歌曲影片：Arch 為 `gst-libav` 和 `gst-plugins-bad`，Debian、Ubuntu 為 `gstreamer1.0-libav` 和 `gstreamer1.0-plugins-bad`。找不到 H.264 解碼器時，KeyUp 會提醒。
+- WebKitGTK 需要 GStreamer 外掛才能播放歌曲影片：Arch 為 `gst-libav` 和 `gst-plugins-bad`，Debian、Ubuntu 為 `gstreamer1.0-libav` 和 `gstreamer1.0-plugins-bad`。找不到 H.264 解碼器時，Karaoke Anything 會提醒。
 - Wayland 不讓程式決定視窗的位置，所以舞台只有在全螢幕時才會開在你選的螢幕。
-- KeyUp 不會修改防火牆。手機連不上而且 ufw 或 firewalld 開著時，QR 碼視窗會列出要執行的指令。
+- Karaoke Anything 不會修改防火牆。手機連不上而且 ufw 或 firewalld 開著時，QR 碼視窗會列出要執行的指令。
 
 ## 伺服器版
 
@@ -219,17 +219,17 @@ sudo ./install.sh
 
 ## Docker 與 NAS
 
-映像檔是 `ghcr.io/lawmurf-tech/karaoke`，支援 x86-64 與 ARM64。裡面只有伺服器，模型在第一次設定時選擇。
+映像檔是 `ghcr.io/lawmurf-tech/karaoke-anything`，支援 x86-64 與 ARM64。裡面只有伺服器，模型在第一次設定時選擇。
 
 ```sh
-docker run -d --name keyup --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v keyup:/data ghcr.io/lawmurf-tech/karaoke:latest
+docker run -d --name keyup --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v keyup:/data ghcr.io/lawmurf-tech/karaoke-anything:latest
 docker logs keyup | grep "Setup code"
 ```
 
 開啟 `http://<主機 IP>:7800`，輸入記錄裡的設定碼。使用 Compose：
 
 ```sh
-curl -LO https://raw.githubusercontent.com/lawmurf-tech/karaoke/main/packaging/docker/docker-compose.yml
+curl -LO https://raw.githubusercontent.com/lawmurf-tech/karaoke-anything/main/packaging/docker/docker-compose.yml
 docker compose up -d
 docker compose logs karaoke | grep "Setup code"
 ```
@@ -240,7 +240,7 @@ docker compose logs karaoke | grep "Setup code"
 - `KARAOKE_SHARED_ADDRESS` 是 Docker 網路的閘道。Docker 會把部分訪客藏在這個位址後面，這些連線一律視為外部。在 Docker Desktop（Windows、macOS）上所有人都是如此，家裡的手機也一樣：訪客要輸入房號（掃描 QR 碼會自動帶入），沒有設定 PIN 的帳號不能從手機登入，所有人共用一份次數限制。Linux 主機以 IPv4 連線時沒有這個限制。
 - 不要把 7800 直接開放到網際網路。要對外開放，請使用下方的 Caddy 或 Tailscale，並在路由器只開放 80 與 443。
 - Compose 檔使用固定網段 `172.30.78.0/24`，讓伺服器認得 Caddy。和你的網路重複時，把裡面所有的 `172.30.78` 一起改。
-- **更新**：先執行 `docker pull ghcr.io/lawmurf-tech/karaoke:latest`，再執行 `docker rm -f keyup` 和第一個指令；使用 Compose 則執行 `docker compose pull && docker compose up -d`。資料會留在 volume 裡。
+- **更新**：先執行 `docker pull ghcr.io/lawmurf-tech/karaoke-anything:latest`，再執行 `docker rm -f keyup` 和第一個指令；使用 Compose 則執行 `docker compose pull && docker compose up -d`。資料會留在 volume 裡。
 - **自行建置**：在專案根目錄執行 `docker build -f packaging/docker/Dockerfile -t keyup .`，需要約 10 GB 暫存空間。
 
 使用 NVIDIA 顯示卡時，主機要先安裝驅動程式與 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)，並在 `docker run` 加上 `--gpus all`。使用 Compose 則另外下載同一個資料夾的 `docker-compose.cuda.yml`，兩個檔案一起用：`docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d`。
@@ -249,7 +249,7 @@ docker compose logs karaoke | grep "Setup code"
 
 ## 音樂伺服器
 
-已經用音樂伺服器管理歌曲的話，可以讓 KeyUp 搜尋並匯入裡面的歌。到設定 →「匯入」→「音樂伺服器」，按「新增伺服器」。
+已經用音樂伺服器管理歌曲的話，可以讓 Karaoke Anything 搜尋並匯入裡面的歌。到設定 →「匯入」→「音樂伺服器」，按「新增伺服器」。
 
 | 伺服器 | 網址範例 | 登入方式 |
 |---|---|---|
@@ -257,13 +257,13 @@ docker compose logs karaoke | grep "Setup code"
 | Navidrome 與其他支援 Subsonic API 的伺服器 | `http://192.168.1.20:4533` | 使用者名稱與密碼 |
 | Plex | 用代碼登入時會自動找到，否則填 `http://192.168.1.20:32400` | 在 plex.tv/link 輸入代碼，或填 token |
 
-- 執行 KeyUp 的電腦要連得到這個網址。在 Docker 裡，`localhost` 指的是容器本身，請改填另一台電腦的網址或容器名稱。
+- 執行 Karaoke Anything 的電腦要連得到這個網址。在 Docker 裡，`localhost` 指的是容器本身，請改填另一台電腦的網址或容器名稱。
 - 連接後，在「點歌」與「匯入」頁搜尋時會一起列出伺服器上的歌曲、專輯和播放清單。專輯和播放清單會先讓你選歌，再開始匯入。
-- KeyUp 會複製原始檔案，再照一般歌曲處理，不會更動伺服器上的內容。
+- Karaoke Anything 會複製原始檔案，再照一般歌曲處理，不會更動伺服器上的內容。
 - 只有擁有者能新增或移除伺服器。可以點網路歌曲的人都能搜尋。
-- 密碼不會儲存。KeyUp 只在資料夾的 `music-servers.json` 保存存取權杖（Jellyfin、Plex）或加鹽雜湊（Subsonic）。拿到這個檔案的人就能使用該帳號，建議另外建立只能聆聽和下載的帳號。
+- 密碼不會儲存。Karaoke Anything 只在資料夾的 `music-servers.json` 保存存取權杖（Jellyfin、Plex）或加鹽雜湊（Subsonic）。拿到這個檔案的人就能使用該帳號，建議另外建立只能聆聽和下載的帳號。
 - 憑證必須有效。使用自簽憑證時請改填 http 網址，而且只在自己的網路裡使用，因為 http 沒有加密。
-- Jellyfin 帳號沒有下載權限時也能使用，KeyUp 會改從串流網址讀取原始檔案。
+- Jellyfin 帳號沒有下載權限時也能使用，Karaoke Anything 會改從串流網址讀取原始檔案。
 
 ## 邀請外面的朋友
 
@@ -271,20 +271,20 @@ docker compose logs karaoke | grep "Setup code"
 
 | 方式 | 適合 | 做法 |
 |---|---|---|
-| 邀請連結 | 偶爾一起唱 | 按一下就好。KeyUp 會啟動 Cloudflare 臨時通道並顯示 https 網址。電腦上沒有 `cloudflared` 時，會先問過你再下載。不用帳號，也不用設定路由器 |
-| 自己的網址 | 常常一起唱 | 把通道或反向代理指向 KeyUp，例如 Cloudflare 具名通道，服務填 `http://localhost:7800`。到設定 →「網路與手機」→「公開網址」填入網址，按「檢查」。之後的邀請都用這個網址 |
+| 邀請連結 | 偶爾一起唱 | 按一下就好。Karaoke Anything 會啟動 Cloudflare 臨時通道並顯示 https 網址。電腦上沒有 `cloudflared` 時，會先問過你再下載。不用帳號，也不用設定路由器 |
+| 自己的網址 | 常常一起唱 | 把通道或反向代理指向 Karaoke Anything，例如 Cloudflare 具名通道，服務填 `http://localhost:7800`。到設定 →「網路與手機」→「公開網址」填入網址，按「檢查」。之後的邀請都用這個網址 |
 | 同一個 Wi-Fi | 朋友就在旁邊 | 開啟「區域網路連線」，讓朋友掃描 QR 碼 |
 
-- 邀請連結每次都不同。最後一個線上房間關閉、你按下關閉，或 KeyUp 結束時，連結就失效。Cloudflare 把這種連結定位為測試用途，不保證隨時可用，同時最多 200 個請求。常常唱的話請用自己的網址。
+- 邀請連結每次都不同。最後一個線上房間關閉、你按下關閉，或 Karaoke Anything 結束時，連結就失效。Cloudflare 把這種連結定位為測試用途，不保證隨時可用，同時最多 200 個請求。常常唱的話請用自己的網址。
 - 經過這兩種網址的內容都會通過 Cloudflare，它的服務條款可能限制大量傳送音訊。
 - 從連結進來的人一律當成外部的人，要有房號或帳號。
 - 播放時，主機要為每位朋友上傳約 4 Mbps，一首 4 分鐘的歌約 110 MB。上傳 40 Mbps 大約夠 8 位朋友。
-- 說話與歌聲直接在裝置之間傳送，有些網路會擋住，歌曲、歌詞與分數不受影響。KeyUp 沒有內建 TURN 伺服器，可以在設定 →「網路與手機」填自己的。
+- 說話與歌聲直接在裝置之間傳送，有些網路會擋住，歌曲、歌詞與分數不受影響。Karaoke Anything 沒有內建 TURN 伺服器，可以在設定 →「網路與手機」填自己的。
 - 朋友連不上時，加入頁的「檢查連線」會說明原因。
 
 ## HTTPS 與手機麥克風
 
-瀏覽器只在 https 網址或本機開放麥克風。只用手機點歌與遙控不需要 https。匯出影片和麥克風的規定相同：要用執行 KeyUp 的電腦，或 https 網址。
+瀏覽器只在 https 網址或本機開放麥克風。只用手機點歌與遙控不需要 https。匯出影片和麥克風的規定相同：要用執行 Karaoke Anything 的電腦，或 https 網址。
 
 開唱前就能設定：打開舞台，在準備畫面按「用手機當麥克風」，手機掃描 QR 碼後按「開啟麥克風」。每支手機算一位歌手。手機連不到時，畫面會帶你到「網路與手機」設定。
 
@@ -371,9 +371,9 @@ KARAOKE_DOMAIN=karaoke.example.com caddy run --config packaging/caddy/Caddyfile
 | 沒有訊號到電腦 | 電腦只接 HDMI 或 AUX 到擴大機；手機或電腦的麥克風放在現場 | 擴大機沒有訊號到電腦 | 較不準，全部的人同一個分數 |
 | 不評分 | 電腦只接 HDMI 或 AUX 到擴大機 | 不收音，只播放 | 無，也不會要求麥克風權限 |
 
-- **回音與效果**：預設由擴大機加，KeyUp 不播放麥克風的聲音。只有每支麥克風各有一路訊號時，可以改由 KeyUp 加殘響與回音，這時要把擴大機的回音關小。從 REC OUT 收音時不要改用 KeyUp 的效果，聲音會繞回來。
-- **音量**：主音量調好後就不用再動，音樂與歌聲的比例在擴大機上調整。KeyUp 的輸出不會隨麥克風改變。Windows 與電視的音量也請固定。
-- **升降 Key**：請在 KeyUp 調整，不要用擴大機的變調，否則無法消除伴奏，評分也會不準。
+- **回音與效果**：預設由擴大機加，Karaoke Anything 不播放麥克風的聲音。只有每支麥克風各有一路訊號時，可以改由 Karaoke Anything 加殘響與回音，這時要把擴大機的回音關小。從 REC OUT 收音時不要改用 Karaoke Anything 的效果，聲音會繞回來。
+- **音量**：主音量調好後就不用再動，音樂與歌聲的比例在擴大機上調整。Karaoke Anything 的輸出不會隨麥克風改變。Windows 與電視的音量也請固定。
+- **升降 Key**：請在 Karaoke Anything 調整，不要用擴大機的變調，否則無法消除伴奏，評分也會不準。
 - **延遲**：換過接法後，在設定 →「音訊」按「開始校正」。歌詞與評分會照量到的時間對齊。不收音時改用「聲音延遲」手動調整。畫面比聲音慢時調整「畫面延遲」，只有影片不準時調整「影片時間差」。
 - **麥克風收現場聲音時**：關閉導唱，手機離喇叭 1 公尺以上。手機要能連到主機的 HTTPS 網址，見[HTTPS 與手機麥克風](#https-與手機麥克風)。包廂沒有共用網路時，用電腦的麥克風或手機的行動熱點。
 - **兩人唱不同的旋律時**，共用一路收音的分數會明顯偏低。想各自評分，請讓每支麥克風各有一路訊號。
