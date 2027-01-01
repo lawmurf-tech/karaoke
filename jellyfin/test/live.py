@@ -103,9 +103,9 @@ def main(jellyfin, karaoke, repo):
     call(f"{JELLYFIN}/Startup/Complete", {})
 
     def sign_in():
-        return call(
-            f"{JELLYFIN}/Users/AuthenticateByName", {"Username": "test", "Pw": "test"}
-        )["AccessToken"]
+        return call(f"{JELLYFIN}/Users/AuthenticateByName", {"Username": "test", "Pw": "test"})[
+            "AccessToken"
+        ]
 
     me = until("sign in", sign_in)
     call(f"{JELLYFIN}/Repositories", [{"Name": "Karaoke", "Url": repo, "Enabled": True}], me)
