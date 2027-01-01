@@ -21,6 +21,7 @@ JELLYFIN, KARAOKE = "http://127.0.0.1:8096", "http://127.0.0.1:7800"
 HOST = "172.17.0.1"
 PLUGIN = "8b0f4c5e-3a0d-4d1b-9b60-5f2f6f4b7a31"
 SONG = "Paper Lanterns"
+DUET = "Overtime"
 
 
 def call(url, body=None, token="", method=None, headers=None, raw=False):
@@ -206,6 +207,111 @@ def main(jellyfin, karaoke, repo):
     check("words have times", len(found[0]["Cues"]) == len(want[0]["words"]))
     live = status(f"{JELLYFIN}/Audio/{ids[SONG + ' (Live)']}/Lyrics", token=me)
     check("another recording gets no lyrics", live == 404)
+    videos(me, song, want)
+
+
+def videos(me, song, lines):
+    """Turns the videos on and plays one like an app without plugin pages does."""
+    page = f"{JELLYFIN}/Plugins/{PLUGIN}/Configuration"
+    call(page, {**call(page, token=me), "MakeVideos": True}, me)
+    task = next(
+        t for t in call(f"{JELLYFIN}/ScheduledTasks", token=me) if t["Key"] == "KaraokeAnythingVideos"
+    )
+
+    def run():
+        call(f"{JELLYFIN}/ScheduledTasks/Running/{task['Id']}", {}, me)
+        time.sleep(2)
+        until(
+            "the videos are finished",
+            lambda: call(f"{JELLYFIN}/ScheduledTasks/{task['Id']}", token=me)["State"] == "Idle",
+            1500,
+        )
+
+    def found():
+        r = call(
+            f"{JELLYFIN}/Items?recursive=true&includeItemTypes=MusicVideo&fields=MediaSources",
+            token=me,
+        )["Items"]
+        ready = len(r) >= 2 and all(i.get("RunTimeTicks") for i in r)
+        return {i["Name"]: i for i in r} if ready else None
+
+    began = time.time()
+    run()
+    print(f"made in {time.time() - began:.0f} s")
+    library = until("the karaoke library", found)
+    print(sorted(library))
+    item = library[SONG]
+    check("title and artist are right", item["Artists"] == [song["artist"]])
+    check("it has a picture", "Primary" in item["ImageTags"])
+    streams = item["MediaSources"][0]["MediaStreams"]
+    sound = [s for s in streams if s["Type"] == "Audio"]
+    print([(s["Type"], s["Codec"], s.get("Title")) for s in streams])
+    check("one track without and one with the singer", len(sound) == 2)
+    check("karaoke comes first", sound[0]["IsDefault"] and not sound[1]["IsDefault"])
+    check("the picture is H.264", any(s["Codec"] == "h264" for s in streams))
+    length = item["RunTimeTicks"] / 10000
+    check("the length is right", abs(length - song["duration_ms"]) < 500)
+
+    def picture(name, ms, file):
+        url = f"{JELLYFIN}/Videos/{library[name]['Id']}/stream?static=true&ApiKey={me}"
+        raw = subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-ss", str(ms / 1000), "-i", url, "-frames:v", "1"]
+            + [file, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+            check=True,
+            capture_output=True,
+        ).stdout
+        return sum(b > 200 for b in raw)
+
+    first = lines[0]
+    check("words are in the picture", picture(SONG, first["start"] - 500, "before.png") > 3000)
+    picture(SONG, (first["start"] + first["end"]) / 2, "during.png")
+    page = call(f"{KARAOKE}/api/v1/songs?limit=200")["items"]
+    duet = next(s for s in page if s["title"] == DUET)
+    sung = call(f"{JELLYFIN}/Karaoke/Songs/{duet['id']}/Lyrics", token=me)
+    check("the duet has both singers", {"a", "b", "all"} <= {x["part"] for x in sung})
+    picture(DUET, next(x for x in sung if x["part"] == "b")["end"] - 100, "duet.png")
+    picture(DUET, 500, "title.png")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(
+            channel="chromium", args=["--autoplay-policy=no-user-gesture-required"]
+        )
+        tab = browser.new_page(viewport={"width": 1280, "height": 720})
+        try:
+            tab.goto(f"{JELLYFIN}/web/")
+            tab.locator("#txtManualName, input[name=username]").first.fill("test", timeout=60000)
+            tab.locator("#txtManualPassword, input[name=password]").first.fill("test")
+            tab.keyboard.press("Enter")
+            tab.wait_for_function(
+                "(localStorage.getItem('jellyfin_credentials')||'').includes('AccessToken')"
+            )
+            tab.wait_for_timeout(3000)
+            tab.goto(f"{JELLYFIN}/web/#/details?id={item['Id']}")
+            tab.locator(".btnPlay:visible").first.click(timeout=60000)
+            tab.wait_for_function(
+                "(document.querySelector('video')?.currentTime ?? 0) > 3", timeout=90000
+            )
+            tab.screenshot(path="player.png")
+            print("ok: the video plays in Jellyfin's own player")
+        except Exception:
+            tab.screenshot(path="failed.png")
+            print(tab.url, tab.inner_text("body")[:2000])
+            raise
+        browser.close()
+
+    def dates():
+        out = subprocess.run(
+            ["docker", "exec", "jellyfin", "sh", "-c"]
+            + ["stat -c '%n %Y' /config/data/karaoke-videos/*.mp4"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        return out
+
+    old = dates()
+    run()
+    check("finished videos are not made again", dates() == old)
 
 
 if __name__ == "__main__":

@@ -43,7 +43,7 @@ public partial class KaraokeController(KaraokeClient karaoke) : ControllerBase
                 ms = s.DurationMs,
                 color = s.Color,
                 cover = s.Cover is not null,
-                vocals = Singer(s) is not null,
+                vocals = s.Singer is not null,
             }));
         }).ConfigureAwait(false);
     }
@@ -84,12 +84,11 @@ public partial class KaraokeController(KaraokeClient karaoke) : ControllerBase
         return await Try(async () =>
         {
             var song = (await karaoke.SongsAsync(cancel).ConfigureAwait(false)).FirstOrDefault(s => s.Id == id);
-            // A song with only the original has no track without vocals.
             var file = kind switch
             {
                 "cover" => song?.Cover,
-                "instrumental" => song?.Stems.GetValueOrDefault("instrumental") ?? song?.Stems.GetValueOrDefault("original"),
-                "vocals" => song is null ? null : Singer(song),
+                "instrumental" => song?.Music,
+                "vocals" => song?.Singer,
                 _ => null,
             };
             if (song is null || file is null)
@@ -118,9 +117,6 @@ public partial class KaraokeController(KaraokeClient karaoke) : ControllerBase
             return new EmptyResult();
         }).ConfigureAwait(false);
     }
-
-    /// <summary>Most songs have the lead without the backing vocals, older ones only both together.</summary>
-    private static Asset? Singer(Song s) => s.Stems.GetValueOrDefault("lead") ?? s.Stems.GetValueOrDefault("vocals");
 
     private async Task<ActionResult> Try(Func<Task<ActionResult>> work)
     {

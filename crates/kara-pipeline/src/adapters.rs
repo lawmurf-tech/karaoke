@@ -8,7 +8,11 @@ use kara_core::{
 };
 use kara_lyrics::{
     AnnotateOptions, Cancel, ChineseScript, LyricsConfig, LyricsError, LyricsService, RawLyrics,
-    Reason, SongQuery, SyncLevel, VerifyOptions, annotate_with, romaji, service::user_lyrics, sung,
+    Reason, SongQuery, SyncLevel, VerifyOptions, annotate_with,
+    parts::{has_singers, take_singers},
+    romaji,
+    service::user_lyrics,
+    sung,
 };
 use kara_media::{
     FetchOptions, FetchPhase, MediaCache, MediaError, MediaInfo, SourceConfig, Sources, Tool,
@@ -634,6 +638,20 @@ impl LyricsPort for Lyrics {
     }
     fn parse(&self, text: &str, origin: LyricOrigin) -> Result<Sheet> {
         to_sheet(user_lyrics(text)?, origin, "")
+    }
+    fn share_singers(&self, sheets: &mut [Sheet]) {
+        let mut raws: Vec<RawLyrics> = sheets
+            .iter()
+            .map(|s| serde_json::from_value(s.raw.clone()).unwrap_or_default())
+            .collect();
+        let known: Vec<RawLyrics> = raws.iter().filter(|r| has_singers(r)).cloned().collect();
+        for (s, r) in sheets.iter_mut().zip(&mut raws) {
+            if known.iter().any(|k| take_singers(r, k))
+                && let Ok(raw) = serde_json::to_value(&*r)
+            {
+                s.raw = raw;
+            }
+        }
     }
     fn verify(
         &self,

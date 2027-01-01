@@ -1,7 +1,7 @@
 //! Who sings what: turns singer labels into `Part`s and parenthesised text into backing vocals.
 
 use crate::{
-    text::{fold, unit_count},
+    text::{fold, is_han, is_kana, unit_count},
     types::{RawLine, RawLyrics},
 };
 use kara_core::Part;
@@ -157,6 +157,102 @@ pub fn detect_parts(raw: &mut RawLyrics) {
     }
 }
 
+/// Whether the lyrics say that more than one person sings.
+pub fn has_singers(raw: &RawLyrics) -> bool {
+    raw.lines.iter().any(|l| l.part.is_some_and(|p| p != Part::A))
+}
+
+/// Takes over who sings what from other lyrics of the same song, whose lines may be divided
+/// differently. Nothing changes if `raw` already has singers or the words are not the same.
+pub fn take_singers(raw: &mut RawLyrics, from: &RawLyrics) -> bool {
+    if has_singers(raw) || !has_singers(from) {
+        return false;
+    }
+    let words = |r: &RawLyrics| -> Vec<(usize, String)> {
+        let lines = r.lines.iter().enumerate();
+        lines.flat_map(|(i, l)| units(&l.text).into_iter().map(move |w| (i, w))).collect()
+    };
+    let (mine, theirs) = (words(raw), words(from));
+    // Far longer than any song; the table below grows with the square.
+    if mine.is_empty() || theirs.is_empty() || mine.len().max(theirs.len()) > 4000 {
+        return false;
+    }
+    let pairs = common(&mine, &theirs);
+    if pairs.len() * 10 < mine.len() * 7 {
+        return false;
+    }
+    let mut votes: Vec<Vec<(Part, Option<&String>, usize)>> = vec![vec![]; raw.lines.len()];
+    for (a, b) in pairs {
+        let l = &from.lines[theirs[b].0];
+        let part = l.part.unwrap_or_default();
+        let v = &mut votes[mine[a].0];
+        match v.iter_mut().find(|x| x.0 == part) {
+            Some(x) => x.2 += 1,
+            None => v.push((part, l.singer.as_ref(), 1)),
+        }
+    }
+    let mut last = None;
+    for (line, v) in raw.lines.iter_mut().zip(votes) {
+        // A line the other lyrics do not have goes on with the same singer.
+        last = v.into_iter().max_by_key(|x| x.2).map(|x| (x.0, x.1.cloned())).or(last);
+        let (part, singer) = last.clone().unwrap_or_default();
+        line.part = Some(part);
+        if singer.is_some() {
+            line.singer = singer;
+        }
+    }
+    has_singers(raw)
+}
+
+/// Words, or single characters where there are no spaces between words.
+fn units(text: &str) -> Vec<String> {
+    let mut out = vec![];
+    for w in fold(text).split_whitespace() {
+        let mut word = String::new();
+        for c in w.chars() {
+            if is_han(c) || is_kana(c) {
+                if !word.is_empty() {
+                    out.push(std::mem::take(&mut word));
+                }
+                out.push(c.into());
+            } else {
+                word.push(c);
+            }
+        }
+        if !word.is_empty() {
+            out.push(word);
+        }
+    }
+    out
+}
+
+/// Longest common subsequence, as pairs of positions.
+fn common(a: &[(usize, String)], b: &[(usize, String)]) -> Vec<(usize, usize)> {
+    let w = b.len() + 1;
+    let mut t = vec![0u16; (a.len() + 1) * w];
+    for i in (0..a.len()).rev() {
+        for j in (0..b.len()).rev() {
+            t[i * w + j] = if a[i].1 == b[j].1 {
+                t[(i + 1) * w + j + 1] + 1
+            } else {
+                t[(i + 1) * w + j].max(t[i * w + j + 1])
+            };
+        }
+    }
+    let (mut i, mut j, mut out) = (0, 0, vec![]);
+    while i < a.len() && j < b.len() {
+        if a[i].1 == b[j].1 {
+            out.push((i, j));
+            (i, j) = (i + 1, j + 1);
+        } else if t[(i + 1) * w + j] >= t[i * w + j + 1] {
+            i += 1;
+        } else {
+            j += 1;
+        }
+    }
+    out
+}
+
 /// `男：… 女：…` on one row → one line per singer.
 fn split_inline(line: RawLine) -> Vec<RawLine> {
     let cuts: Vec<usize> = INNER
@@ -285,6 +381,38 @@ mod tests {
         assert_eq!(r.len(), 4);
         assert_eq!((r[1].0.as_str(), r[1].1), ("我很好", Some(Part::B)));
         assert_eq!((r[3].0.as_str(), r[3].2), ("hold me now", true));
+    }
+    fn sung(lines: &[(&str, Option<Part>)]) -> RawLyrics {
+        let line = |&(t, part): &(&str, Option<Part>)| RawLine { part, ..RawLine::text(t) };
+        RawLyrics { lines: lines.iter().map(line).collect(), ..Default::default() }
+    }
+    #[test]
+    fn singers_from_other_lyrics() {
+        let (a, b, all) = (Some(Part::A), Some(Part::B), Some(Part::All));
+        let known = sung(&[
+            ("Tell me something, boy", b),
+            ("Aren't you tired trying to fill that void", b),
+            ("I'm falling", a),
+            ("In the shallow, shallow", all),
+            ("再見 我的愛", a),
+        ]);
+        // Divided differently, with a line of its own and other punctuation.
+        let mut mine = sung(&[
+            ("tell me something boy aren’t you tired", None),
+            ("trying to fill that void", None),
+            ("oh", None),
+            ("I'm falling!", None),
+            ("in the shallow shallow", None),
+            ("再見我的愛", None),
+        ]);
+        assert!(take_singers(&mut mine, &known));
+        assert_eq!(mine.lines.iter().map(|l| l.part).collect::<Vec<_>>(), [b, b, b, a, all, a]);
+        // What is already known stays, and another song says nothing.
+        assert!(!take_singers(&mut mine, &known));
+        let mut other = sung(&[("Something else entirely", None), ("boy", None)]);
+        assert!(!take_singers(&mut other, &known) && other.lines[1].part.is_none());
+        let mut solo = sung(&[("I'm falling", None)]);
+        assert!(!take_singers(&mut solo, &sung(&[("I'm falling", a)])));
     }
     #[test]
     fn speech_is_not_a_label() {

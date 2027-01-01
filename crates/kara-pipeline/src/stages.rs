@@ -1619,6 +1619,15 @@ async fn levels_of(p: &Pipeline, [a, b]: [&PathBuf; 2], ctx: &TaskCtx) -> Result
 
 // ---- lyrics ----
 
+/// Without the hint, a cover by two people would divide a song that one person sings.
+fn share_singers(p: &Pipeline, song: &Song, sheets: &mut [Sheet]) {
+    let title = song.title.to_lowercase();
+    let named = ["duet", "feat.", "ft."].iter().any(|w| title.contains(w));
+    if song.duet.unwrap_or_else(|| named || duet::hinted(&song.artist, &[])) {
+        p.lyrics.share_singers(sheets)
+    }
+}
+
 async fn lyrics(
     p: Arc<Pipeline>,
     j: Arc<Job>,
@@ -1745,6 +1754,7 @@ async fn lyrics(
             (c.has_line_sync, c.has_word_sync) = (s.has_line_sync, s.has_word_sync)
         }
     }
+    share_singers(&p, &song, &mut sheets);
     p.library.save_candidates(&id, &candidates)?;
     p.library.save_work(&id, SHEETS, &sheets)?;
     p.library.save_work(&id, LATER, &later)?;
@@ -2809,6 +2819,7 @@ async fn verify(
         });
         if !more.is_empty() {
             sheets.extend(more);
+            share_singers(&p, &song, &mut sheets);
             p.library.save_work(&id, SHEETS, &sheets)?;
             picked = pick(&p, &song, sheets.clone(), usable.clone(), lang, chosen, &ctx).await?
         }
@@ -2841,6 +2852,7 @@ async fn verify(
                 c.push(describe(s, &song))
             }
         }
+        share_singers(&p, &song, &mut sheets);
         p.library.save_candidates(&id, &c)?;
         p.library.save_work(&id, SHEETS, &sheets)?;
         picked = pick(&p, &song, sheets, usable, lang, chosen, &ctx).await?;
