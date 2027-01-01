@@ -339,7 +339,7 @@
           <SkipForward size={20} />{t('stage.result.next')}
         </Button>{:else if trial}<Button
           variant="primary"
-          href="https://github.com/lawmurf-tech/karaoke/releases/latest"
+          href="https://github.com/lawmurf-tech/karaoke-anything/releases/latest"
         >
           <Download size={20} />{t('stage.result.get')}
         </Button>{:else}<Button variant="primary" href="/">{t('stage.idle.choose')}</Button>{/if}

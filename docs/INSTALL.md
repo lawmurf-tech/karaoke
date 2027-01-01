@@ -8,7 +8,7 @@ English | [繁體中文](INSTALL.zh-TW.md)
 
 You need Windows 10 or 11, an internet connection and at least 30 GB of free space. It also works without a graphics card, but making songs takes longer.
 
-1. **Download** `karaoke-server-<version>-windows-x64.zip` from [Releases](https://github.com/lawmurf-tech/karaoke/releases/latest) and extract the whole folder.
+1. **Download** `karaoke-server-<version>-windows-x64.zip` from [Releases](https://github.com/lawmurf-tech/karaoke-anything/releases/latest) and extract the whole folder.
 2. **Start it.** Run `karaoke-server.exe`. If "Windows protected your PC" appears, make sure you trust where the file came from, then choose "More info" → "Run anyway". Keep the window open while you sing.
 3. **Open** <http://localhost:7800> in a browser on the same computer, choose how you will use it, and create the owner account. The PIN has 6 digits or more. Set one if phones will connect.
 4. **Choose song languages and how songs are processed.** The option marked "Recommended" is a good choice. Every item is listed with its size, and nothing downloads until you confirm.
@@ -225,17 +225,17 @@ For every option, run `karaoke-server --help`.
 
 ## Docker and NAS
 
-The image is `ghcr.io/lawmurf-tech/karaoke`, for x86-64 and ARM64. It contains the server without any models; choose them in the first setup.
+The image is `ghcr.io/lawmurf-tech/karaoke-anything`, for x86-64 and ARM64. It contains the server without any models; choose them in the first setup.
 
 ```sh
-docker run -d --name keyup --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v keyup:/data ghcr.io/lawmurf-tech/karaoke:latest
+docker run -d --name keyup --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v keyup:/data ghcr.io/lawmurf-tech/karaoke-anything:latest
 docker logs keyup | grep "Setup code"
 ```
 
 Open `http://<host IP>:7800` and enter the setup code. With Compose:
 
 ```sh
-curl -LO https://raw.githubusercontent.com/lawmurf-tech/karaoke/main/packaging/docker/docker-compose.yml
+curl -LO https://raw.githubusercontent.com/lawmurf-tech/karaoke-anything/main/packaging/docker/docker-compose.yml
 docker compose up -d
 docker compose logs karaoke | grep "Setup code"
 ```
@@ -246,7 +246,7 @@ docker compose logs karaoke | grep "Setup code"
 - `KARAOKE_SHARED_ADDRESS` is the gateway of the Docker network. Docker hides some visitors behind it, and they are then treated as external. On Docker Desktop (Windows, macOS) that is everyone, including phones at home: guests need the room code, which the QR code fills in for them, accounts without a PIN cannot sign in from a phone, and everyone shares one rate limit. Linux hosts do not have this limitation over IPv4.
 - Do not open port 7800 to the internet. To allow access from outside, use Caddy or Tailscale as described below, and only open ports 80 and 443 on the router.
 - The Compose file uses the fixed subnet `172.30.78.0/24` so that the server can recognize Caddy. If your network uses the same range, change every `172.30.78` in it.
-- **Update:** `docker pull ghcr.io/lawmurf-tech/karaoke:latest`, then `docker rm -f keyup` and the first command again, or `docker compose pull && docker compose up -d`. The data stays in the volume.
+- **Update:** `docker pull ghcr.io/lawmurf-tech/karaoke-anything:latest`, then `docker rm -f keyup` and the first command again, or `docker compose pull && docker compose up -d`. The data stays in the volume.
 - **Build it yourself:** `docker build -f packaging/docker/Dockerfile -t keyup .` in the root of the project. It needs about 10 GB of temporary space.
 
 For an NVIDIA graphics card, install the driver and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) on the host and add `--gpus all` to `docker run`. With Compose, download `docker-compose.cuda.yml` from the same folder too and use both files: `docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d`.

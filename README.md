@@ -5,8 +5,8 @@
 <p align="center"><b>Paste a YouTube or Spotify link and sing. It removes the vocals, finds the lyrics, times every word and scores you. A website you host yourself.</b></p>
 
 <p align="center">
-  <a href="https://github.com/lawmurf-tech/karaoke/releases/latest"><img src="https://img.shields.io/github/v/release/lawmurf-tech/karaoke?style=flat-square&label=Release&color=ff9ec0" alt="Latest release"></a>
-  <a href="https://github.com/lawmurf-tech/karaoke/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/lawmurf-tech/karaoke/build.yml?branch=main&style=flat-square&label=Build" alt="Build"></a>
+  <a href="https://github.com/lawmurf-tech/karaoke-anything/releases/latest"><img src="https://img.shields.io/github/v/release/lawmurf-tech/karaoke-anything?style=flat-square&label=Release&color=ff9ec0" alt="Latest release"></a>
+  <a href="https://github.com/lawmurf-tech/karaoke-anything/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/lawmurf-tech/karaoke-anything/build.yml?branch=main&style=flat-square&label=Build" alt="Build"></a>
   <img src="https://img.shields.io/badge/License-MIT_or_Apache--2.0-555555.svg?style=flat-square" alt="License">
 </p>
 
@@ -20,12 +20,12 @@ This is [KeyUp](https://github.com/owenliu0924/KeyUp) by Owen Liu and contributo
 
 GitHub only stores the program. It runs on your own computer or server, and everybody else opens it in a browser.
 
-**Windows:** download `karaoke-server-<version>-windows-x64.zip` from [Releases](https://github.com/lawmurf-tech/karaoke/releases/latest), extract it, run `karaoke-server.exe` and open <http://localhost:7800>.
+**Windows:** download `karaoke-server-<version>-windows-x64.zip` from [Releases](https://github.com/lawmurf-tech/karaoke-anything/releases/latest), extract it, run `karaoke-server.exe` and open <http://localhost:7800>.
 
 **Docker** (Linux, NAS, server):
 
 ```sh
-docker run -d --name karaoke --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v karaoke:/data ghcr.io/lawmurf-tech/karaoke:latest
+docker run -d --name karaoke --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v karaoke:/data ghcr.io/lawmurf-tech/karaoke-anything:latest
 docker logs karaoke | grep "Setup code"
 ```
 

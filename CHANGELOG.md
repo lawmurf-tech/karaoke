@@ -7,7 +7,7 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 ## [0.3.7-spotify.2] - 2027-01-01
 
 ### Changed
-- The app is called Karaoke Anything. Nothing else about it changed.
+- The app is called Karaoke Anything. The repository is now `lawmurf-tech/karaoke-anything` and the Docker image `ghcr.io/lawmurf-tech/karaoke-anything`. Nothing else changed.
 
 ## [0.3.7-spotify.1] - 2027-01-01
 

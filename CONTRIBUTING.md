@@ -4,7 +4,7 @@ Bug reports, fixes, translations and skins are all welcome.
 
 ## Reporting a problem
 
-Open an [issue](https://github.com/lawmurf-tech/karaoke/issues/new/choose) with the version (Settings > About), your system, and the steps that lead to the problem. Logs are in the `logs` folder of the data folder. Read them before you attach them: they can contain file names and song titles. For security problems, see [SECURITY.md](SECURITY.md).
+Open an [issue](https://github.com/lawmurf-tech/karaoke-anything/issues/new/choose) with the version (Settings > About), your system, and the steps that lead to the problem. Logs are in the `logs` folder of the data folder. Read them before you attach them: they can contain file names and song titles. For security problems, see [SECURITY.md](SECURITY.md).
 
 Issues can be in English, Chinese or Japanese.
 
