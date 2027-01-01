@@ -15,6 +15,7 @@ export default {
   files: 'ファイルを選択',
   folder: 'フォルダを選択',
   path: 'ホスト上のファイル',
+  connect_server: 'Jellyfin・Plex・Navidromeに接続',
   path_label: 'ファイルのフルパス',
   path_ph: '例：D:\\Music\\曲名.flac',
   path_add: '追加',

@@ -622,8 +622,25 @@ model! {
     pub enum Backdrop {
         Video,
         Cover,
+        /// Animated scenes drawn by the web app, shown even when the song has a video.
+        Aurora,
+        Stars,
+        Synthwave,
+        Bokeh,
         Color,
         Black,
+    }
+}
+model! {
+    /// How sung words look on the stage.
+    #[derive(Default)]
+    pub enum LyricEffect {
+        /// One color, no light.
+        Plain,
+        #[default]
+        Glow,
+        Neon,
+        Rainbow,
     }
 }
 model! {
@@ -738,6 +755,8 @@ model! {
         /// by the web app.
         #[serde(default)]
         pub chinese_reading: ChineseReading,
+        #[serde(default)]
+        pub effect: LyricEffect,
     }
 }
 model! {
@@ -833,6 +852,7 @@ impl Default for UiPrefs {
                 outline: 0.0,
                 idle_opacity: 0.6,
                 chinese_reading: ChineseReading::Zhuyin,
+                effect: LyricEffect::Glow,
             },
             stage: StagePrefs {
                 backdrop: Backdrop::Video,

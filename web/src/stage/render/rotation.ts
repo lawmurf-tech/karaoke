@@ -1,10 +1,12 @@
+import type { Backdrop } from '@/lib/api/types';
+
 /**
  * Rules of the background slideshow: when to rotate, which image is next and when to change. Does
  * not touch the screen or the network.
  */
 export type Artwork = {
   /** The background the user chose */
-  backdrop: 'video' | 'cover' | 'color' | 'black';
+  backdrop: Backdrop;
   /** There is a current song */
   song: boolean;
   /** The song's video: none, fails to load, or usable */
@@ -17,8 +19,7 @@ export function wants(a: Artwork, r: Rules): boolean {
   if (
     !r.enabled ||
     !a.song ||
-    a.backdrop === 'color' ||
-    a.backdrop === 'black' ||
+    !['video', 'cover'].includes(a.backdrop) ||
     (a.backdrop === 'video' && a.video === 'ok')
   )
     return false;

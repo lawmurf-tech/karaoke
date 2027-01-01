@@ -168,7 +168,7 @@
     }));
     lane?.show(ui.pitch.show_judge ? flashes : []);
     lane?.draw(at, dt, at);
-    lyrics?.draw(at, dt, 1, still);
+    lyrics?.draw(at, dt, 1, still, true);
   }
   $effect(() => {
     if (still || !shown) {

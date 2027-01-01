@@ -6,13 +6,15 @@
   import { session } from '@/lib/state/session.svelte';
   import { backgrounds } from '../backgrounds.svelte';
   import { canNudge, videoSync } from '../engine/clock';
+  import { isScene } from '../render/scenes';
   import { playable, Rotation, wants } from '../render/rotation';
   import type { Stage } from '../stage.svelte';
   import Blur from './Blur.svelte';
   import Rotator from './Rotator.svelte';
+  import Scene from './Scene.svelte';
   import { shade } from './shade';
   /**
-   * Background: video, cover, solid color or black. The video is muted and follows the audio clock.
+   * Background: video, cover, an animated scene, solid color or black. The video is muted and follows the audio clock.
    * When `quiet` (preparing and result screens), only the blurred cover is used. When the song has
    * no video or cover, or they fail to load, rotate the backgrounds prepared by the owner.
    */
@@ -81,6 +83,7 @@
         ? fileUrl(song.id, song.cover.path)
         : null,
     );
+  const scene = $derived(isScene(skin.look.stage.backdrop) ? skin.look.stage.backdrop : null);
   const covered = $derived(!!src && !bad && shown && !quiet),
     dim = $derived(quiet ? Math.max(0.5, skin.look.stage.dim) : skin.look.stage.dim),
     veil = $derived(
@@ -174,6 +177,12 @@
       src={cover}
       hidden={covered || filled}
       onerror={() => (noCover = true)}
+    />{/if}
+  {#if scene && !filled}<Scene
+      {scene}
+      {level}
+      beats={stage.prep?.chart.beats_ms}
+      position={() => (stage.engine?.playing ? stage.engine.position() : null)}
     />{/if}
   {#if rotate}<Rotator
       {rotation}

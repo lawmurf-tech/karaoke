@@ -1,7 +1,7 @@
 <script lang="ts">
   import { LayoutDashboard } from '@lucide/svelte';
   import type {
-    Backdrop,
+    LyricEffect,
     LyricLayout,
     PitchStyle,
     TechniqueStyle,
@@ -19,13 +19,14 @@
   import TechniqueMark from '@/lib/ui/TechniqueMark.svelte';
   import Toggle from '@/lib/ui/Toggle.svelte';
   import { SHOWN } from '../chart/hits';
+  import { BACKDROPS } from '../render/scenes';
   import type { Stage } from '../stage.svelte';
   let { stage, onarrange }: { stage: Stage; onarrange: () => void } = $props();
   const ui = $derived(prefs.ui),
     save = () => prefs.save(),
     pct = (v: number) => `${Math.round(v * 100)}%`,
     LAYOUTS: LyricLayout[] = ['karaoke', 'scroll', 'on_pitch'],
-    DROPS: Backdrop[] = ['video', 'cover', 'color', 'black'],
+    EFFECTS: LyricEffect[] = ['glow', 'neon', 'rainbow', 'plain'],
     SUBS: VideoSubtitles[] = ['keep', 'dim', 'raise'],
     MARKS: TechniqueStyle[] = ['color', 'line', 'badge'];
   const STYLES: [PitchStyle, string][] = [
@@ -46,6 +47,28 @@
 </script>
 
 <SkinNote parts={['colors', 'lyrics', 'pitch', 'stage_backgrounds']} />
+<div class="g">
+  <b>{t('stage.look.effect')}</b><Segmented
+    label={t('stage.look.effect')}
+    value={ui.lyrics.effect}
+    options={EFFECTS.map((value) => ({ value, label: t(`stage.look.effects.${value}`) }))}
+    onchange={(v) => {
+      ui.lyrics.effect = v;
+      save();
+    }}
+  />
+</div>
+<div class="g">
+  <b>{t('stage.look.backdrop')}</b><Segmented
+    label={t('stage.look.backdrop')}
+    value={ui.stage.backdrop}
+    options={BACKDROPS.map((value) => ({ value, label: t(`stage.look.backdrops.${value}`) }))}
+    onchange={(v) => {
+      ui.stage.backdrop = v;
+      save();
+    }}
+  />
+</div>
 <div class="g">
   <b>{t('stage.look.layout')}</b><Segmented
     label={t('stage.look.layout')}
@@ -156,17 +179,6 @@
         </span>{names(`stage.look.themes.${id}`)}
       </button>{/each}
   </div>
-</div>
-<div class="g">
-  <b>{t('stage.look.backdrop')}</b><Segmented
-    label={t('stage.look.backdrop')}
-    value={ui.stage.backdrop}
-    options={DROPS.map((value) => ({ value, label: t(`stage.look.backdrops.${value}`) }))}
-    onchange={(v) => {
-      ui.stage.backdrop = v;
-      save();
-    }}
-  />
 </div>
 {#if ui.stage.backdrop === 'video' && room.current?.song.video}<div class="g">
     <b>{t('stage.look.subtitles')}<small>{t('stage.look.subtitles_hint')}</small></b><Segmented

@@ -190,6 +190,7 @@ export const SECTIONS: Section[] = [
       'technique_count',
       'technique_style',
       'technique_side',
+      'lyric_effect',
       'lyric_layout',
       'lyric_scale',
       'lyric_font',

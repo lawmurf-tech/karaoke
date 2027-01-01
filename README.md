@@ -51,7 +51,7 @@ Paste a link to a song, an album or a public playlist. Spotify is asked for the 
 | --- | --- |
 | Import | YouTube, Spotify links, Bilibili, local files, and your own Jellyfin, Navidrome or Plex server, one by one or as a playlist. The song page also searches YouTube and Bilibili, so you can request a song you do not have yet: it takes its place in the queue at once, and later songs go first if it is not ready in time |
 | Lyrics | Looks lyrics up online, checks them against what is actually sung, and transcribes the song when nothing matches. Wrong lyrics can be swapped from the queue or the stage. Furigana, romaji, pinyin, jyutping and Tâi-lô. Japanese readings are chosen by listening to the singer |
-| Stage | Background video, word-by-word lyrics, a live pitch guide, and PERFECT / GREAT / GOOD / MISS for each line |
+| Stage | Background video or animated scenes, word-by-word lyrics that glow as you sing (Glow, Neon, Rainbow or Classic), a live pitch guide, and PERFECT / GREAT / GOOD / MISS for each line |
 | Scoring | Pitch, stability, expression, rhythm, long notes and technique, with a reason for every line. Three difficulty levels |
 | Relay | Two to eight people take turns in one song, by line, by section, at random or as you decide. Everybody is scored on their own lines, and there is a team score |
 | Duets | With an optional model, a man and a woman each get their own lyrics timing and pitch guide, and you choose whose original voice to hear. Alone, you are scored only on the line you sing |

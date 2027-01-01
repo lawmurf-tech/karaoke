@@ -16,6 +16,7 @@ export default {
   files: '选择文件',
   folder: '选择文件夹',
   path: '主机上的文件',
+  connect_server: '连接 Jellyfin、Plex 或 Navidrome',
   path_label: '文件的完整路径',
   path_ph: '例如 D:\\Music\\歌曲.flac',
   path_add: '加入',

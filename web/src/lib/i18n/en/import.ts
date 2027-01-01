@@ -15,6 +15,7 @@ export default {
   files: 'Choose files',
   folder: 'Choose folder',
   path: 'File on host computer',
+  connect_server: 'Connect Jellyfin, Plex or Navidrome',
   path_label: 'Full file path',
   path_ph: 'For example, D:\\Music\\song.flac',
   path_add: 'Add',

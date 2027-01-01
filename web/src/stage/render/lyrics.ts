@@ -36,6 +36,8 @@ export class LyricsView {
   private boxes: { index: number; y0: number; y1: number }[] = [];
   private blank = false;
   private last = '';
+  /** Sparks and light at the word being sung */
+  private live = false;
   constructor(private canvas: HTMLCanvasElement) {
     this.g = canvas.getContext('2d')!;
   }
@@ -96,6 +98,8 @@ export class LyricsView {
         unsung: d.unsung,
         edge: d.outline,
         shadow: d.shadow,
+        effect: o.prefs.effect,
+        free: o.solo && !d.sung,
         minRows: wide ? 2 : 3,
         align,
       });
@@ -161,7 +165,7 @@ export class LyricsView {
   }
   private put(b: Block, x: number, y: number, t: number, alpha: number, zoom = 1) {
     for (const a of [b.art, ...b.under]) if (!a.painted) a.paint();
-    b.art.draw(this.g, x, y, t, alpha, zoom);
+    b.art.draw(this.g, x, y, t, alpha, zoom, this.live);
     let v = y + b.art.height * zoom;
     for (const u of b.under) {
       u.draw(
@@ -191,7 +195,9 @@ export class LyricsView {
     }
     g.globalAlpha = 1;
   }
-  draw(t: number, dt: number, rate: number, reduced = false) {
+  /** `rich`: with sparks. They are left out of exported videos and when the device is slow. */
+  draw(t: number, dt: number, rate: number, reduced = false, rich = false) {
+    this.live = rich && !reduced && !!this.o && this.o.prefs.effect !== 'plain';
     if (this.dirty) this.build();
     const { g, p, o, w, h } = this;
     if (!p || !o || !this.blocks.length) {
@@ -227,7 +233,7 @@ export class LyricsView {
       .map((s) => {
         const b = this.blocks[s.line.index],
           c = dotsOf(s.line);
-        return `${s.line.index}:${Math.round(s.alpha * 100)}:${[b.art, ...b.under].map((a) => a.stamp(t)).join('/')}:${c?.dots ? `${c.dots},${Math.round(c.alpha * 50)}` : ''}`;
+        return `${s.line.index}:${Math.round(s.alpha * 100)}:${[b.art, ...b.under].map((a, i) => a.stamp(t, this.live && !i)).join('/')}:${c?.dots ? `${c.dots},${Math.round(c.alpha * 50)}` : ''}`;
       })
       .join('|');
     if (stamp === this.last) {

@@ -21,7 +21,7 @@
   import Sheet from '@/lib/ui/Sheet.svelte';
   import { inviteUrl } from '@/pages/room/invite';
   import { interlude, skippable, type Rest, lineAt } from '../chart/prepare';
-  import { stageIn, stageOut } from '@/lib/ui/motion';
+  import { motion, stageIn, stageOut } from '@/lib/ui/motion';
   import { stageBack } from '@/app/stage-back.svelte';
   import { previewer } from '@/pages/songs/preview.svelte';
   import { LaneView } from '../render/lane';
@@ -463,7 +463,7 @@
         pos = stage.tick();
       if (singing) {
         lane?.draw(pos, dt);
-        lyrics?.draw(pos, dt, stage.rate, ui.theme.reduce_motion);
+        lyrics?.draw(pos, dt, stage.rate, ui.theme.reduce_motion || motion() === 'off', level < 2);
         if (at - tone > 200) {
           tone = at;
           side(pos);

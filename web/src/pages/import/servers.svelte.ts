@@ -15,6 +15,8 @@ const FRESH = 60_000;
 /** The connected music servers, which are searched together with the websites. */
 class Servers {
   list = $state.raw<MusicServer[]>([]);
+  /** The list has been read, so an empty one means that no server is connected. */
+  known = $state(false);
   private at = -FRESH;
   /** Never fails: without the list, only the websites are searched. */
   async ready(): Promise<Site[]> {
@@ -29,6 +31,7 @@ class Servers {
   /** After reading or changing them in the settings. */
   set(list: MusicServer[]) {
     this.list = list;
+    this.known = true;
     this.at = performance.now();
   }
 }

@@ -343,6 +343,7 @@ export default {
     },
     lyric_layout: { l: 'Lyric layout', h: 'How lyrics are arranged on the stage.' },
     lyric_scale: { l: 'Lyric size', h: 'Text size of lyrics on the stage.' },
+    lyric_effect: { l: 'Lyric style', h: 'How words light up as you sing them.' },
     lyric_font: {
       l: 'Lyric font',
       h: 'Fonts other than Sans come from the device showing the stage. If one isn’t installed, Sans is used.',
@@ -359,7 +360,10 @@ export default {
       l: 'Unsung lyric brightness',
       h: 'How bright the words you haven’t sung yet are.',
     },
-    backdrop: { l: 'Stage background', h: 'Songs without a video use the cover or the slideshow.' },
+    backdrop: {
+      l: 'Stage background',
+      h: 'Songs without a video use the cover or the slideshow. Aurora, Stars, Synthwave and Soft lights move with the beat and replace the video.',
+    },
     subtitles: {
       l: 'Video subtitles',
       h: 'For videos that already have subtitles. “Dim” darkens the ones behind the lyrics. “Raise lyrics” keeps clear of the bottom of the screen.',
@@ -1132,7 +1136,6 @@ export default {
       ko: 'Romanization',
     },
     chinese: { zhuyin: 'Zhuyin', pinyin: 'Pinyin' },
-    backdrop: { video: 'Video', cover: 'Cover', color: 'Color', black: 'Black' },
     seconds: '{n} sec',
     percent: '{n}%',
     px: '{n} px',

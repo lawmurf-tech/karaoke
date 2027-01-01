@@ -313,6 +313,7 @@ export default {
     },
     lyric_layout: { l: '歌詞の表示方法', h: 'ステージでの歌詞の並べ方です。' },
     lyric_scale: { l: '歌詞の大きさ', h: 'ステージの歌詞の文字サイズです。' },
+    lyric_effect: { l: '歌詞のスタイル', h: '歌った言葉の光り方です。' },
     lyric_font: {
       l: '歌詞のフォント',
       h: 'ゴシック体以外は、ステージを表示する端末のフォントを使います。ない場合はゴシック体になります。',
@@ -328,7 +329,7 @@ export default {
     idle_opacity: { l: '歌う前の歌詞の明るさ', h: 'まだ歌っていない文字の明るさです。' },
     backdrop: {
       l: 'ステージの背景',
-      h: '動画のない曲では、ジャケットか背景スライドショーを表示します。',
+      h: '映像のない曲ではジャケットまたはスライドショーを使います。オーロラ、星空、シンセウェーブ、やわらかな光はビートに合わせて動き、映像の代わりに表示されます。',
     },
     subtitles: {
       l: '映像の字幕',
@@ -1101,7 +1102,6 @@ export default {
     layout: { karaoke: '2行', scroll: 'スクロール', on_pitch: '音程バー上' },
     reading: { ja: 'かな', zh: '注音符号かピンイン', yue: '粤拼', nan: '台羅', ko: 'ローマ字' },
     chinese: { zhuyin: '注音符号', pinyin: 'ピンイン' },
-    backdrop: { video: '映像', cover: 'ジャケット', color: '単色', black: '黒' },
     seconds: '{n}秒',
     percent: '{n}%',
     px: '{n} px',
