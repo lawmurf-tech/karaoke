@@ -18,7 +18,7 @@ Scores, microphones, the queue and phone remotes are only in Karaoke Anything it
 2. Install **Karaoke Anything** from the plugin catalog and restart Jellyfin.
 3. In Karaoke Anything open **Settings → API**, turn on **Public API** and create a token that can only read.
 4. In Jellyfin open the settings of the plugin, enter the address of Karaoke Anything and the token, then **Save and test**.
-5. Press **Add lyrics to my music now**. Jellyfin also looks for missing lyrics once a day.
+5. Press **Add lyrics to my music now**. This also happens by itself every 6 hours.
 
 If the two run in Docker, use the address of the computer, such as `http://192.168.1.20:7800`, not `localhost`. To use a container name instead, start Karaoke Anything with `KARAOKE_ALLOW_HOST=<that name>`.
 

@@ -190,10 +190,8 @@ def main(jellyfin, karaoke, repo):
     offers = call(f"{JELLYFIN}/Audio/{ids[SONG]}/RemoteSearch/Lyrics", token=me)
     print("searching by hand finds", [(o["Id"], len(o["Lyrics"]["Lyrics"])) for o in offers])
     check("searching by hand works", len(offers) == 1)
-    task = next(
-        t for t in call(f"{JELLYFIN}/ScheduledTasks", token=me) if t["Key"] == "DownloadLyrics"
-    )
-    call(f"{JELLYFIN}/ScheduledTasks/Running/{task['Id']}", {}, me)
+    tasks = {t["Key"]: t["Id"] for t in call(f"{JELLYFIN}/ScheduledTasks", token=me)}
+    call(f"{JELLYFIN}/ScheduledTasks/Running/{tasks['KaraokeAnythingLyrics']}", {}, me)
     found = until(
         "lyrics in Jellyfin", lambda: call(f"{JELLYFIN}/Audio/{ids[SONG]}/Lyrics", token=me)
     )["Lyrics"]

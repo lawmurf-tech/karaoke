@@ -15,8 +15,14 @@ public partial class LyricProvider(KaraokeClient karaoke, ILibraryManager librar
     /// <summary>Another recording of a song has other times, which is worse than no lyrics.</summary>
     private const double SameRecordingMs = 3000;
 
+    /// <summary>The name in the library settings of Jellyfin.</summary>
+    internal const string ProviderName = "Karaoke Anything";
+
+    /// <summary>LRC with a time for every word.</summary>
+    internal const string Format = "elrc";
+
     /// <inheritdoc />
-    public string Name => "Karaoke Anything";
+    public string Name => ProviderName;
 
     /// <inheritdoc />
     public async Task<IEnumerable<RemoteLyricInfo>> SearchAsync(LyricSearchRequest request, CancellationToken cancellationToken)
@@ -71,7 +77,7 @@ public partial class LyricProvider(KaraokeClient karaoke, ILibraryManager librar
         var lines = await karaoke.LyricsAsync(id, cancellationToken).ConfigureAwait(false);
         return lines.Count == 0 ? null : new LyricResponse
         {
-            Format = "elrc",
+            Format = Format,
             Stream = new MemoryStream(Encoding.UTF8.GetBytes(Write(lines))),
         };
     }
