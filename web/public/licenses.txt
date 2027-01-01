@@ -1,8 +1,8 @@
 Third-party software licenses
 
-KeyUp itself is available under MIT or Apache-2.0. These are the third-party packages in its builds, with their license texts.
+Karaoke Anything, based on KeyUp by Owen Liu and contributors, is available under MIT or Apache-2.0. These are the third-party packages in its builds, with their license texts.
 yt-dlp, FFmpeg, Deno, uv, cloudflared, the Python packages and the models are not part of the builds. They are downloaded from their publishers when needed, and their licenses are listed at the end.
-The source of the MPL-2.0 packages is available at the listed addresses. KeyUp does not modify it.
+The source of the MPL-2.0 packages is available at the listed addresses. Karaoke Anything does not modify it.
 
 ================================================================================
 Packages

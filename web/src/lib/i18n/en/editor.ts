@@ -335,9 +335,9 @@ export default {
     auto: 'Detect',
     yes: 'Yes',
     no: 'No',
-    auto_h: 'KeyUp decides.',
+    auto_h: 'Karaoke Anything decides.',
     yes_h:
-      'KeyUp tries to separate the two singers so each gets their own pitch guide. If that isn’t possible, the song is treated like any other.',
+      'Karaoke Anything tries to separate the two singers so each gets their own pitch guide. If that isn’t possible, the song is treated like any other.',
     no_h: 'The whole song is treated as one singer.',
     apply: 'Apply and reprocess',
     split: 'Separated singers',

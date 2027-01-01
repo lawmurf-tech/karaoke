@@ -63,7 +63,7 @@ elif want desktop; then
   done
   # The file for automatic updates: a macOS update replaces the whole .app and does not use a disk
   # image.
-  if [ "$os" = macos ]; then tar -czf "$out/karaoke-$version-$os-$arch.app.tar.gz" -C "$CARGO_TARGET_DIR/release/bundle/macos" KeyUp.app; fi
+  if [ "$os" = macos ]; then tar -czf "$out/karaoke-$version-$os-$arch.app.tar.gz" -C "$CARGO_TARGET_DIR/release/bundle/macos" "Karaoke Anything.app"; fi
 fi
 
 [ -n "$bundle" ] || exit 0

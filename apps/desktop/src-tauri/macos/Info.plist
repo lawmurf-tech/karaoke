@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>KeyUp listens to your singing to show the pitch and score it.</string>
+  <string>Karaoke Anything listens to your singing to show the pitch and score it.</string>
   <key>NSLocalNetworkUsageDescription</key>
   <string>Lets phones on the same network request songs.</string>
   <key>NSBonjourServices</key>

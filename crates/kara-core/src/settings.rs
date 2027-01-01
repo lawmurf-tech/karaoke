@@ -62,7 +62,7 @@ model! {
     /// from this in one go, and they can still be adjusted individually afterwards. "Playback only,
     /// no scoring" is not here; it is expressed by microphone and scoring in `Features`.
     pub enum MicWiring {
-        /// Connected to this host, with the voice played by KeyUp.
+        /// Connected to this host, with the voice played by Karaoke Anything.
         Direct,
         /// Connected to an amplifier or mixer, with a separate signal from each microphone into
         /// this host.

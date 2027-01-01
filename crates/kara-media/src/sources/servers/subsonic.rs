@@ -40,7 +40,7 @@ pub(super) fn hello(base: &Url) -> Result<Url> {
     http::at(base, &["rest", "ping.view"], &COMMON)
 }
 
-const COMMON: [(&str, &str); 3] = [("v", "1.13.0"), ("c", "KeyUp"), ("f", "json")];
+const COMMON: [(&str, &str); 3] = [("v", "1.13.0"), ("c", "Karaoke Anything"), ("f", "json")];
 
 impl Subsonic<'_> {
     fn get(&self, method: &str, query: &[(&str, &str)]) -> Result<RequestBuilder> {

@@ -1,6 +1,6 @@
 # Models and their licenses
 
-KeyUp's own code is available under [MIT](../LICENSE-MIT) or [Apache-2.0](../LICENSE-APACHE), at your choice. The installer contains a single model, the 90 KB SwiftF0 for live pitch. Every other model is downloaded from its author after you choose it, under its own license. The app shows each license before the download; that list is the authoritative one.
+Karaoke Anything's own code is available under [MIT](../LICENSE-MIT) or [Apache-2.0](../LICENSE-APACHE), at your choice. The installer contains a single model, the 90 KB SwiftF0 for live pitch. Every other model is downloaded from its author after you choose it, under its own license. The app shows each license before the download; that list is the authoritative one.
 
 **The default choices are for personal use**, because they include MMS, which does not allow commercial use.
 
@@ -40,16 +40,16 @@ KeyUp's own code is available under [MIT](../LICENSE-MIT) or [Apache-2.0](../LIC
 | 16 or 18 GB | Balanced | all |
 | 24 GB or more | Best | all |
 
-- To leave the GPU of a Mac to other programs, set `KARAOKE_MPS=0` in the environment of KeyUp. The processor then does all the work.
+- To leave the GPU of a Mac to other programs, set `KARAOKE_MPS=0` in the environment of Karaoke Anything. The processor then does all the work.
 - Fine and Best use the same models. Best separates in longer pieces, which is slightly cleaner.
 - GAME (notes), HT-Demucs, voice activity and video titles run on the processor of a Mac, because their programs have no tested way to use its GPU here.
-- If a model fails on the GPU of a Mac, runs out of memory or returns nothing usable, KeyUp does that step once more on the processor. This takes longer and is noted in the log.
+- If a model fails on the GPU of a Mac, runs out of memory or returns nothing usable, Karaoke Anything does that step once more on the processor. This takes longer and is noted in the log.
 
 ## Venues and public services
 
 Avoid the models marked "No" and "Not stated":
 
-- **Processor only:** every model of the default sets allows commercial use. Do not install MMS as well, because KeyUp falls back to other installed models when one fails.
+- **Processor only:** every model of the default sets allows commercial use. Do not install MMS as well, because Karaoke Anything falls back to other installed models when one fails.
 - **GPU:** choose Fastest, because the separation model of Balanced and above has no stated license. Then set the alignment model of every language to w2v-BERT lyrics under Settings > Models > Advanced. Delete MMS if it was downloaded, because alignment uses every installed alignment model.
 - **Duets:** do not add the duet models. Duets are then treated like any other song.
 
@@ -57,4 +57,4 @@ You also need the rights to the songs, the lyrics and the public performance.
 
 ## Other programs
 
-yt-dlp (GPL-3.0 as an executable), FFmpeg (LGPL on Windows and Linux, GPL on macOS), Deno (MIT), uv (Apache-2.0 or MIT) and cloudflared (Apache-2.0) are separate programs. They are downloaded from their publishers when needed and are not part of the installer. The complete list of third-party packages with their license texts is in [`web/public/licenses.txt`](../web/public/licenses.txt), which a running KeyUp serves at `/licenses.txt`.
+yt-dlp (GPL-3.0 as an executable), FFmpeg (LGPL on Windows and Linux, GPL on macOS), Deno (MIT), uv (Apache-2.0 or MIT) and cloudflared (Apache-2.0) are separate programs. They are downloaded from their publishers when needed and are not part of the installer. The complete list of third-party packages with their license texts is in [`web/public/licenses.txt`](../web/public/licenses.txt), which a running Karaoke Anything serves at `/licenses.txt`.

@@ -1,6 +1,6 @@
 /**
  * The three methods in the guide and the picture for each step. The pictures are captured from a
- * running KeyUp by scripts/help-shots.mjs, one set for each of the four languages.
+ * running Karaoke Anything by scripts/help-shots.mjs, one set for each of the four languages.
  */
 export const WAYS = ['link', 'own', 'wifi'] as const;
 export type Way = (typeof WAYS)[number];

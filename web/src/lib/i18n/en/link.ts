@@ -45,7 +45,7 @@ export default {
     bad_certificate:
       'The HTTPS certificate of this address is not valid. Check the certificate settings of your domain.',
     not_this_server:
-      'This address does not open this KeyUp. Make sure the tunnel points to this computer and there is no sign-in page in front of it.',
+      'This address does not open this Karaoke Anything. Make sure the tunnel points to this computer and there is no sign-in page in front of it.',
   },
   own: {
     check: 'Check',
@@ -88,7 +88,7 @@ export default {
       },
       unreachable: {
         l: 'The host cannot be reached',
-        h: 'It may be turned off, or you changed networks. Ask the owner to make sure KeyUp is running, then reload.',
+        h: 'It may be turned off, or you changed networks. Ask the owner to make sure Karaoke Anything is running, then reload.',
       },
       expired: {
         l: 'This invite link has expired',

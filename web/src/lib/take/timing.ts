@@ -62,7 +62,7 @@ export function fileName(
         .trim(),
     note = part && ` [${clean(part.replaceAll(':', '.'))}]`,
     MAX = 180 - bytes(note);
-  const head = [clean(artist), clean(title)].filter(Boolean).join(' - ') || 'KeyUp',
+  const head = [clean(artist), clean(title)].filter(Boolean).join(' - ') || 'Karaoke Anything',
     names = singers.map(clean).filter(Boolean),
     tail = (n: number) =>
       n
@@ -72,6 +72,6 @@ export function fileName(
   while (n && bytes(head + tail(n)) > MAX) n--;
   let s = head + tail(n);
   while (bytes(s) > MAX) s = [...s].slice(0, -1).join('');
-  s = s.replace(/^\.+/, '').replace(/[. ]+$/, '') || 'KeyUp';
+  s = s.replace(/^\.+/, '').replace(/[. ]+$/, '') || 'Karaoke Anything';
   return `${RESERVED.test(s) ? `_${s}` : s}${note}.${ext}`;
 }

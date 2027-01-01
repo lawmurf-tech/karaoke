@@ -36,7 +36,8 @@ export default {
     stopped: '链接工具意外结束。请再试一次。',
     no_name: '找不到这个网址。请确认没有输错，新设置的网址可能要等几分钟。',
     bad_certificate: '这个网址的 HTTPS 证书无效。请检查域名的证书设置。',
-    not_this_server: '这个网址打开的不是这台 KeyUp。请确认隧道指向这台电脑，而且前面没有登录页。',
+    not_this_server:
+      '这个网址打开的不是这台 Karaoke Anything。请确认隧道指向这台电脑，而且前面没有登录页。',
   },
   own: {
     check: '检查',
@@ -76,7 +77,7 @@ export default {
       no_internet: { l: '这台设备没有网络', h: '请确认 Wi-Fi 或移动网络已连上，再试一次。' },
       unreachable: {
         l: '连不到主机',
-        h: '主机可能已关闭，或你换了网络。请房主确认 KeyUp 开着，再刷新页面。',
+        h: '主机可能已关闭，或你换了网络。请房主确认 Karaoke Anything 开着，再刷新页面。',
       },
       expired: { l: '邀请链接已失效', h: '每次创建的链接都不一样。请向房主要新的链接。' },
       no_https: {

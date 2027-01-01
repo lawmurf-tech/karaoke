@@ -25,13 +25,14 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,targe
  && cp /target/release/karaoke-server /usr/local/bin/karaoke-server
 
 FROM debian:trixie-slim
-LABEL org.opencontainers.image.title=Karaoke \
+LABEL org.opencontainers.image.title="Karaoke Anything" \
       org.opencontainers.image.description="Sing along to YouTube and Spotify links. Self-hosted. Based on KeyUp." \
       org.opencontainers.image.source=https://github.com/lawmurf-tech/karaoke \
       org.opencontainers.image.licenses="MIT OR Apache-2.0"
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl tini && rm -rf /var/lib/apt/lists/* \
  && useradd --uid 1000 --create-home karaoke && install -d -o karaoke -g karaoke /data
 COPY --from=build /usr/local/bin/karaoke-server /usr/local/bin/
+COPY LICENSE-MIT LICENSE-APACHE docs/UPSTREAM.md /usr/share/doc/karaoke/
 USER karaoke
 ENV KARAOKE_DATA=/data KARAOKE_BIND=0.0.0.0 KARAOKE_HEADLESS=true KARAOKE_SCENARIO=server UV_LINK_MODE=copy
 # Only read by the NVIDIA Container Toolkit. The CUDA libraries come with the PyTorch that is

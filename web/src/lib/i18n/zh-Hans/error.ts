@@ -44,7 +44,7 @@ export default {
   tools_missing: '需要先下载搜索和视频工具。',
   upload_quota: '你上传的文件已达到上限。等导入完成后再试。',
   skin_invalid: '这个 skin 文件读不出来，可能已损坏或缺少内容。',
-  skin_newer: '这个 skin 是用较新版本的 KeyUp 制作的。请先更新 KeyUp。',
+  skin_newer: '这个 skin 是用较新版本的 Karaoke Anything 制作的。请先更新 Karaoke Anything。',
   skin_css: 'style.css 里有不能使用的写法。',
   skin_limit: 'Skin 或文件的数量已达上限。请先删除用不到的。',
   skin_sound: '无法使用这个音效。请用 FLAC、WAV、MP3、M4A 或 Ogg，最长 10 秒。',

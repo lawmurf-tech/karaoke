@@ -125,7 +125,7 @@ export default {
   share_failed: 'Couldn’t share the file. Download it instead.',
   fail: {
     insecure:
-      'Browsers only allow video encoding over a secure connection. Open this result on the computer that runs KeyUp, or use an https address.',
+      'Browsers only allow video encoding over a secure connection. Open this result on the computer that runs Karaoke Anything, or use an https address.',
     browser: 'This browser can’t make videos. Update it, or use Chrome or Edge on a computer.',
     h264: 'This device can’t encode H.264 video at this size. Choose 720p under Advanced, or use another device.',
     sound: 'The audio file can’t be used. Try again.',

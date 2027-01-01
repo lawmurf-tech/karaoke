@@ -45,7 +45,7 @@ Paste a link to one song (`https://open.spotify.com/track/…`). Spotify is only
 
 ## Windows desktop app
 
-The installer only installs for the current user, in `%LOCALAPPDATA%\KeyUp`. It needs no administrator rights, installs no services and does not change the firewall. The interface uses the Microsoft Edge WebView2 that is part of Windows 11. On Windows 10, the installer downloads it from Microsoft if it is missing.
+The installer only installs for the current user, in `%LOCALAPPDATA%\Karaoke Anything`. It needs no administrator rights, installs no services and does not change the firewall. The interface uses the Microsoft Edge WebView2 that is part of Windows 11. On Windows 10, the installer downloads it from Microsoft if it is missing.
 
 The Microsoft Visual C++ runtime that the models need is included next to the program (`msvcp140*.dll`, `vcruntime140*.dll`), so you do not have to install it. When you use the zip, extract all of it, not only the exe.
 
@@ -70,12 +70,12 @@ The size of the models depends on the processing option and the song languages. 
 | Balanced | 11.0 GB | about 13.5 GB | 4 GB of video memory or more |
 | Fine, Best | 16.9 GB | about 19.4 GB | 6 GB of video memory while nothing else needs it, 10 GB recommended; 16 GB of memory |
 
-- The five options are the steps of the slider under Settings → "Models". Steps that this computer cannot do are dimmed. The slider below it limits how much video memory KeyUp uses, for example to leave room for a game.
-- Graphics cards from NVIDIA have to be a GTX 16, an RTX 20 or newer. The GTX 10 series and older cards do not work with the current PyTorch; KeyUp then uses the processor.
+- The five options are the steps of the slider under Settings → "Models". Steps that this computer cannot do are dimmed. The slider below it limits how much video memory Karaoke Anything uses, for example to leave room for a game.
+- Graphics cards from NVIDIA have to be a GTX 16, an RTX 20 or newer. The GTX 10 series and older cards do not work with the current PyTorch; Karaoke Anything then uses the processor.
 - Taiwanese Hokkien adds 4.7 GB to Fine and Best and nothing to the others. Cantonese adds 3.6 GB to all but Fastest. Fine and Best with both come to 25.2 GB.
 - Fewer languages mean smaller downloads. With Mandarin only, Fastest is 5.7 GB, Balanced 7.6 GB and Best 10.1 GB.
 - The sizes for graphics cards include the language model that reads video titles (1.3 GB). You can turn it off under Settings → "Models" → "Advanced".
-- Songs in other languages can still be imported. If a model is missing, KeyUp asks before downloading it.
+- Songs in other languages can still be imported. If a model is missing, Karaoke Anything asks before downloading it.
 - The models that separate the two singers of a duet are optional and not included in these sizes. They need a graphics card: one for a man and a woman (527 MB, no commercial use) and one for two similar voices (630 MB, its author states no license). Download them under Settings → "Models" → "Duets (optional)". For songs that are already in the library, choose "Reprocess" on the song's page afterwards.
 
 If you only use Simple mode, which has no vocal separation or scoring, you need the tools but not the Python environment or the models.
@@ -88,7 +88,7 @@ For many computers, `karaoke-<version>-windows-x64-setup.exe /S` installs silent
 
 ### Where the data is
 
-KeyUp uses the first of these that applies:
+Karaoke Anything uses the first of these that applies:
 
 1. `karaoke.exe --data-dir <folder>`
 2. The environment variable `KARAOKE_DATA`
@@ -105,7 +105,7 @@ The server only looks at `--data`, `KARAOKE_DATA` and the default location. It d
 | `worker/`, `tools/` | | Tools, can be downloaded again |
 | `cache/` | | Temporary downloads, possibly several GB. You can delete it while the program is closed |
 | `karaoke.db`, `settings.json` | | Accounts, scores and settings. **Close the program before you back up these two files and `library`** |
-| `backgrounds/`, `avatars/`, `recordings/` | | Rotating backgrounds, users' pictures and recordings. A recording file holds only the voice; KeyUp adds the music when it plays or exports it. Back them up if you need them |
+| `backgrounds/`, `avatars/`, `recordings/` | | Rotating backgrounds, users' pictures and recordings. A recording file holds only the voice; Karaoke Anything adds the music when it plays or exports it. Back them up if you need them |
 | `tls/` | | The self-signed certificate. If you delete it, phones have to install the certificate again |
 | `desktop.json` | | Window position and stage display |
 | `logs/` | | `desktop.log`, `crash-*.log` |
@@ -114,14 +114,14 @@ The server only looks at `--data`, `KARAOKE_DATA` and the default location. It d
 
 Models and the Python environment take up most of the space. To keep them on another drive, choose a folder during the first setup or under Settings → "Models" → "Location". Songs, accounts and settings stay where they are.
 
-- Everything that is already downloaded moves along. KeyUp copies it first and deletes the old files only when the copy is complete, so you can stop at any time. You can keep singing, but you cannot download or delete models until it is done.
-- If you choose a whole drive or a folder that contains other files, KeyUp makes its own `KeyUp` folder in it.
+- Everything that is already downloaded moves along. Karaoke Anything copies it first and deletes the old files only when the copy is complete, so you can stop at any time. You can keep singing, but you cannot download or delete models until it is done.
+- If you choose a whole drive or a folder that contains other files, Karaoke Anything makes its own `Karaoke Anything` folder in it.
 - When the drive is not connected, songs that are ready still play, but new ones cannot be processed.
 - With `--models` or `KARAOKE_MODELS`, only the models are in that folder, and the location cannot be changed in the settings.
 
 ### Firewall
 
-With "Just me", only this computer can connect and Windows does not ask anything. After you turn on access from the local network, Windows asks whether to allow it. KeyUp never adds a rule for you. If you chose "Cancel" and want to change it, go to Windows Security → Firewall & network protection → Allow an app through firewall, and tick "Private" for `karaoke`.
+With "Just me", only this computer can connect and Windows does not ask anything. After you turn on access from the local network, Windows asks whether to allow it. Karaoke Anything never adds a rule for you. If you chose "Cancel" and want to change it, go to Windows Security → Firewall & network protection → Allow an app through firewall, and tick "Private" for `karaoke`.
 
 If your Wi-Fi is set as a public network, a rule for private networks has no effect. Change it to "Private" under Settings → Network & internet → Wi-Fi → properties.
 
@@ -129,7 +129,7 @@ If your Wi-Fi is set as a public network, a rule for private networks has no eff
 
 Double-clicking a `.kara` song file opens the import page and lists the songs in it. They are only imported after you confirm. If the program is already open, the same window is used.
 
-After installation, KeyUp appears under "Open with" when you right-click an audio or video file, and choosing it imports the file. Your default player does not change.
+After installation, Karaoke Anything appears under "Open with" when you right-click an audio or video file, and choosing it imports the file. Your default player does not change.
 
 The portable version does not write to the registry, so it has neither of these. Drag files into the window instead.
 
@@ -140,7 +140,7 @@ The portable version does not write to the registry, so it has neither of these.
 Press `Ctrl+,` in the program, or open `karaoke://options` from the Run dialog. These are all off by default:
 
 - Start when you sign in to Windows
-- Show a tray icon: KeyUp keeps running after you close the window, and you quit from the icon's menu
+- Show a tray icon: Karaoke Anything keeps running after you close the window, and you quit from the icon's menu
 - Open the stage at launch
 
 The computer does not go to sleep while importing or singing. You can turn this off in the same place. The display turns off according to the system settings and only stays on while someone is singing on the stage.
@@ -156,7 +156,7 @@ The computer does not go to sleep while importing or singing. You can turn this 
 
 ## Updating
 
-The desktop app asks GitHub when it starts and once a day whether there is a new version. If there is, it asks whether you want to update now, later, or skip that version. You can also update from Settings → "About". KeyUp closes, installs the new version and opens again. Songs and settings are kept. To stop checking, turn off "Check for new versions" in the same place.
+The desktop app asks GitHub when it starts and once a day whether there is a new version. If there is, it asks whether you want to update now, later, or skip that version. You can also update from Settings → "About". Karaoke Anything closes, installs the new version and opens again. Songs and settings are kept. To stop checking, turn off "Check for new versions" in the same place.
 
 - You cannot update while songs are being imported or sung.
 - The portable copy and the `.deb` package only show the notice, and the server does not check. For these, download the new version and replace the files yourself.
@@ -181,13 +181,13 @@ makepkg -si
 
 The Arch package has been built, installed and sung with on one computer (Hyprland, NVIDIA graphics card). The other builds come from the GitHub Actions workflow and **have not been tested on real machines**. The requirements and steps are based on documentation and may differ in practice. The web component on Linux has weaker video and audio support. If you have problems, use the server with Chromium instead.
 
-On a Mac with macOS 14 and at least 16 GB of memory, KeyUp prepares songs on the GPU and falls back to the processor when that fails. This has been tested in GitHub's virtual Macs at most, not on a real one. To keep the GPU free, start KeyUp with `KARAOKE_MPS=0`.
+On a Mac with macOS 14 and at least 16 GB of memory, Karaoke Anything prepares songs on the GPU and falls back to the processor when that fails. This has been tested in GitHub's virtual Macs at most, not on a real one. To keep the GPU free, start Karaoke Anything with `KARAOKE_MPS=0`.
 
 On Linux:
 
-- WebKitGTK needs GStreamer plugins to play song videos: `gst-libav` and `gst-plugins-bad` on Arch, `gstreamer1.0-libav` and `gstreamer1.0-plugins-bad` on Debian and Ubuntu. KeyUp tells you if it finds no H.264 decoder.
+- WebKitGTK needs GStreamer plugins to play song videos: `gst-libav` and `gst-plugins-bad` on Arch, `gstreamer1.0-libav` and `gstreamer1.0-plugins-bad` on Debian and Ubuntu. Karaoke Anything tells you if it finds no H.264 decoder.
 - On Wayland, programs cannot place their windows. The stage opens on the display you chose only in full screen.
-- KeyUp does not change the firewall. If phones cannot connect and ufw or firewalld is on, the window with the QR code shows the commands to run.
+- Karaoke Anything does not change the firewall. If phones cannot connect and ufw or firewalld is on, the window with the QR code shows the commands to run.
 
 ## Server
 
@@ -255,7 +255,7 @@ Tested on an x86-64 computer with the processor only: first setup, making a song
 
 ## Music servers
 
-KeyUp can search and import songs from a music server you already run. Connect it under Settings → "Import" → "Music servers" → "Add server".
+Karaoke Anything can search and import songs from a music server you already run. Connect it under Settings → "Import" → "Music servers" → "Add server".
 
 | Server | Address, for example | Sign-in |
 |---|---|---|
@@ -263,13 +263,13 @@ KeyUp can search and import songs from a music server you already run. Connect i
 | Navidrome and other servers with the Subsonic API | `http://192.168.1.20:4533` | User name and password |
 | Plex | Found by itself with the code, otherwise `http://192.168.1.20:32400` | A code you enter at plex.tv/link, or a token |
 
-- The computer that runs KeyUp must be able to reach the address. In Docker, `localhost` is the container itself, so use the address of the other machine or the name of its container.
+- The computer that runs Karaoke Anything must be able to reach the address. In Docker, `localhost` is the container itself, so use the address of the other machine or the name of its container.
 - Songs, albums and playlists of the server then appear when you search on the "Songs" and "Import" pages. For an album or playlist you choose the songs before anything is imported.
-- KeyUp copies the original file and processes it like any other song. Nothing is changed on the server.
+- Karaoke Anything copies the original file and processes it like any other song. Nothing is changed on the server.
 - Only the owner can add or remove servers. Everybody who may request songs from the web can also search them.
-- Passwords are not stored. KeyUp keeps the access token (Jellyfin, Plex) or a salted hash (Subsonic) in `music-servers.json` in its data folder. Anyone who can read that file can use the account, so a separate account that can only listen and download is a good idea.
+- Passwords are not stored. Karaoke Anything keeps the access token (Jellyfin, Plex) or a salted hash (Subsonic) in `music-servers.json` in its data folder. Anyone who can read that file can use the account, so a separate account that can only listen and download is a good idea.
 - Certificates must be valid. With a self-signed certificate, use the http address, and only on your own network: http is not encrypted.
-- Jellyfin accounts that are not allowed to download still work; KeyUp then reads the original file through the streaming address.
+- Jellyfin accounts that are not allowed to download still work; Karaoke Anything then reads the original file through the streaming address.
 
 ## Friends outside your home
 
@@ -277,20 +277,20 @@ Open an online room and choose "Invite friends". There are three ways. The app e
 
 | Way | Good for | How |
 |---|---|---|
-| Invite link | Singing together now and then | One press. KeyUp starts a Cloudflare quick tunnel and shows an https address. If `cloudflared` is not installed, KeyUp asks before downloading it. No account and no router settings |
-| Your own address | Singing together often | Point a tunnel or reverse proxy at KeyUp, for example a named Cloudflare Tunnel with the service `http://localhost:7800`. Enter the address under Settings → "Network" → "Public address" and choose "Check". Invitations then use it |
+| Invite link | Singing together now and then | One press. Karaoke Anything starts a Cloudflare quick tunnel and shows an https address. If `cloudflared` is not installed, Karaoke Anything asks before downloading it. No account and no router settings |
+| Your own address | Singing together often | Point a tunnel or reverse proxy at Karaoke Anything, for example a named Cloudflare Tunnel with the service `http://localhost:7800`. Enter the address under Settings → "Network" → "Public address" and choose "Check". Invitations then use it |
 | Same Wi-Fi | Friends next to you | Turn on "Local network access" and let them scan the QR code |
 
-- The invite link is new each time and ends when the last online room is closed, when you turn it off, or when KeyUp quits. Cloudflare offers these links for testing, without any guarantee, and allows at most 200 requests at once. Use your own address for regular evenings.
+- The invite link is new each time and ends when the last online room is closed, when you turn it off, or when Karaoke Anything quits. Cloudflare offers these links for testing, without any guarantee, and allows at most 200 requests at once. Use your own address for regular evenings.
 - Everything sent through either address passes through Cloudflare. Its terms may limit serving large amounts of audio.
 - People who come through the link always count as external: they need the room code or an account.
 - The host uploads about 4 Mbps for each friend while a song plays, about 110 MB per 4-minute song. 40 Mbps of upload is enough for about 8 friends.
-- Voices go directly between devices. Some networks block that; songs, lyrics and scores still work. KeyUp does not include a TURN server, but you can enter your own under Settings → "Network".
+- Voices go directly between devices. Some networks block that; songs, lyrics and scores still work. Karaoke Anything does not include a TURN server, but you can enter your own under Settings → "Network".
 - If a friend cannot connect, "Check connection" on the join page says why.
 
 ## HTTPS and phone microphones
 
-Browsers only allow the microphone on https addresses or on the computer itself. Adding songs and remote control from a phone do not need https. Exporting a video has the same rule as the microphone: use the computer that runs KeyUp or an https address.
+Browsers only allow the microphone on https addresses or on the computer itself. Adding songs and remote control from a phone do not need https. Exporting a video has the same rule as the microphone: use the computer that runs Karaoke Anything or an https address.
 
 You can set this up before singing. Open the stage, choose "Use a phone as a mic" on the preparation screen, scan the QR code with the phone and choose "Turn on mic". Each phone counts as one singer. If the phone cannot connect, the screen takes you to the "Network" settings.
 
@@ -327,7 +327,7 @@ One computer can do everything. If you have more, you can split three jobs betwe
 | Storing songs | A computer with a lot of disk space that is usually on |
 | Processing new songs | A computer with an NVIDIA graphics card |
 
-Install KeyUp on each of them. Under Settings → "Other computers", choose where this computer's songs are stored and who processes new songs. One computer can do both, or two can share the jobs. You can connect up to 8 computers for processing: each song goes to one that is free. The song library can also pass new songs on to other computers.
+Install Karaoke Anything on each of them. Under Settings → "Other computers", choose where this computer's songs are stored and who processes new songs. One computer can do both, or two can share the jobs. You can connect up to 8 computers for processing: each song goes to one that is free. The song library can also pass new songs on to other computers.
 
 - **The computer that stores songs:** turn on "Allow other computers" and "Use as song library", then create a pairing code.
 - **The computer that processes songs:** turn on "Allow other computers" and "Process new songs", then create a pairing code.
@@ -339,7 +339,7 @@ The example below uses two computers: one at home that processes songs, and a la
 
 ### Example: process at home, sing with a laptop
 
-The laptop at the party has no strong graphics card, but a computer at home does. Install KeyUp on both. The laptop handles the queue, playback, microphones and scoring by itself and only sends new songs home, so a slow connection does not affect singing.
+The laptop at the party has no strong graphics card, but a computer at home does. Install Karaoke Anything on both. The laptop handles the queue, playback, microphones and scoring by itself and only sends new songs home, so a slow connection does not affect singing.
 
 **1. Connect the two**
 
@@ -364,7 +364,7 @@ When you import a song at the party, the video is downloaded and processed at ho
 
 When you no longer need it, remove the laptop under "Other computers" on the home computer.
 
-**A browser alone also works.** Instead of installing KeyUp on the laptop, open the home server's https address. Video and music are then streamed all the time and stop when the connection drops. For a long party, use the method above.
+**A browser alone also works.** Instead of installing Karaoke Anything on the laptop, open the home server's https address. Video and music are then streamed all the time and stop when the connection drops. For a long party, use the method above.
 
 ## Amplifiers and karaoke rooms
 
@@ -375,11 +375,11 @@ The amplifier sends the voices straight to the speakers, and the computer only p
 | One channel per microphone | Microphones → mixer or multichannel audio interface → USB → computer. Computer audio output → amplifier | "Amp or mixer, with a separate signal per mic" | Each singer gets their own score |
 | The amplifier's output | Amplifier REC OUT or AUX OUT → computer line in. Computer audio output or HDMI → amplifier | "Amp, with all mics mixed into one signal" | Works for one singer. Two or more get the same score |
 | No signal to the computer | The computer only connects to the amplifier over HDMI or AUX. A phone or computer microphone is placed in the room | "Amp, with no signal to the computer" | Less accurate, and everyone gets the same score |
-| No scoring | The computer only connects to the amplifier over HDMI or AUX | "Playback only, no mics" | None, and KeyUp does not ask for microphone access |
+| No scoring | The computer only connects to the amplifier over HDMI or AUX | "Playback only, no mics" | None, and Karaoke Anything does not ask for microphone access |
 
-- **Echo and effects:** by default the amplifier adds them, and KeyUp does not play the microphones. Only when each microphone has its own signal can KeyUp add reverb and echo instead. Turn down the amplifier's echo in that case. Do not use KeyUp's effects when recording from REC OUT, because the sound loops back.
-- **Volume:** set the main volume once and leave it. Balance music and voices on the amplifier. KeyUp's output does not change with the microphones. Keep the volume of Windows and the TV fixed too.
-- **Key:** change it in KeyUp, not on the amplifier. Otherwise the backing track cannot be removed from the microphones and scoring becomes inaccurate.
+- **Echo and effects:** by default the amplifier adds them, and Karaoke Anything does not play the microphones. Only when each microphone has its own signal can Karaoke Anything add reverb and echo instead. Turn down the amplifier's echo in that case. Do not use Karaoke Anything's effects when recording from REC OUT, because the sound loops back.
+- **Volume:** set the main volume once and leave it. Balance music and voices on the amplifier. Karaoke Anything's output does not change with the microphones. Keep the volume of Windows and the TV fixed too.
+- **Key:** change it in Karaoke Anything, not on the amplifier. Otherwise the backing track cannot be removed from the microphones and scoring becomes inaccurate.
 - **Latency:** after you change the wiring, choose "Calibrate" under Settings → "Audio". Lyrics and scoring follow the measured time. Without microphones, set "Sound delay" by hand. If the picture is later than the sound, change "Picture delay". If only the video is off, change "Video offset".
 - **A microphone that listens to the room:** turn off the lead vocals and keep the phone at least 1 metre from the speakers. The phone must reach the host's HTTPS address, see [HTTPS and phone microphones](#https-and-phone-microphones). If the room has no shared network, use the computer's microphone or a phone hotspot.
 - **Two singers with different melodies** on one shared signal score clearly lower. For separate scores, give each microphone its own signal.
@@ -408,7 +408,7 @@ The computer starts straight into the stage, without a desktop. To show another 
 
 ## Phones
 
-Open KeyUp in the browser. To use it like an app:
+Open Karaoke Anything in the browser. To use it like an app:
 
 - **iPhone:** Safari → Share → Add to Home Screen.
 - **Android:** Chrome → menu → Add to Home screen. With an https address it is installed as an app and appears in the share menu, so you can share a link from YouTube to request it.
@@ -437,7 +437,7 @@ scripts/build.sh                       # macOS, Linux
 scripts/build.sh --skip wasm,server --no-bundle   # only the desktop program, in target/release/karaoke
 ```
 
-The results and `SHA256SUMS.txt` are in `dist/`. Before the web interface is built, `scripts/licenses.mjs` writes the third-party licenses of packages, models and tools to `web/public/licenses.txt`, and stops if it finds one that is not allowed, such as GPL. A running KeyUp serves the list at `/licenses.txt`.
+The results and `SHA256SUMS.txt` are in `dist/`. Before the web interface is built, `scripts/licenses.mjs` writes the third-party licenses of packages, models and tools to `web/public/licenses.txt`, and stops if it finds one that is not allowed, such as GPL. A running Karaoke Anything serves the list at `/licenses.txt`.
 Tauri downloads NSIS to `%LOCALAPPDATA%\tauri`. The VC++ runtime in the Windows builds comes from the `VC\Redist` folder of Visual Studio on the building computer. The build checks Microsoft's signature and prints the versions and SHA-256 hashes.
 
 `.github/workflows/build.yml` builds all three platforms on GitHub. It runs when you push a `v*` tag or start it by hand.
@@ -461,11 +461,11 @@ Once you have a certificate:
 2. Turn on "Local network access" under Settings → "Network".
 3. If it still does not connect, go to Windows Security → Firewall & network protection → Allow an app through firewall, and tick "Private" for `karaoke`.
 
-**KeyUp says it could not start:** open the logs and check the last lines of `desktop.log`.
+**Karaoke Anything says it could not start:** open the logs and check the last lines of `desktop.log`.
 
 **A folder cannot be found:** the data is on an external drive that is not connected. Connect it and try again.
 
-**The port in the address is not 7800:** KeyUp chooses another port when a different program uses 7800. Close that program and restart KeyUp, or set a fixed port in the settings.
+**The port in the address is not 7800:** Karaoke Anything chooses another port when a different program uses 7800. Close that program and restart Karaoke Anything, or set a fixed port in the settings.
 
 **Importing is slow or waits for the graphics card:** another program is using the video memory. Close it, or choose a smaller processing option.
 

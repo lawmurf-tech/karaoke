@@ -254,7 +254,7 @@ const features = {
 };
 const info: ServerInfo = {
   name: '客廳',
-  host_name: 'KeyUp',
+  host_name: 'Karaoke Anything',
   version: '0.1.0',
   outside: new URLSearchParams(location.search).has('outside'),
   setup_done: !location.search.includes('setup'),
@@ -437,7 +437,7 @@ export function install() {
       can_once: 'everyone',
       can_import: 'members',
       start_countdown_s: 4,
-      host_name: 'KeyUp',
+      host_name: 'Karaoke Anything',
       singer_defaults: { guide_level: 0.15, fill_in: false },
       allow_duplicates: true,
       max_per_person: null,

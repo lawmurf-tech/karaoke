@@ -36,7 +36,8 @@ export default {
     stopped: '連結工具意外結束。請再試一次。',
     no_name: '找不到這個網址。請確認沒有打錯，新設定的網址可能要等幾分鐘。',
     bad_certificate: '這個網址的 HTTPS 憑證無效。請檢查網域的憑證設定。',
-    not_this_server: '這個網址打開的不是這台 KeyUp。請確認通道指向這台電腦，而且前面沒有登入頁。',
+    not_this_server:
+      '這個網址打開的不是這台 Karaoke Anything。請確認通道指向這台電腦，而且前面沒有登入頁。',
   },
   own: {
     check: '檢查',
@@ -76,7 +77,7 @@ export default {
       no_internet: { l: '這台裝置沒有網路', h: '請確認 Wi-Fi 或行動網路已連上，再試一次。' },
       unreachable: {
         l: '連不到主機',
-        h: '主機可能已關閉，或你換了網路。請房主確認 KeyUp 開著，再重新整理。',
+        h: '主機可能已關閉，或你換了網路。請房主確認 Karaoke Anything 開著，再重新整理。',
       },
       expired: { l: '邀請連結已失效', h: '每次建立的連結都不一樣。請向房主要新的連結。' },
       no_https: {

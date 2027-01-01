@@ -4,6 +4,11 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+## [0.3.7-spotify.2] - 2027-01-01
+
+### Changed
+- The app is called Karaoke Anything. Nothing else about it changed.
+
 ## [0.3.7-spotify.1] - 2027-01-01
 
 The first version of this copy, based on KeyUp 0.3.7.

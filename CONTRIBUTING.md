@@ -1,10 +1,10 @@
-# Contributing to KeyUp
+# Contributing to Karaoke Anything
 
 Bug reports, fixes, translations and skins are all welcome.
 
 ## Reporting a problem
 
-Open an [issue](https://github.com/owenliu0924/KeyUp/issues/new/choose) with the version (Settings > About), your system, and the steps that lead to the problem. Logs are in the `logs` folder of the data folder. Read them before you attach them: they can contain file names and song titles. For security problems, see [SECURITY.md](SECURITY.md).
+Open an [issue](https://github.com/lawmurf-tech/karaoke/issues/new/choose) with the version (Settings > About), your system, and the steps that lead to the problem. Logs are in the `logs` folder of the data folder. Read them before you attach them: they can contain file names and song titles. For security problems, see [SECURITY.md](SECURITY.md).
 
 Issues can be in English, Chinese or Japanese.
 
@@ -31,7 +31,7 @@ cd web && pnpm format && pnpm check && pnpm test
 For Python, run `ruff format .` and `ruff check .` in the repository, and `pytest` in `workers/ml`.
 
 - For anything larger than a fix, open an issue first, so that nobody works in vain.
-- One change per pull request. Say what changes for the person who uses KeyUp, and add a screenshot when something looks different.
+- One change per pull request. Say what changes for the person who uses Karaoke Anything, and add a screenshot when something looks different.
 - Add a test when the behavior can be tested.
 - Code, comments and commit messages are in English. Commit messages look like `feat(stage): skip the parts nobody sings`, with `feat`, `fix`, `docs`, `style`, `refactor`, `test` or `chore`.
 - Interface texts exist in four languages, in `web/src/lib/i18n`. If you cannot write one of them, use English there and say so.

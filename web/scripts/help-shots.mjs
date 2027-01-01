@@ -1,4 +1,4 @@
-// Images for the help page: captured from KeyUp's own interface on demo screens, one set for each
+// Images for the help page: captured from Karaoke Anything's own interface on demo screens, one set for each
 // of the four languages.
 // Run npm run mock first, then node scripts/help-shots.mjs [URL]. Regenerate after the screens
 // change.

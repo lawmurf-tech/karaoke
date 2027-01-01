@@ -428,7 +428,7 @@ function main() {
     walk(join(root, c));
   }
   const doc = [
-    "Third-party software licenses\n\nKeyUp itself is available under MIT or Apache-2.0. These are the third-party packages in its builds, with their license texts.\nyt-dlp, FFmpeg, Deno, uv, cloudflared, the Python packages and the models are not part of the builds. They are downloaded from their publishers when needed, and their licenses are listed at the end.\nThe source of the MPL-2.0 packages is available at the listed addresses. KeyUp does not modify it.\n",
+    "Third-party software licenses\n\nKaraoke Anything, based on KeyUp by Owen Liu and contributors, is available under MIT or Apache-2.0. These are the third-party packages in its builds, with their license texts.\nyt-dlp, FFmpeg, Deno, uv, cloudflared, the Python packages and the models are not part of the builds. They are downloaded from their publishers when needed, and their licenses are listed at the end.\nThe source of the MPL-2.0 packages is available at the listed addresses. Karaoke Anything does not modify it.\n",
     part(
       "Packages",
       rows

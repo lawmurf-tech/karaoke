@@ -4,7 +4,7 @@ import { go, router } from './router.svelte';
 
 const KEY = 'kara_started';
 /**
- * When KeyUp opens, go to the screen chosen by the scenario first. Only on the host computer, once
+ * When Karaoke Anything opens, go to the screen chosen by the scenario first. Only on the host computer, once
  * per tab; after that, the request button just opens song requests.
  */
 export function firstPage() {

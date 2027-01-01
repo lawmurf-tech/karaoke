@@ -114,7 +114,7 @@ fn uv_asset(p: Platform) -> String {
 }
 
 /// cloudflared publishes no checksum file, so version and SHA-256 are fixed here and only change
-/// with a new KeyUp. The digests are those GitHub computes for the files of the release (`digest`
+/// with a new Karaoke Anything. The digests are those GitHub computes for the files of the release (`digest`
 /// in its API).
 const CLOUDFLARED: &str = "2026.12.2";
 /// (system, arm64, file, bytes, SHA-256)

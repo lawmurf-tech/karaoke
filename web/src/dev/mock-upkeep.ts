@@ -43,7 +43,8 @@ const folder: ModelFolder = {
   moving: null,
   error: null,
 };
-if (flag('nodisk')) Object.assign(folder, { path: 'E:\\KeyUp', missing: true, free_bytes: null });
+if (flag('nodisk'))
+  Object.assign(folder, { path: 'E:\\KaraokeAnything', missing: true, free_bytes: null });
 const cookies: Cookies[] = [
   {
     platform: 'youtube',
@@ -234,7 +235,7 @@ export async function mockUpkeep(
   if (p === '/models/folder/check') {
     const { path } = body as { path: string };
     if (!/^([a-z]:[\\/]|\/)/i.test(path)) throw fail('invalid_input');
-    const to = /^.:.?$/.test(path) ? `${path.slice(0, 2)}\\KeyUp` : path;
+    const to = /^.:.?$/.test(path) ? `${path.slice(0, 2)}\\Karaoke Anything` : path;
     const free = (/^c/i.test(to) ? 38.6 : /^f/i.test(to) ? 9 : 812) * GB,
       bytes = to === folder.path || location.pathname === '/setup' ? 0 : 14.8 * GB;
     return { path: to, bytes, free_bytes: free, fits: bytes < free };
