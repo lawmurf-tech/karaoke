@@ -31,6 +31,9 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     steps:
+      # Songs are only made with 2 GB free, also in the tests. These kits come with the runner and
+      # are not used here.
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h /
       - uses: actions/checkout@v5
       - run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config ffmpeg
       - uses: dtolnay/rust-toolchain@1.96
