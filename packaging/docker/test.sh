@@ -17,7 +17,15 @@ wait_up() {
 start
 wait_up
 curl -fsS "http://127.0.0.1:$port/" | grep -q '<div id="app"' || { echo "no web app" >&2; exit 1; }
-docker logs "$name" 2>&1 | grep -q 'Setup code' || { echo "no setup code in the log" >&2; exit 1; }
+# The code can be printed just after the server starts to answer. The log is read whole: with
+# pipefail, a grep that stops early would make `docker logs` fail.
+log=""
+for _ in $(seq 20); do
+  log="$(docker logs "$name" 2>&1)"
+  [[ "$log" == *'Setup code'* ]] && break
+  sleep 0.5
+done
+[[ "$log" == *'Setup code'* ]] || { echo "$log"; echo "no setup code in the log" >&2; exit 1; }
 [ "$(docker exec "$name" id -u)" = 1000 ] || { echo "runs as root" >&2; exit 1; }
 docker exec "$name" test -f /data/karaoke.db || { echo "no data in /data" >&2; exit 1; }
 
