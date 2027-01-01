@@ -1,0 +1,12 @@
+# Reverse proxy that obtains certificates automatically. To use it on its own:
+#   KARAOKE_DOMAIN=karaoke.example.com caddy run --config Caddyfile
+# The server must allow this domain: --allow-host karaoke.example.com, or enter the public URL in
+# settings.
+{$KARAOKE_DOMAIN:localhost} {
+	# Song files support range requests; do not compress or buffer them again
+	@text not path /api/v1/songs/*/files/*
+	encode @text zstd gzip
+	reverse_proxy {$KARAOKE_UPSTREAM:127.0.0.1:7800} {
+		flush_interval -1
+	}
+}

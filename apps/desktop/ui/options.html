@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Desktop options</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      main {
+        gap: 28px;
+        padding: 32px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      h2 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      label {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2px 20px;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+        cursor: pointer;
+      }
+      label b {
+        font-weight: 700;
+      }
+      label small {
+        grid-column: 1;
+        font-size: 14px;
+        color: var(--ink-2);
+        text-wrap: pretty;
+      }
+      input[type="checkbox"] {
+        appearance: none;
+        grid-area: 1 / 2 / span 2;
+        width: 48px;
+        height: 28px;
+        border-radius: 14px;
+        background: #3a3a40;
+        position: relative;
+        cursor: pointer;
+        transition: background 0.18s;
+      }
+      input[type="checkbox"]::after {
+        content: "";
+        position: absolute;
+        inset: 3px auto 3px 3px;
+        width: 22px;
+        border-radius: 50%;
+        background: #fff;
+        transition:
+          transform 0.18s,
+          background 0.18s;
+      }
+      input[type="checkbox"]:checked {
+        background: #fff;
+      }
+      input[type="checkbox"]:checked::after {
+        transform: translateX(20px);
+        background: #08080a;
+      }
+      select {
+        font: inherit;
+        height: 44px;
+        max-width: 260px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 10px;
+        background: #26262b;
+        color: var(--ink);
+      }
+      .path {
+        font-size: 14px;
+        margin-bottom: 14px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Desktop options</h1>
+      <section>
+        <h2>Running</h2>
+        <label
+          ><b>Start at login</b
+          ><input type="checkbox" data-key="autostart" role="switch"
+        /></label>
+        <label
+          ><b>Show a tray icon</b
+          ><small
+            >Keeps running after the window is closed. Quit from the icon’s
+            menu.</small
+          ><input type="checkbox" data-key="tray" role="switch"
+        /></label>
+        <label
+          ><b>Keep awake while importing or singing</b
+          ><small>The display still turns off as set in the system.</small
+          ><input type="checkbox" data-key="keep_awake" role="switch"
+        /></label>
+      </section>
+      <section>
+        <h2>Stage</h2>
+        <label
+          ><b>Open stage at launch</b
+          ><small>Useful when this computer is only for singing.</small
+          ><input type="checkbox" data-key="stage_on_start" role="switch"
+        /></label>
+        <label
+          ><b>Full screen</b
+          ><input type="checkbox" data-key="stage_fullscreen" role="switch"
+        /></label>
+        <label
+          ><b>Separate window</b
+          ><small
+            >With a second display, the main window stays free for picking
+            songs.</small
+          ><input type="checkbox" data-key="stage_separate" role="switch"
+        /></label>
+        <label id="display-row" hidden
+          ><b>Display</b
+          ><select id="display"></select
+        ></label>
+      </section>
+      <section>
+        <h2>Folder</h2>
+        <p class="path text" id="data"></p>
+        <div class="actions">
+          <button id="open">Open</button><button id="move">Change</button
+          ><button id="logs">Open logs</button>
+        </div>
+        <p id="error" role="alert" hidden></p>
+      </section>
+    </main>
+    <script src="lang.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
