@@ -4,6 +4,11 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+## [0.3.7-spotify.3] - 2027-01-01
+
+### Changed
+- Spotify links: a video without lyrics in the picture is preferred when it fits about as well, so that the lyrics are not shown twice.
+
 ## [0.3.7-spotify.2] - 2027-01-01
 
 ### Changed

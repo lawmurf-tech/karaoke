@@ -30,6 +30,11 @@ const OTHER_VERSION: [&[&str]; 9] = [
     &["8d"],
 ];
 
+/// Words of videos that show the lyrics, which would stand behind those of the stage.
+const SHOWS_LYRICS: [&str; 7] = ["lyric", "letra", "paroles", "歌詞", "歌词", "가사", "字幕"];
+/// Such a video is chosen only if the others are this much further from the length on Spotify.
+const LYRICS_COST_MS: u32 = 8_000;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Track {
     pub title: String,
@@ -121,6 +126,7 @@ fn has(words: &[String], phrase: &[&str]) -> bool {
 /// order.
 pub(crate) fn rank(track: &Track, hits: Vec<SearchHit>) -> Option<SearchHit> {
     let title = words(&track.title);
+    let shows = |words: &[String]| words.iter().any(|w| SHOWS_LYRICS.iter().any(|l| w.contains(l)));
     let mut rated: Vec<((bool, bool, u32), SearchHit)> = hits
         .into_iter()
         .map(|h| {
@@ -128,7 +134,8 @@ pub(crate) fn rank(track: &Track, hits: Vec<SearchHit>) -> Option<SearchHit> {
             let other = OTHER_VERSION.iter().any(|p| has(&video, p) && !has(&title, p));
             let off =
                 track.duration_ms.map_or(0, |d| h.duration_ms.map_or(u32::MAX, |v| v.abs_diff(d)));
-            ((other, off > CLOSE_MS, off), h)
+            let cost = if shows(&video) && !shows(&title) { LYRICS_COST_MS } else { 0 };
+            ((other, off > CLOSE_MS, off.saturating_add(cost)), h)
         })
         .collect();
     rated.sort_by_key(|r| r.0);
@@ -299,6 +306,29 @@ mod tests {
         assert!(rank(&song("Song", 200), vec![]).is_none());
         let many = (0..10).map(|i| hit(&i.to_string(), "Song", 200)).collect();
         assert_eq!(ids(&rank(&song("Song", 200), many).unwrap()), ["0", "1", "2", "3", "4"]);
+    }
+
+    #[test]
+    fn avoids_lyrics_in_the_picture() {
+        let best = |title: &str, hits: Vec<SearchHit>| {
+            let h = rank(&song(title, 200), hits).unwrap();
+            (h.external_id, h.matched.unwrap().uncertain)
+        };
+        let plain = |secs| hit("plain", "Band - Song", secs);
+        for words in
+            ["Song (Lyrics)", "Song with lyric", "Song (Letra)", "Song 歌詞付き", "Song 가사"]
+        {
+            let found = best("Song", vec![hit("text", words, 200), plain(203)]);
+            assert_eq!(found, ("plain".into(), false), "{words}");
+        }
+        // Not at the price of a worse recording, and it is no reason to doubt the version.
+        assert_eq!(best("Song", vec![plain(212), hit("text", "Song (Lyrics)", 200)]).0, "text");
+        let live = hit("live", "Song (Live)", 200);
+        let text = hit("text", "Song (Lyrics)", 228);
+        assert_eq!(best("Song", vec![live, text]), ("text".into(), false));
+        // The word belongs to the song.
+        let named = vec![hit("a", "Band - Lyrics", 201), hit("b", "Band", 203)];
+        assert_eq!(best("Lyrics", named).0, "a");
     }
 
     /// Songs by id: the page of each is made up, and YouTube's answers are remembered ones.
