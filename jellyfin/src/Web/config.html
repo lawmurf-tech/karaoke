@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>Karaoke Anything</title></head>
+<body>
+<div id="karaokeConfigPage" data-role="page" class="page type-interior pluginConfigurationPage">
+  <div data-role="content"><div class="content-primary">
+    <form id="karaokeForm">
+      <h2 class="sectionTitle">Karaoke Anything</h2>
+      <div class="inputContainer">
+        <label class="inputLabel" for="karaokeUrl">Address of Karaoke Anything</label>
+        <input is="emby-input" type="url" id="karaokeUrl" required placeholder="http://192.168.1.20:7800" />
+        <div class="fieldDescription">As this Jellyfin server reaches it. If Jellyfin runs in Docker, “localhost” does not work: use the address of the computer.</div>
+      </div>
+      <div class="inputContainer">
+        <label class="inputLabel" for="karaokeToken">API token</label>
+        <input is="emby-input" type="password" id="karaokeToken" autocomplete="off" />
+        <div class="fieldDescription">In Karaoke Anything open Settings → API, turn on “Public API” and create a token that can only read. Everyone who can sign in to Jellyfin can then listen to the karaoke songs on the karaoke page.</div>
+      </div>
+      <button is="emby-button" type="submit" class="raised button-submit block"><span>Save and test</span></button>
+      <p id="karaokeResult" role="status"></p>
+      <button is="emby-button" type="button" id="karaokeLyrics" class="raised block"><span>Add lyrics to my music now</span></button>
+      <div class="fieldDescription">Jellyfin also does this by itself once a day. Songs that already have lyrics keep them.</div>
+      <p><a is="emby-linkbutton" id="karaokeOpen" class="button-link" target="_blank" href="#">Open the karaoke page</a></p>
+    </form>
+  </div></div>
+  <script>
+  (function () {
+    var id = '8b0f4c5e-3a0d-4d1b-9b60-5f2f6f4b7a31';
+    var page = document.getElementById('karaokeConfigPage');
+    var $ = function (s) { return page.querySelector(s); };
+    var say = function (t) { $('#karaokeResult').textContent = t; };
+    page.addEventListener('pageshow', function () {
+      $('#karaokeOpen').href = ApiClient.getUrl('Karaoke');
+      ApiClient.getPluginConfiguration(id).then(function (c) {
+        $('#karaokeUrl').value = c.ServerUrl || '';
+        $('#karaokeToken').value = c.Token || '';
+      });
+    });
+    $('#karaokeForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      say('Testing…');
+      ApiClient.getPluginConfiguration(id).then(function (c) {
+        c.ServerUrl = $('#karaokeUrl').value.trim().replace(/\/+$/, '');
+        c.Token = $('#karaokeToken').value.trim();
+        return ApiClient.updatePluginConfiguration(id, c);
+      }).then(function () {
+        return ApiClient.getJSON(ApiClient.getUrl('Karaoke/Songs'));
+      }).then(function (songs) {
+        say('Connected. ' + songs.length + (songs.length === 1 ? ' song is' : ' songs are') + ' ready to sing.');
+      }, function () {
+        say('Saved, but Karaoke Anything did not answer. Check the address, that “Public API” is on, and the token.');
+      });
+    });
+    $('#karaokeLyrics').addEventListener('click', function () {
+      ApiClient.getScheduledTasks().then(function (tasks) {
+        var t = tasks.filter(function (x) { return x.Key === 'DownloadLyrics'; })[0];
+        return ApiClient.startScheduledTask(t.Id);
+      }).then(function () { say('Started. Lyrics appear in the player as songs are found.'); },
+        function () { say('Could not start. Use Dashboard → Scheduled Tasks → Download missing lyrics.'); });
+    });
+  })();
+  </script>
+</div>
+</body>
+</html>

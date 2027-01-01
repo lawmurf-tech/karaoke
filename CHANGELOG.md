@@ -9,6 +9,7 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 ### Added
 - Lyric styles: Glow, Neon and Rainbow, with sparks at the word being sung. Glow is the new default; "Classic" is the look from before.
 - Animated stage backgrounds: Aurora, Stars, Synthwave and Soft lights. They move with the beat and can be chosen on the stage under "Display" or in the settings under "Appearance".
+- A plugin for Jellyfin 10.11 and 12: timed lyrics in Jellyfin's player, and a karaoke page inside Jellyfin. See [jellyfin/README.md](jellyfin/README.md).
 - The import page has a button to connect Jellyfin, Plex or Navidrome while no music server is connected.
 
 ### Changed

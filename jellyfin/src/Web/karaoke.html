@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karaoke</title>
+<style>
+:root { color-scheme: dark; --accent: #ffb454; --sung: linear-gradient(#fff, #fff); font: 16px/1.4 system-ui, sans-serif; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: #0b0b14; color: #f4f2fa; }
+button, input, select { font: inherit; color: inherit; }
+button, select { background: #ffffff1c; border: 0; border-radius: 99px; padding: .55em 1.1em; cursor: pointer; }
+button:hover, select:hover { background: #ffffff30; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+option { background: #1a1a28; }
+#list { max-width: 1100px; margin: auto; padding: 2rem 1.25rem 4rem; }
+h1 { margin: 0 0 1rem; font-size: 2rem; }
+#find { width: 100%; padding: .8em 1.2em; border: 0; border-radius: 99px; background: #ffffff14; }
+#songs { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.1rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+#songs button { width: 100%; padding: 0; background: none; border-radius: 12px; text-align: start; }
+.art { display: grid; place-items: center; aspect-ratio: 1; margin-bottom: .5rem; border-radius: 12px; overflow: hidden; background: #2a2540; font-size: 3rem; color: #ffffff90; }
+.art img { width: 100%; height: 100%; object-fit: cover; }
+#songs b, #songs small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+small { color: #b9b4cc; }
+#stage { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+#back { position: absolute; inset: -5%; z-index: -1; }
+#back::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0000 40%, #000a); }
+#back.cover { background: center / cover var(--cover, none) #15121f; filter: blur(34px) brightness(.5); }
+#back.aurora { background: radial-gradient(60% 50% at 20% 20%, #1ee0a06b, #0000), radial-gradient(60% 60% at 80% 10%, #6a5cff80, #0000), radial-gradient(70% 50% at 60% 60%, #0fb5e04d, #0000), #060a18; animation: drift 24s ease-in-out infinite alternate; }
+#back.sunset { background: radial-gradient(circle at 50% 46%, #ffd36b 0 9%, #ff5fa2 21%, #0000 21.5%), linear-gradient(#170b36, #6b1b6e 58%, #12061f 58.2%); filter: brightness(.55); }
+#back.black { background: #000; }
+@keyframes drift { to { transform: translate(3%, 3%) scale(1.12) rotate(4deg); } }
+#lines { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.1em; padding: 1rem 6vw; text-align: center; font-weight: 800; font-size: clamp(1.7rem, 5.4vw, 5rem); line-height: 1.25; }
+.line { opacity: .42; font-size: .62em; transition: opacity .25s; }
+.line.now { opacity: 1; font-size: 1em; }
+.word { white-space: pre-wrap; color: #0000; background: linear-gradient(90deg, var(--on) var(--p, 0%), #ffffff9c calc(var(--p, 0%) + .1%)); -webkit-background-clip: text; background-clip: text; }
+.glow .word { --on: #fff; } .glow .word.lit { filter: drop-shadow(0 0 .22em var(--accent)); }
+.neon .word { --on: #ff7ae0; } .neon .word.lit { filter: drop-shadow(0 0 .05em #ff2fc8) drop-shadow(0 0 .3em #ff2fc8); }
+.rainbow .word { --on: hsl(calc(200 + var(--i) * 24) 95% 70%); } .rainbow .word.lit { filter: drop-shadow(0 0 .18em hsl(calc(200 + var(--i) * 24) 95% 60%)); }
+.plain .word { --on: var(--accent); }
+rt { font-size: .4em; font-weight: 600; color: #ffffffb0; }
+#bar { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; padding: .9rem 1.2rem 1.2rem; transition: opacity .4s; }
+#bar label { display: flex; align-items: center; gap: .5em; }
+#seek { flex: 1 1 100%; }
+input[type=range] { accent-color: var(--accent); }
+#name { flex: 1; min-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#stage.idle { cursor: none; } #stage.idle #bar { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { #back { animation: none !important; } .line { transition: none; } }
+</style>
+</head>
+<body>
+<main id="list">
+  <h1>Karaoke</h1>
+  <input id="find" type="search" placeholder="Search songs" aria-label="Search songs" hidden>
+  <p id="note" role="status">Loading…</p>
+  <ul id="songs"></ul>
+</main>
+<section id="stage" class="glow" aria-label="Stage" hidden>
+  <div id="back" class="cover"></div>
+  <div id="lines"></div>
+  <div id="bar">
+    <input id="seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Position">
+    <button id="close">Songs</button>
+    <button id="play">Pause</button>
+    <span id="name"></span>
+    <label id="guide">Vocals <input id="vocals" type="range" min="0" max="1" step="0.05" value="0"></label>
+    <label>Lyrics <select id="style"><option value="glow">Glow</option><option value="neon">Neon</option><option value="rainbow">Rainbow</option><option value="plain">Classic</option></select></label>
+    <label>Background <select id="scene"><option value="cover">Cover</option><option value="aurora">Aurora</option><option value="sunset">Sunset</option><option value="black">Black</option></select></label>
+    <button id="full">Full screen</button>
+  </div>
+</section>
+<audio id="music" preload="auto"></audio>
+<audio id="voice" preload="none"></audio>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const base = location.pathname.replace(/\/karaoke\/?$/i, '');
+const music = $('music'), voice = $('voice'), stage = $('stage');
+let token = '', songs = [], lines = [], shown = '', words = [], song = null;
+
+// The page uses the sign-in of the Jellyfin web app, which keeps it in this browser.
+function sessions() {
+  try {
+    const all = JSON.parse(localStorage.getItem('jellyfin_credentials')).Servers.filter((s) => s.AccessToken);
+    return all.sort((a, b) => (b.DateLastAccessed || 0) - (a.DateLastAccessed || 0)).map((s) => s.AccessToken);
+  } catch { return []; }
+}
+const get = (path, t = token) => fetch(`${base}/Karaoke/${path}`, { headers: { Authorization: `MediaBrowser Token="${encodeURIComponent(t)}"` } });
+const file = (s, kind) => `${base}/Karaoke/Songs/${encodeURIComponent(s.id)}/File/${kind}?ApiKey=${encodeURIComponent(token)}`;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const note = (text, link) => {
+  $('note').textContent = text;
+  $('note').hidden = !text;
+  if (link) { const a = el('a', '', 'Open Jellyfin'); a.href = `${base}/web/`; a.style.color = 'inherit'; $('note').append(' ', a); }
+};
+
+async function start() {
+  let answer;
+  for (const t of sessions()) {
+    answer = await get('Songs', t).catch(() => null);
+    if (answer && answer.status !== 401) { token = t; break; }
+  }
+  if (!token) return note('Sign in to Jellyfin in this browser first, then reload this page.', true);
+  if (answer.status === 503) return note('Karaoke Anything is not connected yet. An administrator can do it in Dashboard → Plugins → Karaoke Anything.');
+  if (!answer.ok) return note('Karaoke Anything is not answering. Check that it is running, then reload this page.');
+  songs = await answer.json();
+  $('find').hidden = !songs.length;
+  list();
+}
+function list() {
+  const fold = (s) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  const q = fold($('find').value).split(/\s+/).filter(Boolean);
+  const hits = songs.filter((s) => q.every((w) => fold(`${s.title} ${s.artist}`).includes(w)));
+  note(hits.length ? '' : songs.length ? 'No song matches.' : 'No songs yet. Add some in Karaoke Anything first.');
+  $('songs').replaceChildren(...hits.map((s) => {
+    const li = el('li'), b = el('button'), art = el('span', 'art', s.cover ? '' : '♪');
+    if (s.color) art.style.background = s.color;
+    if (s.cover) { const i = el('img'); i.loading = 'lazy'; i.alt = ''; i.src = file(s, 'cover'); art.append(i); }
+    b.append(art, el('b', '', s.title), el('small', '', s.artist));
+    b.onclick = () => sing(s);
+    li.append(b);
+    return li;
+  }));
+}
+
+async function sing(s) {
+  song = s;
+  lines = []; shown = ''; words = [];
+  $('lines').replaceChildren(el('div', 'line now', 'Loading…'));
+  $('name').textContent = `${s.title} – ${s.artist}`;
+  $('back').style.setProperty('--cover', s.cover ? `url("${file(s, 'cover')}")` : 'none');
+  stage.style.setProperty('--accent', /^#[0-9a-f]{6}$/i.test(s.color || '') ? `color-mix(in srgb, ${s.color} 45%, #ffc36b)` : '#ffb454');
+  $('guide').hidden = !s.vocals;
+  $('list').hidden = true;
+  stage.hidden = false;
+  awake();
+  music.src = file(s, 'instrumental');
+  voice.removeAttribute('src');
+  // Starting right away keeps the permission to play that came with the click.
+  music.play().catch(() => {});
+  const answer = await get(`Songs/${encodeURIComponent(s.id)}/Lyrics`).catch(() => null);
+  if (song !== s) return;
+  lines = answer?.ok ? await answer.json() : [];
+  if (!lines.length) $('lines').replaceChildren(el('div', 'line now', 'The lyrics could not be loaded.'));
+  guide();
+}
+function leave() {
+  song = null;
+  music.pause(); voice.pause();
+  music.removeAttribute('src'); voice.removeAttribute('src');
+  stage.hidden = true;
+  $('list').hidden = false;
+  if (document.fullscreenElement) document.exitFullscreen();
+}
+
+// The vocals run beside the music and are pulled back when they drift.
+function guide() {
+  const on = song?.vocals && +$('vocals').value > 0;
+  voice.volume = +$('vocals').value;
+  if (!on) return voice.pause();
+  if (!voice.src) voice.src = file(song, 'vocals');
+  if (Math.abs(voice.currentTime - music.currentTime) > 0.06) voice.currentTime = music.currentTime;
+  if (music.paused) voice.pause(); else if (voice.paused) voice.play().catch(() => {});
+}
+setInterval(() => { if (song) guide(); }, 2000);
+
+/** The line being sung (or the next one), together with the two after it. */
+function draw() {
+  requestAnimationFrame(draw);
+  if (!song || !lines.length) return;
+  const t = music.currentTime * 1000;
+  let at = lines.findIndex((l) => l.end > t);
+  if (at < 0) at = lines.length - 1;
+  const key = `${song.id}:${at}`;
+  if (key !== shown) {
+    shown = key;
+    words = [];
+    $('lines').replaceChildren(...lines.slice(at, at + 3).map((l, n) => {
+      const row = el('div', n ? 'line' : 'line now');
+      l.words.forEach((w, i) => {
+        const word = el(w.ruby ? 'ruby' : 'span', 'word', w.text);
+        if (w.ruby) word.append(el('rt', '', w.ruby));
+        word.style.setProperty('--i', i);
+        words.push([word, w, -1]);
+        row.append(word);
+      });
+      return row;
+    }));
+  }
+  for (const entry of words) {
+    const [word, w, last] = entry;
+    const p = Math.round(Math.min(1, Math.max(0, (t - w.start) / Math.max(1, w.end - w.start))) * 100);
+    if (p === last) continue;
+    entry[2] = p;
+    word.style.setProperty('--p', `${p}%`);
+    word.classList.toggle('lit', p > 0);
+  }
+}
+requestAnimationFrame(draw);
+
+let sleep = 0;
+function awake() {
+  stage.classList.remove('idle');
+  clearTimeout(sleep);
+  sleep = setTimeout(() => { if (!music.paused && !$('bar').contains(document.activeElement)) stage.classList.add('idle'); }, 3000);
+}
+for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, awake);
+const toggle = () => (music.paused ? music.play().catch(() => {}) : music.pause());
+music.onplay = music.onpause = () => { $('play').textContent = music.paused ? 'Play' : 'Pause'; guide(); awake(); };
+music.onseeked = guide;
+music.onerror = () => { if (song) $('lines').replaceChildren(el('div', 'line now', 'The music could not be played.')), (lines = []); };
+music.onended = leave;
+music.ontimeupdate = () => { $('seek').max = music.duration || song?.ms / 1000 || 1; if (!$('seek').matches(':active')) $('seek').value = music.currentTime; };
+$('seek').oninput = () => { music.currentTime = +$('seek').value; };
+$('play').onclick = toggle;
+$('close').onclick = leave;
+$('vocals').oninput = guide;
+$('find').oninput = list;
+$('full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}));
+addEventListener('keydown', (e) => {
+  if (stage.hidden || e.target.matches('button, input, select')) return;
+  if (e.key === ' ') { e.preventDefault(); toggle(); }
+  if (e.key === 'Escape') leave();
+});
+for (const [id, apply] of [['style', (v) => { stage.className = v; }], ['scene', (v) => { $('back').className = v; }]]) {
+  const key = `karaoke.${id}`, saved = localStorage.getItem(key);
+  if ([...$(id).options].some((o) => o.value === saved)) $(id).value = saved;
+  apply($(id).value);
+  $(id).onchange = () => { apply($(id).value); localStorage.setItem(key, $(id).value); awake(); };
+}
+start();
+</script>
+</body>
+</html>

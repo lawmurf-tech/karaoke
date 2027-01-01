@@ -269,6 +269,7 @@ Karaoke Anything can search and import songs from a music server you already run
 - Songs, albums and playlists of the server then appear when you search on the "Songs" and "Import" pages. For an album or playlist you choose the songs before anything is imported.
 - Karaoke Anything copies the original file and processes it like any other song. Nothing is changed on the server.
 - Only the owner can add or remove servers. Everybody who may request songs from the web can also search them.
+- To show karaoke lyrics inside Jellyfin, install the [Jellyfin plugin](../jellyfin/README.md).
 - Passwords are not stored. Karaoke Anything keeps the access token (Jellyfin, Plex) or a salted hash (Subsonic) in `music-servers.json` in its data folder. Anyone who can read that file can use the account, so a separate account that can only listen and download is a good idea.
 - Certificates must be valid. With a self-signed certificate, use the http address, and only on your own network: http is not encrypted.
 - Jellyfin accounts that are not allowed to download still work; Karaoke Anything then reads the original file through the streaming address.
