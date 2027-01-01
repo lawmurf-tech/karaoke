@@ -25,13 +25,13 @@
   const rows = $derived(
     b.hits.map((h) => ({
       key: h.url,
-      title: h.title,
+      title: h.matched ? `${h.matched.title} · ${h.matched.artist}` : h.title,
       sub: [
-        h.matched ? t('import.spotify.from') : '',
+        h.matched?.uncertain ? t('import.spotify.unsure') : '',
         siteOf(h) === 'other' ? '' : siteName(siteOf(h)),
+        h.matched ? h.title : '',
         h.uploader,
         h.album,
-        h.matched?.uncertain ? t('import.spotify.unsure') : '',
       ]
         .filter(Boolean)
         .join(t('common.sep.comma')),
