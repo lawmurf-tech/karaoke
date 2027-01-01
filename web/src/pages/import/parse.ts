@@ -47,8 +47,12 @@ export function listKind(url: string): 'list' | 'one' | null {
   if (serverOf(url)) return /^library:\/\/\w+\/(album|playlist)\//.test(url) ? 'list' : null;
   const p = platformOf(url),
     u = URL.canParse(url) ? new URL(url) : null;
-  if (!u || p === 'other' || p === 'spotify') return null;
+  if (!u || p === 'other') return null;
   const path = u.pathname;
+  if (p === 'spotify')
+    return /^(\/intl-[^/]+)?(\/embed)?(\/user\/[^/]+)?\/(album|playlist)\//.test(path)
+      ? 'list'
+      : null;
   if (p === 'youtube') {
     const video =
       u.searchParams.has('v') ||

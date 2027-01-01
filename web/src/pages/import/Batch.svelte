@@ -7,6 +7,7 @@
   import Pick from '../settings/Pick.svelte';
   import { tooLong } from './allowed';
   import Check from './Check.svelte';
+  import { isSpotify } from './matched';
   import { listKind, span } from './parse';
   import { siteName, siteOf } from './servers.svelte';
   import { imports as im, type Batch } from './store.svelte';
@@ -17,6 +18,9 @@
     inLib = $derived(b.hits.filter((h) => h.song_id).length),
     chosen = $derived(im.chosen),
     total = $derived(chosen.reduce((n, h) => n + (h.duration_ms ?? 0), 0)),
+    shortened = $derived(
+      b.urls.some((u) => isSpotify(u) && listKind(u) === 'list' && /\/playlist\//.test(u)),
+    ),
     singles = $derived(b.urls.filter((u) => listKind(u) !== 'list').length);
   const rows = $derived(
     b.hits.map((h) => ({
@@ -60,6 +64,7 @@
             {t('import.batch.anyway', { n: singles })}
           </Button>{/if}
       </div>{/if}{/if}
+  {#if shortened}<p class="dim">{t('import.spotify.part')}</p>{/if}
   {#if b.hits.length}
     {#if b.missing}<p class="warn">{t('import.batch.missing', { n: b.missing })}</p>{/if}
     <Check

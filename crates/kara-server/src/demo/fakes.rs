@@ -1052,7 +1052,7 @@ impl MediaSearch for DemoSearch {
                 list: None,
                 matched: None,
             }));
-            if let Some(h) = r.hits.get_mut(first).filter(|_| spotify) {
+            for h in r.hits[first..].iter_mut().filter(|_| spotify) {
                 let other = SearchHit {
                     external_id: "demo-other".into(),
                     url: "https://www.youtube.com/watch?v=other".into(),

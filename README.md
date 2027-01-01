@@ -35,7 +35,7 @@ Do not open port 7800 to the internet. [docs/INSTALL.md](docs/INSTALL.md) explai
 
 ## Spotify links
 
-Paste a link to one song. Spotify is asked for the title, artist and length only, and no account is needed. The sound comes from the YouTube video that fits best, and you can choose another video if it picked the wrong version. Albums and playlists from Spotify are not supported.
+Paste a link to a song, an album or a public playlist. Spotify is asked for the title, artist and length only, and no account is needed. The sound comes from the YouTube video that fits best, and you can choose another video if it picked the wrong version. Spotify only shares the first part of long playlists.
 
 <p align="center">
   <img src="docs/assets/songs.webp" width="100%" alt="Karaoke Anything song select: the chosen song fills the screen, with a slanted list of songs, difficulty and best scores on the right.">

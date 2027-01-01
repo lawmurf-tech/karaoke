@@ -300,6 +300,13 @@ async fn spotify_links_are_only_looked_up() {
     assert_eq!(v[0]["platform"], "youtube");
     assert_eq!(v[0]["matched"]["artist"], "示範歌手");
     assert!(!v[0]["matched"]["others"][0]["url"].as_str().unwrap().contains("spotify"));
+    for kind in ["album", "playlist"] {
+        let list = link.replace("track", kind);
+        let (st, v) = s.post("/import/resolve", Some(&t), json!({"text": list})).await;
+        let hits = v.as_array().unwrap();
+        assert_eq!((st.as_u16(), hits.len()), (200, 24), "{v}");
+        assert!(hits.iter().all(|h| h["platform"] == "youtube" && h["matched"].is_object()));
+    }
     let fake = link.replace("spotify.com", "spotify.com.evil.example");
     assert_eq!(s.post("/import/resolve", Some(&t), json!({"text": fake})).await.0, 403);
     for who in [&owner, &t] {

@@ -5,10 +5,12 @@ use super::resolve::Sink;
 use super::{MediaSource, Shared, YoutubeSource};
 use crate::error::{MediaError, Result};
 use crate::net::{get_bytes, host_is};
+use futures_util::StreamExt;
 use kara_core::{ErrorCode, Matched, SearchHit};
 use reqwest::Url;
 use serde_json::Value;
 use std::sync::Arc;
+use tokio::sync::Semaphore;
 
 const HOST: &str = "open.spotify.com";
 /// Videos looked at for one song.
@@ -46,8 +48,25 @@ pub fn is_ours(url: &Url) -> bool {
     host_is(url, HOST)
 }
 
-/// The 22-character id. Only single songs are supported.
-pub fn track_id(url: &Url) -> Result<String> {
+/// What a link names, with its 22-character id.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Link {
+    Song(String),
+    Album(String),
+    Playlist(String),
+}
+
+impl Link {
+    fn path(&self) -> String {
+        match self {
+            Self::Song(id) => format!("track/{id}"),
+            Self::Album(id) => format!("album/{id}"),
+            Self::Playlist(id) => format!("playlist/{id}"),
+        }
+    }
+}
+
+pub fn link(url: &Url) -> Result<Link> {
     let mut path: Vec<&str> = url.path_segments().into_iter().flatten().collect();
     if path.first().is_some_and(|p| p.starts_with("intl-")) {
         path.remove(0);
@@ -55,59 +74,88 @@ pub fn track_id(url: &Url) -> Result<String> {
     if path.first() == Some(&"embed") {
         path.remove(0);
     }
-    match path.as_slice() {
-        ["track", id, ..] if id.len() == 22 && id.bytes().all(|b| b.is_ascii_alphanumeric()) => {
-            Ok((*id).to_owned())
-        }
-        ["track", ..] => Err(MediaError::invalid("malformed Spotify link")),
-        _ => Err(MediaError::unsupported("only links to single Spotify songs are supported")),
+    // Older links to playlists name their owner.
+    if path.first() == Some(&"user") && path.len() > 2 {
+        path.drain(..2);
     }
+    let make = match path.first() {
+        Some(&"track") => Link::Song,
+        Some(&"album") => Link::Album,
+        Some(&"playlist") => Link::Playlist,
+        _ => {
+            return Err(MediaError::unsupported(
+                "only links to Spotify songs, albums and playlists are supported",
+            ));
+        }
+    };
+    path.get(1)
+        .filter(|id| id.len() == 22 && id.bytes().all(|b| b.is_ascii_alphanumeric()))
+        .map(|id| make((*id).to_owned()))
+        .ok_or_else(|| MediaError::invalid("malformed Spotify link"))
 }
 
-/// "Song - Remastered 2011" is the same recording for singing, and lyrics are filed under "Song".
+/// "Song - Remastered 2011" and "Song - From the film" are filed under "Song" where lyrics are
+/// looked up.
 fn plain_title(title: &str) -> &str {
-    match title.rsplit_once(" - ") {
-        Some((song, note))
-            if !song.trim().is_empty() && note.to_lowercase().contains("remaster") =>
-        {
-            song.trim()
-        }
-        _ => title.trim(),
-    }
+    let Some((song, note)) = title.rsplit_once(" - ") else { return title.trim() };
+    let note = note.to_lowercase();
+    let same = note.contains("remaster") || note.starts_with("from ");
+    if same && !song.trim().is_empty() { song.trim() } else { title.trim() }
 }
 
-/// Reads the public page made for embedding a song in other sites.
-pub(crate) fn parse_embed(html: &str) -> Result<Track> {
-    let changed = || MediaError::new(ErrorCode::SourceUnavailable, "Spotify's page has changed");
+fn changed() -> MediaError {
+    MediaError::new(ErrorCode::SourceUnavailable, "Spotify's page has changed")
+}
+
+/// What the public page made for embedding in other sites says about its song or list.
+fn entity(html: &str) -> Result<Value> {
     let (_, rest) = html.split_once(r#"id="__NEXT_DATA__""#).ok_or_else(changed)?;
     let (_, rest) = rest.split_once('>').ok_or_else(changed)?;
     let (json, _) = rest.split_once("</script>").ok_or_else(changed)?;
-    let page: Value = serde_json::from_str(json).map_err(|_| changed())?;
-    let props = &page["props"]["pageProps"];
-    // The page itself is sent with status 200.
+    let mut page: Value = serde_json::from_str(json).map_err(|_| changed())?;
+    let props = &mut page["props"]["pageProps"];
+    // The page itself is sent with status 200. Private playlists look the same.
     if props["status"] == 404 {
-        return Err(MediaError::new(ErrorCode::NotFound, "Spotify does not have this song"));
+        return Err(MediaError::new(ErrorCode::NotFound, "Spotify does not have this"));
     }
-    let song = &props["state"]["data"]["entity"];
-    let title = plain_title(song["name"].as_str().unwrap_or_default());
-    let artist = song["artists"]
+    Ok(props["state"]["data"]["entity"].take())
+}
+
+fn track(title: &Value, artist: &str, duration: &Value) -> Option<Track> {
+    let title = plain_title(title.as_str()?);
+    let artist = artist.split_whitespace().collect::<Vec<_>>().join(" ");
+    (!title.is_empty() && !artist.is_empty()).then(|| Track {
+        title: title.to_owned(),
+        artist,
+        duration_ms: duration.as_u64().filter(|d| *d > 0).and_then(|d| u32::try_from(d).ok()),
+    })
+}
+
+pub(crate) fn parse_song(html: &str) -> Result<Track> {
+    let song = entity(html)?;
+    let artists: Vec<_> = song["artists"]
         .as_array()
         .into_iter()
         .flatten()
         .filter_map(|a| a["name"].as_str())
-        .collect::<Vec<_>>()
-        .join(", ");
-    if title.is_empty() || artist.is_empty() {
-        return Err(changed());
-    }
-    Ok(Track {
-        title: title.to_owned(),
-        artist,
-        duration_ms: song["duration"]
-            .as_u64()
-            .filter(|d| *d > 0)
-            .and_then(|d| u32::try_from(d).ok()),
-    })
+        .collect();
+    track(&song["name"], &artists.join(", "), &song["duration"]).ok_or_else(changed)
+}
+
+/// The name of a list and its songs. Podcast episodes and files of the owner are `None`. Of long
+/// playlists, the page only has the first part and does not say so.
+pub(crate) fn parse_list(html: &str) -> Result<(String, Vec<Option<Track>>)> {
+    let list = entity(html)?;
+    let songs = list["trackList"].as_array().ok_or_else(changed)?;
+    let songs = songs
+        .iter()
+        .map(|s| {
+            (s["entityType"] == "track")
+                .then(|| track(&s["title"], s["subtitle"].as_str()?, &s["duration"]))
+                .flatten()
+        })
+        .collect();
+    Ok((list["name"].as_str().unwrap_or_default().to_owned(), songs))
 }
 
 fn words(text: &str) -> Vec<String> {
@@ -156,28 +204,77 @@ pub(crate) struct Spotify {
     shared: Arc<Shared>,
     youtube: YoutubeSource,
     page: String,
+    /// Every song of a list is a search of its own. However many lists are read, this leaves room
+    /// for other people's searches.
+    searches: Arc<Semaphore>,
 }
 
 impl Spotify {
     pub fn with(shared: Arc<Shared>, youtube: YoutubeSource) -> Self {
-        Self { shared, youtube, page: format!("https://{HOST}/embed/track/") }
+        let page = format!("https://{HOST}/embed/");
+        Self { shared, youtube, page, searches: Arc::new(Semaphore::new(2)) }
     }
 
-    async fn track(&self, id: &str) -> Result<Track> {
+    async fn read(&self, link: &Link) -> Result<String> {
         let s = &self.shared;
-        let url = format!("{}{id}", self.page);
+        let url = format!("{}{}", self.page, link.path());
         let html = s.gate.run(HOST, |_| get_bytes(s.http.get(&url), 2 << 20)).await?;
-        parse_embed(&String::from_utf8_lossy(&html))
+        Ok(String::from_utf8_lossy(&html).into_owned())
     }
 
-    /// Hands over the video for this song, or an unavailable entry when YouTube has none.
-    pub async fn open(&self, id: &str, sink: &Sink<'_>) -> Result<()> {
-        let track = self.track(id).await?;
+    /// The video for a song; `None` when YouTube has none.
+    async fn video(&self, track: &Track) -> Result<Option<SearchHit>> {
         // Search text is limited to 200 characters; some songs name a dozen singers.
         let query: String = format!("{} {}", track.artist, track.title).chars().take(200).collect();
-        let hits = self.youtube.search(&query, LOOK_AT).await?;
-        sink.add(rank(&track, hits));
-        Ok(())
+        Ok(rank(track, self.youtube.search(&query, LOOK_AT).await?))
+    }
+
+    /// Hands over a video for every song, in the order of the list.
+    pub async fn open(&self, link: &Link, sink: &Sink<'_>) -> Result<()> {
+        let html = self.read(link).await?;
+        if matches!(link, Link::Song(_)) {
+            sink.add(self.video(&parse_song(&html)?).await?);
+            return Ok(());
+        }
+        let (name, mut songs) = parse_list(&html)?;
+        sink.list(Some(&name), Some(songs.len()));
+        songs.truncate(sink.per_list);
+        let mut videos = futures_util::stream::iter(songs)
+            .map(|song| async move {
+                let Some(song) = song else { return Ok(None) };
+                let _turn = self.searches.acquire().await;
+                self.video(&song).await
+            })
+            .buffered(4);
+        let (mut found, mut problem) = (false, None);
+        while let Some(video) = videos.next().await {
+            match video {
+                Ok(v) => {
+                    found |= v.is_some();
+                    sink.add(v);
+                }
+                // The next song would meet the same. What was found so far stays.
+                Err(e)
+                    if matches!(
+                        e.code,
+                        ErrorCode::ToolsMissing
+                            | ErrorCode::RateLimited
+                            | ErrorCode::Offline
+                            | ErrorCode::Cancelled
+                    ) =>
+                {
+                    return Err(e);
+                }
+                Err(e) => {
+                    sink.add(None);
+                    problem.get_or_insert(e);
+                }
+            }
+        }
+        match problem {
+            Some(e) if !found => Err(e),
+            _ => Ok(()),
+        }
     }
 }
 
@@ -220,7 +317,7 @@ mod tests {
             json!({"props": {"pageProps": props}})
         )
     }
-    fn entity(name: &str, artists: &[&str], ms: u64) -> String {
+    fn song_page(name: &str, artists: &[&str], ms: u64) -> String {
         let artists: Vec<_> = artists.iter().map(|a| json!({"name": a})).collect();
         page(
             json!({"state": {"data": {"entity": {"name": name, "artists": artists, "duration": ms}}}}),
@@ -228,20 +325,25 @@ mod tests {
     }
 
     #[test]
-    fn reads_track_links() {
-        for ok in [
-            format!("https://open.spotify.com/track/{ID}?si=x"),
-            format!("https://open.spotify.com/intl-de/track/{ID}"),
-            format!("https://open.spotify.com/embed/track/{ID}"),
+    fn reads_links() {
+        let song = || Link::Song(ID.into());
+        let playlist = || Link::Playlist(ID.into());
+        for (path, want) in [
+            (format!("track/{ID}?si=x"), song()),
+            (format!("intl-de/track/{ID}"), song()),
+            (format!("embed/track/{ID}"), song()),
+            (format!("album/{ID}"), Link::Album(ID.into())),
+            (format!("intl-pt/playlist/{ID}?si=x"), playlist()),
+            (format!("user/somebody/playlist/{ID}"), playlist()),
         ] {
-            assert_eq!(track_id(&url(&ok)).unwrap(), ID, "{ok}");
+            assert_eq!(link(&url(&format!("https://open.spotify.com/{path}"))).unwrap(), want);
         }
-        for kind in ["album", "playlist", "artist", "episode"] {
-            let e = track_id(&url(&format!("https://open.spotify.com/{kind}/{ID}"))).unwrap_err();
+        for kind in ["artist", "episode", "show", "user"] {
+            let e = link(&url(&format!("https://open.spotify.com/{kind}/{ID}"))).unwrap_err();
             assert_eq!(e.code, ErrorCode::UnsupportedFormat, "{kind}");
         }
-        for bad in ["track/short", "track/", "track/3AJwUDP919kvQ9QcozQP-g"] {
-            let e = track_id(&url(&format!("https://open.spotify.com/{bad}"))).unwrap_err();
+        for bad in ["track/short", "track/", "playlist", "album/3AJwUDP919kvQ9QcozQP-g"] {
+            let e = link(&url(&format!("https://open.spotify.com/{bad}"))).unwrap_err();
             assert_eq!(e.code, ErrorCode::InvalidInput, "{bad}");
         }
         assert!(is_ours(&url("https://open.spotify.com/track/x")));
@@ -252,18 +354,43 @@ mod tests {
 
     #[test]
     fn reads_the_page() {
-        let t = parse_embed(&entity("夜に & <i>", &["A", "B"], 266_773)).unwrap();
+        let t = parse_song(&song_page("夜に & <i>", &["A", "B"], 266_773)).unwrap();
         assert_eq!((t.title.as_str(), t.artist.as_str()), ("夜に & <i>", "A, B"));
         assert_eq!(t.duration_ms, Some(266_773));
-        let t = parse_embed(&entity("Song - Remastered 2011", &["A"], 1)).unwrap();
+        let t = parse_song(&song_page("Song - Remastered 2011", &["A"], 1)).unwrap();
         assert_eq!(t.title, "Song");
-        let t = parse_embed(&entity("Song - Part Two", &["A"], 1)).unwrap();
+        let t = parse_song(&song_page("Song - Part Two", &["A"], 1)).unwrap();
         assert_eq!(t.title, "Song - Part Two");
-        let code = |h: &str| parse_embed(h).unwrap_err().code;
+        let code = |h: &str| parse_song(h).unwrap_err().code;
         assert_eq!(code(&page(json!({"status": 404}))), ErrorCode::NotFound);
-        for changed in ["<html></html>".to_owned(), page(json!({})), entity("", &["A"], 1)] {
+        for changed in ["<html></html>".to_owned(), page(json!({})), song_page("", &["A"], 1)] {
             assert_eq!(code(&changed), ErrorCode::SourceUnavailable, "{changed}");
         }
+    }
+
+    fn list_page(songs: &[(&str, &str)]) -> String {
+        let songs: Vec<_> = songs
+            .iter()
+            .map(|(title, kind)| {
+                json!({"title": title, "subtitle": "Band", "duration": 200_000, "entityType": kind})
+            })
+            .collect();
+        page(json!({"state": {"data": {"entity": {"name": "My list", "trackList": songs}}}}))
+    }
+
+    #[test]
+    fn reads_lists() {
+        let html = page(json!({"state": {"data": {"entity": {"name": "L", "trackList": [
+            {"title": "A - From “Film”", "subtitle": "X,\u{a0}Y", "duration": 5, "entityType": "track"},
+            {"title": "Talk", "subtitle": "Z", "duration": 5, "entityType": "episode"},
+            {"title": "My file", "subtitle": "", "duration": 5, "entityType": "track"},
+        ]}}}}));
+        let (name, songs) = parse_list(&html).unwrap();
+        let first = Track { title: "A".into(), artist: "X, Y".into(), duration_ms: Some(5) };
+        assert_eq!((name.as_str(), songs), ("L", vec![Some(first), None, None]));
+        let code = |h: &str| parse_list(h).unwrap_err().code;
+        assert_eq!(code(&page(json!({"status": 404}))), ErrorCode::NotFound);
+        assert_eq!(code(&song_page("A", &["B"], 1)), ErrorCode::SourceUnavailable);
     }
 
     #[test]
@@ -340,10 +467,27 @@ mod tests {
                 let mut buf = vec![0; 8192];
                 let n = s.read(&mut buf).await.unwrap_or(0);
                 let path = String::from_utf8_lossy(&buf[..n]).into_owned();
-                let body = match path.split(' ').nth(1).unwrap().chars().nth(1).unwrap() {
-                    '1' => entity("One", &["Band"], 200_000),
-                    '2' => entity("Two", &["Band"], 200_000),
-                    '3' => entity("None", &["Band"], 200_000),
+                let body = match path
+                    .split(' ')
+                    .nth(1)
+                    .unwrap()
+                    .rsplit('/')
+                    .next()
+                    .unwrap()
+                    .chars()
+                    .next()
+                    .unwrap()
+                {
+                    '1' => song_page("One", &["Band"], 200_000),
+                    '2' => song_page("Two", &["Band"], 200_000),
+                    '3' => song_page("None", &["Band"], 200_000),
+                    '5' => list_page(&[
+                        ("Two", "track"),
+                        ("Talk", "episode"),
+                        ("None", "track"),
+                        ("One", "track"),
+                        ("Two", "track"),
+                    ]),
                     _ => page(json!({"status": 404})),
                 };
                 let head = format!(
@@ -369,13 +513,13 @@ mod tests {
         know("Band None", &[]);
         s.resolve(text, &ResolveOptions::default(), &|_| {}).await.unwrap()
     }
-    fn link(n: u8) -> String {
+    fn address(n: u8) -> String {
         format!("https://open.spotify.com/track/{}", n.to_string().repeat(22))
     }
 
     #[tokio::test]
     async fn links_become_videos_in_order() {
-        let r = resolve(&format!("{}?si=a {} {}", link(2), link(1), link(2))).await;
+        let r = resolve(&format!("{}?si=a {} {}", address(2), address(1), address(2))).await;
         let ids: Vec<_> = r.hits.iter().map(|h| h.external_id.as_str()).collect();
         assert_eq!(ids, ["two", "one"]);
         assert_eq!(r.hits[1].matched.as_ref().unwrap().others[0].external_id, "uno");
@@ -384,13 +528,26 @@ mod tests {
 
     #[tokio::test]
     async fn one_bad_link_does_not_stop_the_others() {
-        let album = format!("https://open.spotify.com/album/{ID}");
-        let r = resolve(&format!("{} {album} {} {}", link(4), link(3), link(1))).await;
+        let artist = format!("https://open.spotify.com/artist/{ID}");
+        let r = resolve(&format!("{} {artist} {} {}", address(4), address(3), address(1))).await;
         let code = |i: usize| r.links[i].error.as_ref().map(|e| e.code);
         assert_eq!(code(0), Some(ErrorCode::NotFound));
         assert_eq!(code(1), Some(ErrorCode::UnsupportedFormat));
         assert_eq!((code(2), r.links[2].unavailable), (None, 1));
         assert_eq!(r.hits.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn lists_become_videos_in_order() {
+        for kind in ["album", "playlist"] {
+            let r = resolve(&address(5).replace("track", kind)).await;
+            let ids: Vec<_> = r.hits.iter().map(|h| h.external_id.as_str()).collect();
+            assert_eq!(ids, ["two", "one"], "{kind}");
+            assert!(r.hits.iter().all(|h| h.matched.is_some()));
+            let l = &r.links[0];
+            assert_eq!((l.is_list, l.title.as_deref(), l.total), (true, Some("My list"), Some(5)));
+            assert_eq!((l.unavailable, l.duplicates, l.error.is_none()), (2, 1, true));
+        }
     }
 
     #[test]

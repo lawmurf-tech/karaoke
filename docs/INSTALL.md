@@ -21,7 +21,9 @@ If something does not work, see [Troubleshooting](#troubleshooting).
 
 ## Spotify links
 
-Paste a link to one song (`https://open.spotify.com/track/…`). Spotify is only asked for the title, artist and length, without an account; the sound comes from the YouTube video that fits best. Check the video before importing and choose another one from the list if it is the wrong version. Albums, playlists and podcasts are not supported.
+Paste a link to a song, an album or a public playlist. Spotify is only asked for the title, artist and length, without an account; the sound comes from the YouTube video that fits best. Check the video before importing and choose another one from the list if it is the wrong version.
+
+For an album or playlist, you choose the songs before anything is imported. Every song is looked up on YouTube, so a list of 50 can take a minute or two. Spotify only shares the first part of long playlists, 50 songs when this was written; to get the rest, make a second playlist. Private playlists and podcasts are not supported.
 
 > **Not tested yet:** a complete install on a clean computer, real microphones, speakers, amplifiers, phones and iPhones, and the macOS and Linux desktop apps. The server install steps for Linux and macOS and the kiosk steps have not been run either.
 
