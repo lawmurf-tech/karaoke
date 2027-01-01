@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- One build per Jellyfin generation: 10 is 10.11, 12 is 12.x. The last number of the version
+       tells them apart, so that Jellyfin prefers the newest one it can run. -->
+  <PropertyGroup>
+    <Jellyfin Condition="'$(Jellyfin)' == ''">12</Jellyfin>
+    <PluginVersion>1.0.0</PluginVersion>
+    <Version>$(PluginVersion).$(Jellyfin)</Version>
+    <AssemblyVersion>$(Version)</AssemblyVersion>
+    <FileVersion>$(Version)</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Jellyfin)' == '10'">
+    <TargetFramework>net9.0</TargetFramework>
+    <JellyfinPackages>10.11.0</JellyfinPackages>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Jellyfin)' == '12'">
+    <TargetFramework>net10.0</TargetFramework>
+    <JellyfinPackages>12.0.0</JellyfinPackages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Jellyfin.Controller" Version="$(JellyfinPackages)" ExcludeAssets="runtime" />
+    <PackageReference Include="Jellyfin.Model" Version="$(JellyfinPackages)" ExcludeAssets="runtime" />
+    <EmbeddedResource Include="Web\*.html" />
+  </ItemGroup>
+
+</Project>
