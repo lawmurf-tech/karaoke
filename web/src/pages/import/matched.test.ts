@@ -120,3 +120,41 @@ test('the song page lists every video of the song', async () => {
   await im.link(LINK, LINK);
   expect(im.linkWhy).toBe(t('import.spotify.missing'));
 });
+
+/** A lookup that answers when told to. */
+function slow() {
+  let answer = (_: SearchHit[]) => {};
+  vi.spyOn(api, 'resolveLinks').mockReturnValue(new Promise((r) => (answer = r)));
+  return (...h: SearchHit[]) => answer(h);
+}
+test('importing waits for the video that is still being looked up', async () => {
+  const answer = slow(),
+    sent = vi.spyOn(api, 'importSong').mockImplementation(async () => job());
+  im.addUrls([LINK]);
+  const both = Promise.all([im.start(im.drafts[0]), im.start(im.drafts[0])]);
+  answer({ ...song(), song_id: null });
+  expect(await both).toEqual([true, false]);
+  expect(sent).toHaveBeenCalledTimes(1);
+  expect(sent.mock.calls[0][0]).toMatchObject({ source: { url: video('a').url } });
+});
+
+test('a song that was removed or is in the library is not imported', async () => {
+  const sent = vi.spyOn(api, 'importSong').mockImplementation(async () => job());
+  let answer = slow();
+  im.addUrls([LINK]);
+  let going = im.start(im.drafts[0]);
+  im.drop(im.drafts[0].key);
+  answer({ ...song(), song_id: null });
+  expect(await going).toBe(false);
+  answer = slow();
+  im.addUrls([LINK]);
+  going = im.start(im.drafts[0]);
+  answer(song());
+  expect(await going).toBe(false);
+  expect(im.drafts[0]).toMatchObject({ busy: false, song_id: 'A' });
+  expect(sent).not.toHaveBeenCalled();
+});
+
+test('a result prepared for importing is named as on Spotify', () => {
+  expect(im.fromHit(song())).toMatchObject({ title: 'Song', artist: 'Band' });
+});

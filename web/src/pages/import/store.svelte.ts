@@ -300,6 +300,7 @@ class Imports {
       kind: siteOf(h),
       url: h.url,
       thumbnail: h.thumbnail,
+      ...names(h),
     });
   }
   private push(list: Draft[]) {
@@ -328,7 +329,16 @@ class Imports {
    * Fill in the link's video title and cover, and whether the library already has it. Failing to
    * read them does not affect importing.
    */
-  private async peek(url: string) {
+  private peeks = new Map<string, Promise<void>>();
+  /** Asking again while it is being read waits for the same answer. */
+  private peek(url: string): Promise<void> {
+    const now = this.peeks.get(url);
+    if (now) return now;
+    const p = this.read(url).finally(() => this.peeks.delete(url));
+    this.peeks.set(url, p);
+    return p;
+  }
+  private async read(url: string) {
     const find = () => this.drafts.find((d) => d.key === url);
     let d = find();
     if (!d || d.blocked || d.peeking || d.thumbnail) return;
@@ -420,8 +430,11 @@ class Imports {
     }
     // Only the video can be imported, so it has to be found first.
     if (isSpotify(d.url)) {
+      d.busy = true;
       await this.peek(d.key);
-      if (isSpotify(d.url) || d.blocked) return false;
+      d.busy = false;
+      const there = this.drafts.some((x) => x.key === d.key);
+      if (!there || isSpotify(d.url) || d.blocked || d.song_id) return false;
     }
     d.busy = true;
     d.error = null;
