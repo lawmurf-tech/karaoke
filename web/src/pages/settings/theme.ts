@@ -1,5 +1,6 @@
 import type { UiPrefs } from '@/lib/api';
 import { LYRIC_FONTS } from '@/lib/ui/lyricFont';
+import { BACKDROPS } from '@/stage/render/scenes';
 import { LOOKS } from '../songs/look';
 import { rubyLangs } from '@/lib/ui/reading';
 
@@ -25,7 +26,8 @@ const ENUMS: Record<string, readonly string[]> = {
   chinese_reading: ['zhuyin', 'pinyin'],
   technique_style: ['line', 'color', 'badge'],
   technique_side: ['left', 'right'],
-  backdrop: ['video', 'cover', 'color', 'black'],
+  effect: ['plain', 'glow', 'neon', 'rainbow'],
+  backdrop: BACKDROPS,
 };
 export const isDark = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);

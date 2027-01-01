@@ -4,6 +4,8 @@
   import { t } from '@/lib/i18n';
   import { prefs } from '@/lib/state/prefs.svelte';
   import { fontStack } from '@/lib/ui/lyricFont';
+  import { isScene } from '@/stage/render/scenes';
+  import Scene from '@/stage/ui/Scene.svelte';
   import Techniques from '@/stage/ui/Techniques.svelte';
   import { LINES, LOOP, NOTES, voice } from './sample';
   import TechniqueMark from '@/lib/ui/TechniqueMark.svelte';
@@ -109,6 +111,7 @@
 
 <figure aria-label={t('settings.look.preview')}>
   <div class="bg {st.backdrop}" style:background-image={bg} style:background-color={solid}></div>
+  {#if isScene(st.backdrop)}<Scene scene={st.backdrop} level={1} />{/if}
   <div class="dim" style:opacity={st.dim}></div>
   {#if p.style !== 'off'}
     <svg viewBox="0 0 {W} {H}" style:height="{p.height * 100}%" aria-hidden="true">
@@ -193,7 +196,7 @@
     {#if p.show_technique_count && !aside}{@render tally()}{/if}
     {#if l.layout !== 'on_pitch' || p.style === 'off'}
       <div
-        class="lyrics {l.layout}"
+        class="lyrics {l.layout} fx-{l.effect}"
         style:--ls={l.scale}
         style:font-family={font}
         style:-webkit-text-stroke={l.outline ? `${l.outline * 0.12}cqi #000` : undefined}
@@ -342,6 +345,19 @@
     position: absolute;
     inset: 0;
     color: var(--a);
+  }
+  .fx-glow .on {
+    text-shadow: 0 0 0.25em #4db8ff;
+  }
+  .fx-neon .on {
+    text-shadow:
+      0 0 0.12em #4db8ff,
+      0 0 0.35em #4db8ff;
+  }
+  .fx-rainbow .on {
+    color: transparent;
+    background: linear-gradient(90deg, #5ce1ff, #e07bff, #ffb45c);
+    background-clip: text;
   }
   .tr {
     font-size: calc(2.2cqi * var(--ls));

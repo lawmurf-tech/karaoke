@@ -223,6 +223,7 @@ export default {
     technique_side: { l: '技巧次數的位置', h: '次數顯示在舞台的左側或右側。' },
     lyric_layout: { l: '歌詞版面', h: '歌詞在舞台上的排列方式。' },
     lyric_scale: { l: '歌詞大小', h: '舞台歌詞的文字大小。' },
+    lyric_effect: { l: '歌詞樣式', h: '唱到的字如何亮起。' },
     lyric_font: { l: '歌詞字型', h: '黑體以外的字型來自顯示舞台的裝置，沒有安裝時改用黑體。' },
     ruby: { l: '讀音', h: '在字的上方顯示讀音，勾選要顯示的語言。' },
     chinese_reading: { l: '中文讀音', h: '中文歌的讀音用注音或拼音。' },
@@ -230,7 +231,10 @@ export default {
     translation: { l: '翻譯', h: '歌詞有中文翻譯時一起顯示。' },
     outline: { l: '歌詞外框', h: '影片較亮時增加外框比較好讀。' },
     idle_opacity: { l: '未唱歌詞亮度', h: '還沒唱到的字有多亮。' },
-    backdrop: { l: '舞台背景', h: '沒有影片的歌曲會改用封面或輪播背景。' },
+    backdrop: {
+      l: '舞台背景',
+      h: '沒有影片的歌曲會改用封面或輪播背景。極光、星空、合成波和柔光會隨節拍變化，並取代影片。',
+    },
     subtitles: {
       l: '影片字幕',
       h: '影片裡已經有字幕時使用。「壓暗」遮住歌詞後方原有的字幕，「歌詞上移」避開畫面最下方。',
@@ -886,7 +890,6 @@ export default {
     layout: { karaoke: '兩行', scroll: '捲動', on_pitch: '跟著音高' },
     reading: { ja: '假名', zh: '注音或拼音', yue: '粵拼', nan: '台羅', ko: '羅馬字' },
     chinese: { zhuyin: '注音', pinyin: '拼音' },
-    backdrop: { video: '影片', cover: '封面', color: '單色', black: '黑色' },
     seconds: '{n} 秒',
     percent: '{n}%',
     px: '{n} px',

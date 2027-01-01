@@ -1,7 +1,8 @@
-import type { Lang, Line, LyricPrefs } from '@/lib/api/types';
+import type { Lang, Line, LyricEffect, LyricPrefs } from '@/lib/api/types';
 import { fontStack } from '@/lib/ui/lyricFont';
 import { around, lineLang, readings } from '@/lib/ui/reading';
 import { canBreak, fillX, wrap, type Cell } from '../chart/lyrics';
+import { headlight, lively, RAINBOW, shine, sparks } from './effects';
 
 export { fontStack, lineLang };
 /**
@@ -53,6 +54,9 @@ export type Style = {
   unsung?: string | null;
   edge?: string | null;
   shadow?: boolean;
+  effect?: LyricEffect;
+  /** The color does not stand for a singer and may be replaced by several */
+  free?: boolean;
   minRows: number;
   align: 'left' | 'center' | 'right';
 };
@@ -78,6 +82,8 @@ type Row = {
   glyphs: Glyph[];
   size: number;
 };
+/** Strips before the edge of the sung part that fade; half as many follow after it. */
+const SOFT = 8;
 let pad: CanvasRenderingContext2D | null = null;
 const measure = () => (pad ??= document.createElement('canvas').getContext('2d')!);
 
@@ -250,6 +256,8 @@ export class LineArt {
       dx: number,
       mode: 'fill' | 'stroke',
       trans: boolean,
+      only?: 'words' | 'small',
+      line = 0.035 * s.outline,
     ) => {
       const put = (t: string, x: number, y: number) =>
         mode === 'fill' ? g.fillText(t, x, y) : g.strokeText(t, x, y);
@@ -259,8 +267,9 @@ export class LineArt {
             y = b + r.y + r.base,
             z = s.size * k;
           g.font = `900 ${z}px ${s.stack}`;
-          if (mode === 'stroke') g.lineWidth = z * 0.035 * s.outline;
-          put(q.text, b + q.x + q.mid - (q.tw * k) / 2 + dx, y);
+          if (mode === 'stroke') g.lineWidth = z * line;
+          if (only !== 'small') put(q.text, b + q.x + q.mid - (q.tw * k) / 2 + dx, y);
+          if (only === 'words') continue;
           if (q.ruby) {
             g.font = `700 ${z * 0.32}px ${s.stack}`;
             if (mode === 'stroke') g.lineWidth = z * 0.02 * s.outline;
@@ -286,24 +295,29 @@ export class LineArt {
     // WebKit computes blur on the GPU, leftover frames occasionally bleed in and black squares
     // appear behind the text, so this step does not use the GPU; since it is blurred anyway,
     // computing it at a smaller size is what makes it fast enough.
-    if (s.shadow !== false) {
+    const halo = (to: CanvasRenderingContext2D, color: string, blurs: number[], trans: boolean) => {
       const z = Math.min(1, 40 / s.size),
         shade = document.createElement('canvas');
       shade.width = Math.ceil(W * z);
       shade.height = Math.ceil(H * z);
       const d = shade.getContext('2d', { willReadFrequently: true })!;
       d.scale(z, z);
-      d.shadowColor = 'rgba(0,0,0,.62)';
+      d.shadowColor = color;
       d.shadowOffsetX = W * 2 * z;
       d.shadowOffsetY = s.size * 0.025 * z;
       d.fillStyle = '#000';
-      for (const blur of [0.17, 0.04]) {
+      for (const blur of blurs) {
         d.shadowBlur = s.size * blur * z;
-        all(d, -W * 2, 'fill', true);
+        all(d, -W * 2, 'fill', trans);
       }
-      g.drawImage(shade, 0, 0, shade.width / z, shade.height / z);
+      to.drawImage(shade, 0, 0, shade.width / z, shade.height / z);
       shade.width = shade.height = 0;
-    }
+    };
+    if (s.shadow !== false) halo(g, 'rgba(0,0,0,.62)', [0.17, 0.04], true);
+    const { effect = 'plain' } = s,
+      tint = shine(s.color),
+      neon = effect === 'neon';
+    if (effect !== 'plain') halo(h, tint, neon ? [0.3, 0.3, 0.12] : [0.3, 0.14], false);
     if (s.outline > 0) {
       all(g, 0, 'stroke', true);
       all(h, 0, 'stroke', false);
@@ -313,7 +327,15 @@ export class LineArt {
     g.globalAlpha = s.idle;
     const t = this.trans;
     this.trans = [];
-    all(g, 0, 'fill', true);
+    if (neon) {
+      // A tube that is switched off: a thin line around dark words. Small text stays filled.
+      all(g, 0, 'fill', false, 'small');
+      g.globalAlpha = Math.min(1, s.idle + 0.25);
+      g.fillStyle = 'rgba(8,8,18,.55)';
+      all(g, 0, 'fill', false, 'words');
+      g.strokeStyle = s.unsung ?? tint;
+      all(g, 0, 'stroke', false, 'words', 0.045);
+    } else all(g, 0, 'fill', true);
     this.trans = t;
     g.globalAlpha = 1;
     if (t.length) {
@@ -321,13 +343,26 @@ export class LineArt {
       g.font = `500 ${this.tf}px ${s.stack}`;
       for (const q of t) g.fillText(q.text, b + q.x, b + q.y);
     }
-    h.fillStyle = s.color;
+    // Lighter than the glow around it, otherwise thin strokes would run together.
+    h.fillStyle = effect === 'glow' ? `color-mix(in srgb, ${s.color} 30%, #fff)` : s.color;
+    if (neon) {
+      h.strokeStyle = tint;
+      all(h, 0, 'stroke', false, 'words', 0.06);
+      h.fillStyle = `color-mix(in srgb, ${tint} 22%, #fff)`;
+    } else if (effect === 'rainbow') {
+      const f = h.createLinearGradient(b, 0, W - b, 0),
+        list = s.free ? RAINBOW : [s.color, `color-mix(in srgb, ${s.color} 45%, #fff)`, s.color];
+      list.forEach((c, i) => f.addColorStop(i / (list.length - 1), c));
+      h.fillStyle = f;
+    }
     all(h, 0, 'fill', false);
     this.idle = idle;
     this.sung = sung;
   }
   /** The visibly distinct state of the picture; if it is the same, there is no need to redraw. */
-  stamp(t: number): string {
+  stamp(t: number, live = false): string {
+    const moving = live && !this.whole && this.rows.some((r) => lively(r.cells, t));
+    if (moving) return `~${Math.round(t)}`;
     return this.whole
       ? String(Math.round(Math.min(1, Math.max(0, (t - this.line.start_ms) / 180)) * 60))
       : this.rows.map((r) => Math.round(fillX(r.cells, t))).join(',');
@@ -336,7 +371,52 @@ export class LineArt {
     for (const c of [this.idle, this.sung]) if (c) c.width = c.height = 0;
     this.idle = this.sung = null;
   }
-  draw(g: CanvasRenderingContext2D, x: number, y: number, t: number, alpha: number, zoom = 1) {
+  /** The light and the sparks at the word being sung. */
+  private flare(g: CanvasRenderingContext2D, x: number, y: number, t: number, alpha: number) {
+    const { style: s } = this,
+      tint = shine(s.color);
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (const r of this.rows) {
+      if (!lively(r.cells, t)) continue;
+      const size = s.size * r.size,
+        mid = y + r.y + r.base - size * 0.34,
+        light = headlight(r.cells, t);
+      if (light > 0) {
+        const at = x + fillX(r.cells, t),
+          far = size * 0.62,
+          f = g.createRadialGradient(at, mid, 0, at, mid, far);
+        f.addColorStop(0, `color-mix(in srgb, ${tint} 60%, #fff)`);
+        f.addColorStop(0.25, `color-mix(in srgb, ${tint} 45%, transparent)`);
+        f.addColorStop(1, 'transparent');
+        g.globalAlpha = alpha * light * 0.85;
+        g.fillStyle = f;
+        g.fillRect(at - far, mid - far, far * 2, far * 2);
+      }
+      for (const p of sparks(r.cells, t, size)) {
+        g.globalAlpha = alpha * p.alpha;
+        g.fillStyle =
+          s.effect === 'rainbow' && s.free
+            ? RAINBOW[p.n % RAINBOW.length]
+            : p.n % 3
+              ? tint
+              : '#fff';
+        g.beginPath();
+        g.arc(x + p.x, mid + p.y, Math.max(0.6, p.r), 0, 7);
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+  draw(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    t: number,
+    alpha: number,
+    zoom = 1,
+    live = false,
+  ) {
     if (!this.idle || alpha <= 0.004) return;
     const b = this.bleed,
       idle = this.idle,
@@ -356,12 +436,37 @@ export class LineArt {
       const to = fillX(r.cells, t);
       if (to <= r.x0) continue;
       const end = to >= r.x1 - 0.5,
-        sx = 0,
         sw = Math.min(sung.width, end ? sung.width : b + to),
         sy = i ? Math.round(b + r.y) : 0,
         sh = (i === this.rows.length - 1 ? sung.height : Math.round(b + r.y + r.h)) - sy;
-      g.drawImage(sung, sx, sy, sw, sh, x - b * zoom, y + (sy - b) * zoom, sw * zoom, sh * zoom);
+      const put = (from: number, width: number) =>
+        g.drawImage(
+          sung,
+          from,
+          sy,
+          width,
+          sh,
+          x + (from - b) * zoom,
+          y + (sy - b) * zoom,
+          width * zoom,
+          sh * zoom,
+        );
+      const step = Math.max(1, Math.round(this.style.size * 0.035));
+      if (end || (this.style.effect ?? 'plain') === 'plain') put(0, sw);
+      else {
+        // The glow would end in a hard line, so the last part fades out in thin strips.
+        const from = Math.max(0, Math.round(sw) - step * SOFT);
+        if (from) put(0, from);
+        for (let n = 0; n < SOFT * 1.5; n++) {
+          const at = from + n * step;
+          if (at >= sung.width) break;
+          g.globalAlpha = alpha * (1 - (n + 1) / (SOFT * 1.5 + 1));
+          put(at, Math.min(step, sung.width - at));
+        }
+        g.globalAlpha = alpha;
+      }
     }
+    if (live) this.flare(g, x, y, t, alpha);
     g.globalAlpha = 1;
   }
 }

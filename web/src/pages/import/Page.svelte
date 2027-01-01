@@ -7,6 +7,7 @@
     ListPlus,
     Pencil,
     Search,
+    Server,
     X,
   } from '@lucide/svelte';
   import { onMount, tick } from 'svelte';
@@ -80,6 +81,7 @@
       take(shared);
       go('/import', true);
     } else if (matchMedia('(hover: hover)').matches) input?.focus({ preventScroll: true });
+    if (session.isOwner) void servers.ready();
     return session.me ? im.use() : undefined;
   });
   /** Someone who shared from a phone but cannot manage the library wants to request a song. */
@@ -244,6 +246,11 @@
       </span>
       {#if session.isOwner}<Button pressed={local} onclick={() => (local = !local)}>
           <HardDrive size={20} />{t('import.path')}
+        </Button>{/if}
+      {#if session.isOwner && online && servers.known && !servers.list.length}<Button
+          href="/settings/import?f=music_servers"
+        >
+          <Server size={20} />{t('import.connect_server')}
         </Button>{/if}
       <input
         bind:this={files}

@@ -45,6 +45,7 @@ describe('wants', () => {
   it('respects the user and the host', () => {
     expect(wants({ ...a, backdrop: 'color' }, r)).toBe(false);
     expect(wants({ ...a, backdrop: 'black' }, r)).toBe(false);
+    expect(wants({ ...a, backdrop: 'aurora' }, r)).toBe(false);
     expect(wants(a, { ...r, enabled: false })).toBe(false);
     expect(wants({ ...a, song: false }, r)).toBe(false);
   });

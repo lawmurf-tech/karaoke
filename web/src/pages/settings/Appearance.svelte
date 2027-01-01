@@ -10,6 +10,7 @@
   import { sound } from '@/lib/state/sound.svelte';
   import { toast } from '@/lib/state/toast.svelte';
   import Button from '@/lib/ui/Button.svelte';
+  import { BACKDROPS } from '@/stage/render/scenes';
   import { LYRIC_FONTS } from '@/lib/ui/lyricFont';
   import ReadingLangs from '@/lib/ui/ReadingLangs.svelte';
   import Segmented from '@/lib/ui/Segmented.svelte';
@@ -326,6 +327,15 @@
 
 <h3>{t('settings.look.lyrics_title')}</h3>
 {@render pick(
+  'lyric_effect',
+  ui.lyrics.effect,
+  (['glow', 'neon', 'rainbow', 'plain'] as const).map((v) => ({
+    value: v,
+    label: t(`stage.look.effects.${v}`),
+  })),
+  (v) => (prefs.ui.lyrics.effect = v as UiPrefs['lyrics']['effect']),
+)}
+{@render pick(
   'lyric_layout',
   ui.lyrics.layout,
   (['karaoke', 'scroll', 'on_pitch'] as const).map((v) => ({
@@ -395,9 +405,9 @@
 {@render pick(
   'backdrop',
   ui.stage.backdrop,
-  (['video', 'cover', 'color', 'black'] as const).map((v) => ({
+  BACKDROPS.map((v) => ({
     value: v,
-    label: t(`settings.look.backdrop.${v}`),
+    label: t(`stage.look.backdrops.${v}`),
   })),
   (v) => (prefs.ui.stage.backdrop = v as UiPrefs['stage']['backdrop']),
 )}

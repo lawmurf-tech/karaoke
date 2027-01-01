@@ -83,6 +83,7 @@ export type { LineScore } from './LineScore';
 export type { LiveScore } from './LiveScore';
 export type { LyricCandidate } from './LyricCandidate';
 export type { LyricConflict } from './LyricConflict';
+export type { LyricEffect } from './LyricEffect';
 export type { LyricLayout } from './LyricLayout';
 export type { LyricOrigin } from './LyricOrigin';
 export type { LyricPrefs } from './LyricPrefs';

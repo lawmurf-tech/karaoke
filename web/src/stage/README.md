@@ -69,6 +69,11 @@ Mics configured on the server use the host's device IDs, which the browser usual
 
 The ids in `StagePrefs.items` are `song`, `singers`, `lane`, `lyrics`, `next`, `code` and `progress`. Portrait adds `p:`, and the scrolling and pitch-following layouts add `scroll:` and `on_pitch:`; each is stored separately. Items with nothing stored use the defaults. With `clean_video` ("Auto-hide title" in the look panel) on, the title fades out 9 seconds after the start. `subtitles` ("Video subtitles" in the look panel, shown only when there is a video): `keep` does nothing, `dim` darkens from the top edge of the lyrics to the bottom of the screen, `raise` makes the lyrics end at 79% of the screen height; customized layouts are not affected by `raise`. The first time a song's own video plays, the control bar asks once whether the video has subtitles (`kara_subtitles_asked` in `localStorage`).
 
+## Lyric styles and animated scenes
+
+- `LyricPrefs.effect`: `glow`, `neon` and `rainbow` are painted into the bitmap of the sung text by `render/text.ts`; sparks and the light at the word being sung (`render/effects.ts`) are drawn on top. Both depend only on the position in the song. Sparks are left out with reduced motion, from effect level 2 and in exported videos. In `rainbow`, colors that stand for a singer are kept.
+- `aurora`, `stars`, `synthwave` and `bokeh` in `StagePrefs.backdrop` are drawn by `render/scenes.ts` at 30 pictures per second, 15 from effect level 1, and stand still from level 3 or with reduced motion. They replace the song's video. A skin's own stage background still covers them.
+
 ## Slideshow background
 
 When a song has no video or cover (or they fail to load), the images and videos prepared by the room host are shown in rotation. The rules are in `render/rotation.ts` (pure functions, with tests), the screen in `ui/Rotator.svelte`, and the data in `backgrounds.svelte.ts`, which only the stage loads.

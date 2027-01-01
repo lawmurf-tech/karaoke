@@ -46,6 +46,7 @@ export const DEFAULT_PREFS: UiPrefs = {
     translation: 'zh-Hant',
     outline: 0,
     idle_opacity: 0.6,
+    effect: 'glow',
   },
   stage: { backdrop: 'video', dim: 0.35, items: [], clean_video: true, subtitles: 'keep' },
   confirm_first: false,

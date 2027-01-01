@@ -58,7 +58,7 @@
 />
 {#if s.enabled}
   {#if own === 'color' || own === 'black'}<p class="note">
-      {t('settings.bg.own_off', { v: t(`settings.look.backdrop.${own}`) })}
+      {t('settings.bg.own_off', { v: t(`stage.look.backdrops.${own}`) })}
     </p>{/if}
   <Row id="bg_when" stack>
     <Segmented

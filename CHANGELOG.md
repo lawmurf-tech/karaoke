@@ -4,6 +4,16 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+## [0.3.7-spotify.4] - 2027-01-01
+
+### Added
+- Lyric styles: Glow, Neon and Rainbow, with sparks at the word being sung. Glow is the new default; "Classic" is the look from before.
+- Animated stage backgrounds: Aurora, Stars, Synthwave and Soft lights. They move with the beat and can be chosen on the stage under "Display" or in the settings under "Appearance".
+- The import page has a button to connect Jellyfin, Plex or Navidrome while no music server is connected.
+
+### Changed
+- Lyric style and background come first in the "Display" panel of the stage.
+
 ## [0.3.7-spotify.3] - 2027-01-01
 
 ### Added
