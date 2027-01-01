@@ -8,7 +8,6 @@ use crate::net::{get_bytes, host_is};
 use kara_core::{ErrorCode, Matched, SearchHit};
 use reqwest::Url;
 use serde_json::Value;
-use std::cmp::Reverse;
 use std::sync::Arc;
 
 const HOST: &str = "open.spotify.com";

@@ -474,7 +474,8 @@ async fn scoring_can_be_switched_off_per_song() {
     assert_eq!(r["phase"], "idle");
     let h = s.get(&format!("/profiles/{id}/performances"), Some(&t)).await.1;
     assert_eq!(h["total"], 0, "unscored songs leave no performance");
-    assert_eq!(s.get("/songs/song-0", Some(&t)).await.1["play_count"], 1);
+    // Written in the background after the room has moved on
+    wait(&s, "/songs/song-0", &t, |v| v["play_count"] == 1).await;
     assert_eq!(s.get("/songs/song-0/leaderboard", Some(&t)).await.1, json!([]));
     s.stop().await;
 }
