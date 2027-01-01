@@ -1,0 +1,28 @@
+[
+  {
+    "guid": "8b0f4c5e-3a0d-4d1b-9b60-5f2f6f4b7a31",
+    "name": "Karaoke Anything",
+    "overview": "Karaoke lyrics in the player, and a page to sing on",
+    "description": "Gives Jellyfin the timed lyrics of your Karaoke Anything server and adds a karaoke page with the vocals removed and words that light up as you sing.",
+    "owner": "lawmurf-tech",
+    "category": "Music",
+    "versions": [
+      {
+        "version": "1.0.0.12",
+        "changelog": "",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/lawmurf-tech/karaoke-anything/plugin-repo/karaoke-anything_1.0.0.12.zip",
+        "checksum": "e08bf8b7012076d4fa01a74b38699628",
+        "timestamp": "2027-01-01T23:35:38Z"
+      },
+      {
+        "version": "1.0.0.10",
+        "changelog": "",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/lawmurf-tech/karaoke-anything/plugin-repo/karaoke-anything_1.0.0.10.zip",
+        "checksum": "4d21bc11a1e62f18fc54312737a8585b",
+        "timestamp": "2027-01-01T23:35:44Z"
+      }
+    ]
+  }
+]
