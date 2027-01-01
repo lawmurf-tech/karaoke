@@ -171,7 +171,7 @@ The client sends `Ping` every 5 seconds and estimates the clock difference to th
 ## Playlists and preparing in advance (2026-12-24)
 - Purpose: put the songs you want to sing in a playlist the day before, and the system downloads and processes them in the background. The next day, add the whole playlist to the queue.
 - `GET·POST /playlists`, `GET·PATCH·DELETE /playlists/{id}`, `POST /playlists/{id}/items {song_id, key?}`, `PATCH /playlists/{id}/items {order:[id]}`, `PATCH·DELETE /playlists/{id}/items/{item}`. Guests can only see shared playlists.
-- `POST /import/resolve {text}` → `SearchHit[]`: expands several links in one text, or a YouTube/Bilibili playlist (at most 200 songs), or an album or playlist of a music server, for the user to select from. A Spotify song gives the best YouTube video for it, with the names from Spotify and the other videos in `matched`. The Spotify address itself cannot be imported.
+- `POST /import/resolve {text}` → `SearchHit[]`: expands several links in one text, or a YouTube/Bilibili playlist (at most 200 songs), or an album or playlist of a music server, for the user to select from. A Spotify song gives the best YouTube video for it, and a Spotify album or playlist one for each song, with the names from Spotify and the other videos in `matched`. The Spotify address itself cannot be imported.
 - `POST /imports/batch {items:[ImportRequest], playlist_id?}` → `ImportJob[]`. One song failing does not affect the others.
 - WS: `enqueue_playlist`, `playlist_changed`.
 

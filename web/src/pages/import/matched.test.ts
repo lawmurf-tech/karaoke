@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { api, ApiFail, type ErrorCode, type SearchHit } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { named, spotifyWhy, swap, versions } from './matched';
-import { platformOf, urls } from './parse';
+import { listKind, platformOf, urls } from './parse';
 import { imports as im } from './store.svelte';
 
 const LINK = 'https://open.spotify.com/track/3AJwUDP919kvQ9QcozQPxg';
@@ -37,6 +37,14 @@ test('recognises Spotify links', () => {
   expect(platformOf(LINK)).toBe('spotify');
   expect(platformOf('https://open.spotify.com.evil.test/track/x')).toBe('other');
   expect(urls(LINK.replace('https://', ''))).toEqual([LINK]);
+});
+
+test('tells Spotify songs from lists', () => {
+  const kind = (path: string) =>
+    listKind(`https://open.spotify.com/${path}/3AJwUDP919kvQ9QcozQPxg`);
+  for (const p of ['album', 'playlist', 'intl-de/album', 'user/someone/playlist'])
+    expect(kind(p), p).toBe('list');
+  for (const p of ['track', 'intl-de/track', 'artist', 'episode']) expect(kind(p), p).toBeNull();
 });
 
 test('another video keeps the names and the number of choices', () => {

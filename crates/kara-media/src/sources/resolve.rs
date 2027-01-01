@@ -277,8 +277,7 @@ pub fn find_links(text: &str) -> Vec<String> {
 enum Target {
     Youtube(youtube::Target),
     Bilibili(bilibili::Link),
-    /// The id of a song.
-    Spotify(String),
+    Spotify(spotify::Link),
     Server(String),
     Other(String),
 }
@@ -288,7 +287,7 @@ impl Target {
         match self {
             Self::Youtube(t) => format!("{t:?}"),
             Self::Bilibili(t) => format!("{t:?}"),
-            Self::Spotify(id) => format!("spotify {id}"),
+            Self::Spotify(t) => format!("spotify {t:?}"),
             Self::Server(u) | Self::Other(u) => u.clone(),
         }
     }
@@ -400,7 +399,7 @@ impl Sources {
             } else if bilibili::is_ours(&url) {
                 Target::Bilibili(self.bilibili.link(raw).await?)
             } else if spotify::is_ours(&url) {
-                Target::Spotify(spotify::track_id(&url)?)
+                Target::Spotify(spotify::link(&url)?)
             } else {
                 Target::Other(url.into())
             }
@@ -412,7 +411,7 @@ impl Sources {
         match target {
             Target::Youtube(t) => self.youtube.open(&t, sink).await,
             Target::Bilibili(t) => self.bilibili.open(&t, sink).await,
-            Target::Spotify(id) => self.spotify.open(&id, sink).await,
+            Target::Spotify(t) => self.spotify.open(&t, sink).await,
             Target::Server(u) => self.servers.open(&u, sink).await,
             Target::Other(u) => {
                 let info = super::MediaSource::probe(&*self.generic, &u).await?;

@@ -1301,12 +1301,16 @@ export function systemMock({ info, me, profiles, songs, jobs, hits }: World) {
       await new Promise((r) => setTimeout(r, 2500));
       if (text.includes('fail')) throw fail('source_unavailable', 502);
       if (text.includes('empty')) return [];
-      if (text.includes('open.spotify.com') && text.includes('/album/'))
+      if (text.includes('open.spotify.com') && text.includes('/artist/'))
         throw fail('unsupported_format', 400);
       const base = hits('').filter(
           (h) => h.platform === (text.includes('bilibili') ? 'bilibili' : 'youtube'),
         ),
-        n = /list|space/.test(text) ? (text.includes('200') ? 200 : 24) : text.split('\n').length;
+        n = /list|space|album/.test(text)
+          ? text.includes('200')
+            ? 200
+            : 24
+          : text.split('\n').length;
       return Array.from({ length: n }, (_, i): SearchHit => {
         const x = songs[i % songs.length],
           h = base[i % base.length];
