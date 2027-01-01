@@ -1,0 +1,50 @@
+name: build
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}", cancel-in-progress: true }
+
+# Debug data would fill the disk of the runner.
+env: { CARGO_PROFILE_DEV_DEBUG: "0", CARGO_PROFILE_TEST_DEBUG: "0", CARGO_INCREMENTAL: "0" }
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config ffmpeg
+      - uses: dtolnay/rust-toolchain@1.96
+        with: { targets: wasm32-unknown-unknown, components: "clippy, rustfmt" }
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm install -g pnpm@12 && sed -i '/^storeDir:/d' web/pnpm-workspace.yaml apps/desktop/pnpm-workspace.yaml
+      - run: cargo fmt --all --check && cargo fmt --all --check --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: pipx run ruff==0.15.4 check . && pipx run ruff==0.15.4 format --check .
+      - run: bash scripts/build-wasm.sh
+      - run: pnpm install --frozen-lockfile && pnpm format:check && pnpm check && pnpm test && pnpm build
+        working-directory: web
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      # Songs are only made with 2 GB free, also in the tests. These kits come with the runner and
+      # are not used here.
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h /
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config ffmpeg
+      - uses: dtolnay/rust-toolchain@1.96
+        with: { targets: wasm32-unknown-unknown }
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm install -g pnpm@12 && sed -i '/^storeDir:/d' web/pnpm-workspace.yaml
+      - run: bash scripts/build-wasm.sh
+      - run: pnpm install --frozen-lockfile && pnpm build
+        working-directory: web
+      - run: cargo test --workspace --locked --no-fail-fast
+      - if: always()
+        run: df -h /

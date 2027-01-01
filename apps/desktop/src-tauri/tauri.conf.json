@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "KeyUp",
+  "mainBinaryName": "karaoke",
+  "version": "0.3.7",
+  "identifier": "dev.karaoke.desktop",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost",
+      "capabilities": ["local-pages", "options-page"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Karaoke",
+    "category": "Music",
+    "shortDescription": "Self-hosted karaoke for any song",
+    "longDescription": "Import any song. KeyUp removes the vocals, times the lyrics, writes the pitch guide and scores you as you sing.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico", "icons/icon.png"],
+    "resources": { "../../../web/public/licenses.txt": "THIRD-PARTY-LICENSES.txt" },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["English", "TradChinese", "SimpChinese", "Japanese"],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "windows/sidebar.bmp",
+        "headerImage": "windows/header.bmp",
+        "uninstallerHeaderImage": "windows/header.bmp",
+        "customLanguageFiles": { "TradChinese": "windows/TradChinese.nsh" },
+        "compression": "lzma",
+        "installerHooks": "windows/hooks.nsh"
+      }
+    },
+    "macOS": { "minimumSystemVersion": "12.0", "signingIdentity": "-", "entitlements": "macos/entitlements.plist", "infoPlist": "macos/Info.plist" },
+    "linux": { "deb": { "depends": ["libayatana-appindicator3-1"], "files": { "/usr/share/mime/packages/karaoke.xml": "../../../packaging/linux/karaoke-mime.xml" } } }
+  },
+  "plugins": {
+    "deep-link": { "desktop": { "schemes": ["karaoke"] } },
+    "updater": {
+      "endpoints": ["https://github.com/owenliu0924/KeyUp/releases/latest/download/latest.json"],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg2RkY2RDg2ODJBOEVFMDAKUldRQTdxaUNobTMvaGhEV0ozUHhJREV1ZFZzbndCd0s4L1BxSkNWRTRsQUVyQVZ6VVRjOG5XZ1IK",
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
+  }
+}

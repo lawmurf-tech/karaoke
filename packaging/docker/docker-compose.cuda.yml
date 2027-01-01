@@ -1,0 +1,10 @@
+# Uses an NVIDIA GPU for imports. The host needs the driver and the NVIDIA Container Toolkit.
+# docker compose -f packaging/docker/docker-compose.yml -f packaging/docker/docker-compose.cuda.yml
+# up -d
+services:
+  karaoke:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - { driver: nvidia, count: 1, capabilities: [gpu] }

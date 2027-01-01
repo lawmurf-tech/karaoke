@@ -1,0 +1,54 @@
+# docker compose -f packaging/docker/docker-compose.yml up -d
+# First-time setup code: docker compose -f packaging/docker/docker-compose.yml logs karaoke
+name: karaoke
+services:
+  karaoke:
+    # Downloaded if it is published for your system, compiled from this repository otherwise
+    image: ghcr.io/lawmurf-tech/karaoke:latest
+    build: { context: ../.., dockerfile: packaging/docker/Dockerfile }
+    restart: unless-stopped
+    ports:
+      - "7800:7800"
+      # HTTPS with the built-in self-signed certificate. Use it when phones need to capture audio;
+      # not needed with Caddy.
+      - "7843:7843"
+    environment:
+      # Set this when opening through a domain, comma-separated for several, for example
+      # karaoke.example.com
+      KARAOKE_ALLOW_HOST: ${KARAOKE_ALLOW_HOST:-}
+      # Only source addresses forwarded by the Caddy below are trusted
+      KARAOKE_TRUSTED_PROXY: 172.30.78.2
+      # A source equal to the gateway means Docker is hiding the real address, so it is always
+      # treated as external. On Docker Desktop that is everyone
+      KARAOKE_SHARED_ADDRESS: 172.30.78.1
+    volumes:
+      # Models, the Python environment and songs are all here; reserving 60 GB or more is
+      # recommended
+      - data:/data
+
+  # With your own domain: docker compose --profile https up -d, and set KARAOKE_DOMAIN
+  caddy:
+    image: caddy:2
+    profiles: [https]
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      KARAOKE_DOMAIN: ${KARAOKE_DOMAIN:-localhost}
+      KARAOKE_UPSTREAM: karaoke:7800
+    networks:
+      default: { ipv4_address: 172.30.78.2 }
+    volumes:
+      - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+networks:
+  default:
+    ipam:
+      # A fixed subnet so the server can recognize Caddy. If it clashes with your network, change
+      # every 172.30.78 in this file together.
+      # Other containers are assigned from 128 upwards and do not take Caddy's address
+      config: [{ subnet: 172.30.78.0/24, gateway: 172.30.78.1, ip_range: 172.30.78.128/25 }]
+
+volumes:
+  data:
+  caddy:

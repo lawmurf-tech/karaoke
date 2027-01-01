@@ -1,0 +1,42 @@
+# Builds the Windows server. When a release is published, the zip is added to it.
+name: windows
+on:
+  release: { types: [published] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "windows-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  server:
+    runs-on: windows-2025
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@1.96
+        with: { targets: wasm32-unknown-unknown }
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm install -g pnpm@12 && sed -i '/^storeDir:/d' web/pnpm-workspace.yaml
+        shell: bash
+      - run: ./scripts/build.ps1 -Skip desktop
+        shell: pwsh
+      # Starts the program from the zip, as somebody who downloaded it would.
+      - name: Try the zip
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-Item dist/karaoke-server-*.zip) "$env:RUNNER_TEMP/try"
+          $env:KARAOKE_DATA = "$env:RUNNER_TEMP/data"
+          $p = Start-Process "$env:RUNNER_TEMP/try/karaoke-server.exe" '--headless' -PassThru
+          try {
+            $page = foreach ($i in 1..60) {
+              try { (Invoke-WebRequest http://127.0.0.1:7800/ -TimeoutSec 2).Content; break } catch { Start-Sleep 1 }
+            }
+            if ("$page" -notmatch 'id="app"') { throw 'The server did not show the web app' }
+          } finally { Stop-Process $p -ErrorAction SilentlyContinue }
+      - uses: actions/upload-artifact@v5
+        with: { name: windows-server, path: dist/ }
+      - if: github.event_name == 'release'
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release upload "$GITHUB_REF_NAME" dist/karaoke-server-*.zip dist/SHA256SUMS.txt --clobber

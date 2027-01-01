@@ -1,5 +1,175 @@
-# Karaoke
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
+    <img src="docs/assets/logo-dark.svg" width="440" alt="KeyUp">
+  </picture>
+</p>
 
-Paste a YouTube or Spotify link and sing along with synced lyrics.
+<h1 align="center">Karaoke</h1>
 
-Status: planning. No code yet.
+<p align="center"><b>Paste a YouTube or Spotify link and sing. It removes the vocals, finds the lyrics, times every word and scores you. A website you host yourself.</b></p>
+
+<p align="center">
+  <a href="https://github.com/lawmurf-tech/karaoke/releases/latest"><img src="https://img.shields.io/github/v/release/lawmurf-tech/karaoke?style=flat-square&label=Release&color=ff9ec0" alt="Latest release"></a>
+  <a href="https://github.com/lawmurf-tech/karaoke/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/lawmurf-tech/karaoke/build.yml?branch=main&style=flat-square&label=Build" alt="Build"></a>
+  <img src="https://img.shields.io/badge/License-MIT_or_Apache--2.0-555555.svg?style=flat-square" alt="License">
+</p>
+
+<p align="center">
+  <a href="#host-it">Host it</a> · <a href="#spotify-links">Spotify links</a> · <a href="#what-it-does">What it does</a> · <a href="#how-a-song-is-made">How a song is made</a> · <a href="#guides">Guides</a> · <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+This is [KeyUp](https://github.com/owenliu0924/KeyUp) by Owen Liu and contributors, with Spotify links added. Nearly everything here is their work; [docs/UPSTREAM.md](docs/UPSTREAM.md) lists what was changed. The app itself still calls itself KeyUp.
+
+## Host it
+
+GitHub only stores the program. It runs on your own computer or server, and everybody else opens it in a browser.
+
+**Windows:** download `karaoke-server-<version>-windows-x64.zip` from [Releases](https://github.com/lawmurf-tech/karaoke/releases/latest), extract it, run `karaoke-server.exe` and open <http://localhost:7800>.
+
+**Docker** (Linux, NAS, server):
+
+```sh
+docker run -d --name karaoke --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v karaoke:/data ghcr.io/lawmurf-tech/karaoke:latest
+docker logs karaoke | grep "Setup code"
+```
+
+Then open `http://<host IP>:7800` and enter the setup code.
+
+Do not open port 7800 to the internet. [docs/INSTALL.md](docs/INSTALL.md) explains how to use your own domain with HTTPS, a graphics card in Docker, and microphones on phones.
+
+## Spotify links
+
+Paste a link to one song. Spotify is asked for the title, artist and length only, and no account is needed. The sound comes from the YouTube video that fits best, and you can choose another video if it picked the wrong version. Albums and playlists from Spotify are not supported.
+
+<p align="center">
+  <img src="docs/assets/songs.webp" width="100%" alt="KeyUp song select: the chosen song fills the screen, with a slanted list of songs, difficulty and best scores on the right.">
+</p>
+
+## What it does
+
+<p align="center">
+  <img src="docs/assets/showcase.webp" width="100%" alt="KeyUp on the stage, in song select and on a phone. The stage shows large lyrics with furigana and romaji below a pitch guide, over the song's video.">
+</p>
+
+| Area | What it does |
+| --- | --- |
+| Import | YouTube, Spotify links, Bilibili, local files, and your own Jellyfin, Navidrome or Plex server, one by one or as a playlist. The song page also searches YouTube and Bilibili, so you can request a song you do not have yet: it takes its place in the queue at once, and later songs go first if it is not ready in time |
+| Lyrics | Looks lyrics up online, checks them against what is actually sung, and transcribes the song when nothing matches. Wrong lyrics can be swapped from the queue or the stage. Furigana, romaji, pinyin, jyutping and Tâi-lô. Japanese readings are chosen by listening to the singer |
+| Stage | Background video, word-by-word lyrics, a live pitch guide, and PERFECT / GREAT / GOOD / MISS for each line |
+| Scoring | Pitch, stability, expression, rhythm, long notes and technique, with a reason for every line. Three difficulty levels |
+| Relay | Two to eight people take turns in one song, by line, by section, at random or as you decide. Everybody is scored on their own lines, and there is a team score |
+| Duets | With an optional model, a man and a woman each get their own lyrics timing and pitch guide, and you choose whose original voice to hear. Alone, you are scored only on the line you sing |
+| Recording and video | Choose for each song whether to record it, and anybody can opt out. Listen to the voices together or separately, and export a landscape or portrait MP4 with lyrics, singer cards and an optional pitch line. Made in the browser, nothing is uploaded |
+| Sound | Key and speed changes, guide vocals, microphone effects, echo cancelling and howling suppression |
+| Phones | Scan a QR code to queue songs, control the stage, send animated reactions or use the phone as a microphone. No app, no account needed |
+| Online rooms | Friends open a link in their browser and sing the same song at the same time, with a waiting room, a live ranking and shared results. Others can watch and listen |
+| Your way | Sing alone, in the living room, at a party or with friends far away: each scenario remembers its settings. Change the look with skins, from colors to pictures, sounds and CSS |
+| Several computers | One machine can sing, another store the library, and others with a GPU make new songs, up to eight at the same time |
+| Editor | Correct lyrics, timing and notes by hand. Export and import songs as `.kara` |
+
+Songs can be in Mandarin, Cantonese, Taiwanese Hokkien, Japanese, Korean or English. Automatic transcription of Taiwanese is weaker. The interface comes in Traditional Chinese, Simplified Chinese, English and Japanese.
+
+Everything stays on your computer. It goes online only to search for songs and lyrics, to download songs, tools and models. There is no telemetry.
+
+## What you need
+
+> [!WARNING]
+> **Early stage.** Settings and the song format can still change without notice. See [Status](#status) for what has not been tested.
+
+The first start asks how you will use it, creates the owner account, and lists every download with its size before fetching anything. The Windows program is not code-signed, so SmartScreen shows a warning.
+
+| | Minimum | Recommended |
+| --- | --- | --- |
+| System | Windows 10 21H2, macOS 12, Ubuntu 22.04 | Windows 11 |
+| Memory | 8 GB | 16 GB |
+| GPU | None, but importing is slow | NVIDIA (GTX 16, RTX 20 or newer) with 8 GB or more, or Apple silicon with 16 GB of memory and macOS 14 (new, not yet tried on a real Mac) |
+| Disk | 30 GB | 60 GB or more, SSD |
+
+The step-by-step guide is in [docs/INSTALL.md](docs/INSTALL.md).
+
+## How a song is made
+
+```
+link or file ─→ separate vocals ─→ split lead and backing ─→ find lyrics ─→ check against the vocals
+                                                                                    │
+      sing ←── pitch guide, sections, difficulty ←── time every word ←── keep, fix or transcribe
+```
+
+A song can be sung as soon as the vocals are separated; timing and the pitch guide are added when they are ready. **Simple mode**, a setting of the host, skips the models entirely: just music, video and lyrics, with no scoring.
+
+A slider sets speed against quality in five steps, and shows how long a song takes on your computer. A second one limits the video memory that KeyUp may use. Every step separates lead from backing vocals, so the pitch guide follows the lead.
+
+| Step | Models (Mandarin, Japanese, Korean, English) | Needs |
+| --- | --- | --- |
+| Fastest | 9.0 GB | 4 GB of video memory |
+| Faster | 11.7 GB | 4 GB |
+| Balanced | 11.0 GB | 4 GB |
+| Fine, Best | 16.9 GB | 6 GB; 10 GB is recommended, and 16 GB of memory |
+| Processor only: Fastest, Faster | 1.4 to 2.2 GB | No GPU. Separation takes about three times the length of the song on eight cores |
+
+A GTX 16, an RTX 20 or anything newer from NVIDIA works. The GTX 10 series and older cards are too old for the current PyTorch, so the processor does the work there. On a Mac, Balanced needs 16 GB of memory, and 24 GB is recommended for Best.
+
+With a GPU, a Python environment of about 2.3 GB is downloaded as well.
+
+## Repository
+
+```
+crates/kara-core       Shared types and settings; generates the TypeScript types
+crates/kara-server     HTTP and WebSocket API, rooms, accounts; serves the web app
+crates/kara-pipeline   Importing: the steps that turn a file into a song
+crates/kara-media      YouTube, Spotify links, Bilibili, FFmpeg, decoding
+crates/kara-lyrics     Lyrics sources, formats, checking and readings
+crates/kara-ml         Model store, GPU queue, native ONNX inference
+crates/kara-dsp        Pitch detection, scoring, microphone effects, echo cancelling
+crates/kara-audio      Real-time audio on the host
+crates/kara-wasm       kara-dsp for the browser
+workers/ml             Python worker for the GPU models
+web                    Web app (Svelte 5, TypeScript, Vite)
+apps/desktop           Desktop app (Tauri 2)
+```
+
+## Building from source
+
+You need Rust 1.92, Node.js 22.12 and pnpm 11 or newer, plus Visual Studio Build Tools on Windows. The other systems' packages are listed in [docs/INSTALL.md](docs/INSTALL.md#building-from-source).
+
+```powershell
+./scripts/dev.ps1 -Demo     # server and web app with synthetic demo songs
+./scripts/build.ps1         # everything; the results are in dist/
+```
+
+On macOS and Linux, use `scripts/build.sh`.
+
+## Guides
+
+- [Install and deploy](docs/INSTALL.md): desktop, server, Docker, HTTPS for phone microphones, several computers, amplifiers and kiosks.
+- [Making a skin](docs/SKINS.md): file format, names for CSS, limits.
+- [Models](docs/MODELS.md): what each one does, its license, and commercial use.
+- [Contracts](docs/CONTRACTS.md): files, REST and WebSocket API, the audio engine.
+- [Design](DESIGN.md): the rules the interface follows.
+
+## Contributing
+
+Bug reports, fixes, translations and skins are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to set up the project and what a pull request needs. Thank you to everybody who has [contributed](https://github.com/owenliu0924/KeyUp/graphs/contributors) so far.
+
+## Status
+
+Pitch detection, scoring, echo cancelling and howling suppression were measured with recordings and simulated rooms. Not tested yet:
+
+- Amplifiers, mixers and speakers in a real room
+- Phones as microphones, and iPhones in general
+- The macOS desktop app, the GPU of a real Mac, and Linux distributions other than Arch
+- The Docker image with a graphics card, on a NAS or on an ARM computer
+- A complete install on a clean computer
+
+## License
+
+KeyUp's own code is available under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your choice.
+
+**The models are not included, and the default choices are for personal use.** They are downloaded from their authors when you choose them, each under its own license, which the app shows first. Some do not allow commercial use, and some state no license. [docs/MODELS.md](docs/MODELS.md) lists all of them, and what to change for a venue or a public service.
+
+FFmpeg, yt-dlp, Deno, uv and cloudflared are separate programs, also downloaded when needed. Third-party packages and their licenses are in [`web/public/licenses.txt`](web/public/licenses.txt). The animated emoji are Google's [Animated Noto Emoji](https://googlefonts.github.io/noto-emoji-animation/), CC BY 4.0.
+
+You need the rights to the songs and lyrics you use, and to any public performance. YouTube's terms of service do not allow downloading videos, and some lyrics sources have no official public API; whether to use them is your decision. KeyUp is not affiliated with any of the services, artists or karaoke companies it mentions.
+
+Song titles, lyrics, covers and video frames in the screenshots belong to their owners and only show what the program looks like.
