@@ -128,6 +128,11 @@ public partial class KaraokeController(KaraokeClient karaoke) : ControllerBase
         {
             return await work().ConfigureAwait(false);
         }
+        catch (OperationCanceledException) when (HttpContext.RequestAborted.IsCancellationRequested)
+        {
+            // The browser skips or stops loading all the time.
+            return new EmptyResult();
+        }
         catch (Exception e) when (!Response.HasStarted && !HttpContext.RequestAborted.IsCancellationRequested
             && (e is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException))
         {

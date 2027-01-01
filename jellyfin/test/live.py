@@ -177,9 +177,19 @@ def main(jellyfin, karaoke, repo):
 
     def items():
         r = call(f"{JELLYFIN}/Items?recursive=true&includeItemTypes=Audio", token=me)["Items"]
-        return {i["Name"]: i["Id"] for i in r} if len(r) == 2 else None
+        # The length is read last. Without it, Jellyfin gets no lyrics by itself.
+        ready = len(r) == 2 and all(i.get("RunTimeTicks") for i in r)
+        return {i["Name"]: i["Id"] for i in r} if ready else None
+
+    def scanned():
+        tasks = call(f"{JELLYFIN}/ScheduledTasks", token=me)
+        return all(t["State"] == "Idle" for t in tasks if t["Key"] == "RefreshLibrary")
 
     ids = until("the music library", items)
+    until("the library scan ends", scanned)
+    offers = call(f"{JELLYFIN}/Audio/{ids[SONG]}/RemoteSearch/Lyrics", token=me)
+    print("searching by hand finds", [(o["Id"], len(o["Lyrics"]["Lyrics"])) for o in offers])
+    check("searching by hand works", len(offers) == 1)
     task = next(
         t for t in call(f"{JELLYFIN}/ScheduledTasks", token=me) if t["Key"] == "DownloadLyrics"
     )
