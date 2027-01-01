@@ -19,6 +19,23 @@ model! {
         /// `POST /import/resolve`, not into an import.
         #[serde(default)]
         pub list: Option<SongList>,
+        /// Set when this video was found for a link that only names a song, such as one from
+        /// Spotify.
+        #[serde(default)]
+        pub matched: Option<Matched>,
+    }
+}
+model! {
+    /// What the link said about the song. An import should send `title` and `artist`, which are
+    /// more reliable than the title of the video.
+    pub struct Matched {
+        pub title: String,
+        pub artist: String,
+        pub duration_ms: Option<u32>,
+        /// Probably another version, such as a live recording.
+        pub uncertain: bool,
+        /// Other videos that may be the song, best first.
+        pub others: Vec<SearchHit>,
     }
 }
 model! {

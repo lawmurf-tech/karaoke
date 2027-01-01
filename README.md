@@ -5,23 +5,42 @@
   </picture>
 </p>
 
-<h1 align="center">KeyUp Karaoke</h1>
+<h1 align="center">Karaoke</h1>
 
-<p align="center"><b>Self-hosted karaoke for any song you can find. Paste a link or drop in a file, and it removes the vocals, finds and checks the lyrics, times every word, writes the pitch guide and scores you as you sing.</b></p>
+<p align="center"><b>Paste a YouTube or Spotify link and sing. It removes the vocals, finds the lyrics, times every word and scores you. A website you host yourself.</b></p>
 
 <p align="center">
-  <a href="https://github.com/owenliu0924/KeyUp/releases/latest"><img src="https://img.shields.io/github/v/release/owenliu0924/KeyUp?style=flat-square&label=Release&color=ff9ec0" alt="Latest release"></a>
-  <a href="https://github.com/owenliu0924/KeyUp/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/owenliu0924/KeyUp/build.yml?branch=main&style=flat-square&label=Build" alt="Build"></a>
-  <img src="https://img.shields.io/badge/Core-Rust-CE422B.svg?style=flat-square&logo=rust&logoColor=white" alt="Rust">
-  <img src="https://img.shields.io/badge/Web-Svelte_5-FF3E00.svg?style=flat-square&logo=svelte&logoColor=white" alt="Svelte 5">
-  <img src="https://img.shields.io/badge/Desktop-Tauri_2-24C8DB.svg?style=flat-square&logo=tauri&logoColor=white" alt="Tauri 2">
-  <img src="https://img.shields.io/badge/GPU_worker-Python-3776AB.svg?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <a href="https://github.com/lawmurf-tech/karaoke/releases/latest"><img src="https://img.shields.io/github/v/release/lawmurf-tech/karaoke?style=flat-square&label=Release&color=ff9ec0" alt="Latest release"></a>
+  <a href="https://github.com/lawmurf-tech/karaoke/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/lawmurf-tech/karaoke/build.yml?branch=main&style=flat-square&label=Build" alt="Build"></a>
   <img src="https://img.shields.io/badge/License-MIT_or_Apache--2.0-555555.svg?style=flat-square" alt="License">
 </p>
 
 <p align="center">
-  <a href="README.zh-TW.md">繁體中文</a> · <a href="#what-it-does">What it does</a> · <a href="#install">Install</a> · <a href="#how-a-song-is-made">How a song is made</a> · <a href="#guides">Guides</a> · <a href="CHANGELOG.md">Changelog</a>
+  <a href="#host-it">Host it</a> · <a href="#spotify-links">Spotify links</a> · <a href="#what-it-does">What it does</a> · <a href="#how-a-song-is-made">How a song is made</a> · <a href="#guides">Guides</a> · <a href="CHANGELOG.md">Changelog</a>
 </p>
+
+This is [KeyUp](https://github.com/owenliu0924/KeyUp) by Owen Liu and contributors, with Spotify links added. Nearly everything here is their work; [docs/UPSTREAM.md](docs/UPSTREAM.md) lists what was changed. The app itself still calls itself KeyUp.
+
+## Host it
+
+GitHub only stores the program. It runs on your own computer or server, and everybody else opens it in a browser.
+
+**Windows:** download `karaoke-server-<version>-windows-x64.zip` from [Releases](https://github.com/lawmurf-tech/karaoke/releases/latest), extract it, run `karaoke-server.exe` and open <http://localhost:7800>.
+
+**Docker** (Linux, NAS, server):
+
+```sh
+docker run -d --name karaoke --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v karaoke:/data ghcr.io/lawmurf-tech/karaoke:latest
+docker logs karaoke | grep "Setup code"
+```
+
+Then open `http://<host IP>:7800` and enter the setup code.
+
+Do not open port 7800 to the internet. [docs/INSTALL.md](docs/INSTALL.md) explains how to use your own domain with HTTPS, a graphics card in Docker, and microphones on phones.
+
+## Spotify links
+
+Paste a link to one song. Spotify is asked for the title, artist and length only, and no account is needed. The sound comes from the YouTube video that fits best, and you can choose another video if it picked the wrong version. Albums and playlists from Spotify are not supported.
 
 <p align="center">
   <img src="docs/assets/songs.webp" width="100%" alt="KeyUp song select: the chosen song fills the screen, with a slanted list of songs, difficulty and best scores on the right.">
@@ -35,7 +54,7 @@
 
 | Area | What it does |
 | --- | --- |
-| Import | YouTube, Bilibili, local files, and your own Jellyfin, Navidrome or Plex server, one by one or as a playlist. The song page also searches YouTube and Bilibili, so you can request a song you do not have yet: it takes its place in the queue at once, and later songs go first if it is not ready in time |
+| Import | YouTube, Spotify links, Bilibili, local files, and your own Jellyfin, Navidrome or Plex server, one by one or as a playlist. The song page also searches YouTube and Bilibili, so you can request a song you do not have yet: it takes its place in the queue at once, and later songs go first if it is not ready in time |
 | Lyrics | Looks lyrics up online, checks them against what is actually sung, and transcribes the song when nothing matches. Wrong lyrics can be swapped from the queue or the stage. Furigana, romaji, pinyin, jyutping and Tâi-lô. Japanese readings are chosen by listening to the singer |
 | Stage | Background video, word-by-word lyrics, a live pitch guide, and PERFECT / GREAT / GOOD / MISS for each line |
 | Scoring | Pitch, stability, expression, rhythm, long notes and technique, with a reason for every line. Three difficulty levels |
@@ -51,28 +70,14 @@
 
 Songs can be in Mandarin, Cantonese, Taiwanese Hokkien, Japanese, Korean or English. Automatic transcription of Taiwanese is weaker. The interface comes in Traditional Chinese, Simplified Chinese, English and Japanese.
 
-Everything stays on your computer. It goes online only to search for songs and lyrics, to download songs, tools and models, and to ask GitHub once a day whether there is a new version, which you can turn off. There is no telemetry.
+Everything stays on your computer. It goes online only to search for songs and lyrics, to download songs, tools and models. There is no telemetry.
 
-## Install
+## What you need
 
 > [!WARNING]
-> **Early stage.** KeyUp has only been sung with on one Windows PC and one Arch Linux laptop. Settings and the song format can still change without notice. See [Status](#status) for what has not been tested.
+> **Early stage.** Settings and the song format can still change without notice. See [Status](#status) for what has not been tested.
 
-Download the file for your system from [Releases](https://github.com/owenliu0924/KeyUp/releases/latest). Of these, only the Windows files have been tried on a real computer.
-
-| File | How to use it |
-| --- | --- |
-| `karaoke-<version>-windows-x64-setup.exe` | Installs for the current user. No administrator rights needed |
-| `karaoke-<version>-windows-x64-portable.zip` | Unzip the whole folder and run `karaoke.exe`. Everything stays in `data` beside it |
-| `karaoke-<version>-macos-arm64.dmg` | macOS 12 or later on Apple silicon. Untested |
-| `karaoke-<version>-linux-x64.deb`, `.AppImage` | Ubuntu 22.04 or later, and other distributions. Untested |
-| [`packaging/arch`](docs/INSTALL.md#macos-and-linux-desktop-apps) | Arch Linux: build and install with `makepkg -si` |
-| `karaoke-server-<version>-…` | Server only, opened from a browser |
-| [`ghcr.io/owenliu0924/keyup`](docs/INSTALL.md#docker-and-nas) | The server as a Docker image, for x86-64 and ARM64 |
-
-The first start asks how you will use it, creates the owner account, and lists every download with its size before fetching anything. The builds are not code-signed, so Windows SmartScreen shows a warning.
-
-KeyUp checks for a new version once a day and tells you when there is one. It downloads and installs it only after you choose to update. The portable copy and the `.deb` package show the notice too, but you replace them yourself.
+The first start asks how you will use it, creates the owner account, and lists every download with its size before fetching anything. The Windows program is not code-signed, so SmartScreen shows a warning.
 
 | | Minimum | Recommended |
 | --- | --- | --- |
@@ -81,7 +86,7 @@ KeyUp checks for a new version once a day and tells you when there is one. It do
 | GPU | None, but importing is slow | NVIDIA (GTX 16, RTX 20 or newer) with 8 GB or more, or Apple silicon with 16 GB of memory and macOS 14 (new, not yet tried on a real Mac) |
 | Disk | 30 GB | 60 GB or more, SSD |
 
-The step-by-step guide, with macOS, Linux, Docker and NAS, is in [docs/INSTALL.md](docs/INSTALL.md).
+The step-by-step guide is in [docs/INSTALL.md](docs/INSTALL.md).
 
 ## How a song is made
 
@@ -113,7 +118,7 @@ With a GPU, a Python environment of about 2.3 GB is downloaded as well.
 crates/kara-core       Shared types and settings; generates the TypeScript types
 crates/kara-server     HTTP and WebSocket API, rooms, accounts; serves the web app
 crates/kara-pipeline   Importing: the steps that turn a file into a song
-crates/kara-media      YouTube, Bilibili, FFmpeg, decoding
+crates/kara-media      YouTube, Spotify links, Bilibili, FFmpeg, decoding
 crates/kara-lyrics     Lyrics sources, formats, checking and readings
 crates/kara-ml         Model store, GPU queue, native ONNX inference
 crates/kara-dsp        Pitch detection, scoring, microphone effects, echo cancelling

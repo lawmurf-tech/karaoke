@@ -4,7 +4,7 @@ name: karaoke
 services:
   karaoke:
     # Downloaded if it is published for your system, compiled from this repository otherwise
-    image: ghcr.io/owenliu0924/keyup:latest
+    image: ghcr.io/lawmurf-tech/karaoke:latest
     build: { context: ../.., dockerfile: packaging/docker/Dockerfile }
     restart: unless-stopped
     ports:

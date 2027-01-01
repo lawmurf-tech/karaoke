@@ -198,6 +198,7 @@ fn hit(e: &Value) -> Option<SearchHit> {
         song_id: None,
         album: None,
         list: None,
+        matched: None,
     })
 }
 

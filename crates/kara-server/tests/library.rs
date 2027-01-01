@@ -290,6 +290,27 @@ async fn links_are_expanded() {
 }
 
 #[tokio::test]
+async fn spotify_links_are_only_looked_up() {
+    let s = start(Opts::default()).await;
+    let (owner, _) = s.owner().await;
+    let (t, _) = s.account("A", Role::Member).await;
+    let link = "https://open.spotify.com/track/3AJwUDP919kvQ9QcozQPxg";
+    let (st, v) = s.post("/import/resolve", Some(&t), json!({"text": link})).await;
+    assert_eq!(st.as_u16(), 200, "{v}");
+    assert_eq!(v[0]["platform"], "youtube");
+    assert_eq!(v[0]["matched"]["artist"], "示範歌手");
+    assert!(!v[0]["matched"]["others"][0]["url"].as_str().unwrap().contains("spotify"));
+    let fake = link.replace("spotify.com", "spotify.com.evil.example");
+    assert_eq!(s.post("/import/resolve", Some(&t), json!({"text": fake})).await.0, 403);
+    for who in [&owner, &t] {
+        let import = json!({"source": {"type": "url", "url": link}});
+        assert_eq!(s.post("/imports", Some(who), import).await.0, 400);
+    }
+    assert_eq!(s.get("/imports", Some(&owner)).await.1, json!([]));
+    s.stop().await;
+}
+
+#[tokio::test]
 async fn one_time_songs_leave_no_trace() {
     let s =
         start(Opts { patch: json!({"party": {"autoplay": false}}), ..Default::default() }).await;

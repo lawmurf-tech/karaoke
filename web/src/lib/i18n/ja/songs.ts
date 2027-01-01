@@ -62,7 +62,7 @@ export default {
   no_melody: '音程データなし、採点なし',
   needs_review: '歌詞の確認が必要',
   empty: 'ライブラリに曲がありません',
-  empty_hint: 'YouTubeやBilibiliのリンクを貼り付けるか、PCの音楽ファイルを選択します。',
+  empty_hint: 'YouTube、Spotify、Bilibiliのリンクを貼り付けるか、PCの音楽ファイルを選択します。',
   first: '最初の曲を追加',
   no_match: '「{q}」に一致する曲がありません',
   load_failed: 'ライブラリを読み込めません',

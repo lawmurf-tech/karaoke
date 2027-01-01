@@ -219,17 +219,17 @@ sudo ./install.sh
 
 ## Docker 與 NAS
 
-映像檔是 `ghcr.io/owenliu0924/keyup`，支援 x86-64 與 ARM64。裡面只有伺服器，模型在第一次設定時選擇。
+映像檔是 `ghcr.io/lawmurf-tech/karaoke`，支援 x86-64 與 ARM64。裡面只有伺服器，模型在第一次設定時選擇。
 
 ```sh
-docker run -d --name keyup --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v keyup:/data ghcr.io/owenliu0924/keyup:latest
+docker run -d --name keyup --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v keyup:/data ghcr.io/lawmurf-tech/karaoke:latest
 docker logs keyup | grep "Setup code"
 ```
 
 開啟 `http://<主機 IP>:7800`，輸入記錄裡的設定碼。使用 Compose：
 
 ```sh
-curl -LO https://raw.githubusercontent.com/owenliu0924/KeyUp/main/packaging/docker/docker-compose.yml
+curl -LO https://raw.githubusercontent.com/lawmurf-tech/karaoke/main/packaging/docker/docker-compose.yml
 docker compose up -d
 docker compose logs karaoke | grep "Setup code"
 ```
@@ -240,7 +240,7 @@ docker compose logs karaoke | grep "Setup code"
 - `KARAOKE_SHARED_ADDRESS` 是 Docker 網路的閘道。Docker 會把部分訪客藏在這個位址後面，這些連線一律視為外部。在 Docker Desktop（Windows、macOS）上所有人都是如此，家裡的手機也一樣：訪客要輸入房號（掃描 QR 碼會自動帶入），沒有設定 PIN 的帳號不能從手機登入，所有人共用一份次數限制。Linux 主機以 IPv4 連線時沒有這個限制。
 - 不要把 7800 直接開放到網際網路。要對外開放，請使用下方的 Caddy 或 Tailscale，並在路由器只開放 80 與 443。
 - Compose 檔使用固定網段 `172.30.78.0/24`，讓伺服器認得 Caddy。和你的網路重複時，把裡面所有的 `172.30.78` 一起改。
-- **更新**：先執行 `docker pull ghcr.io/owenliu0924/keyup:latest`，再執行 `docker rm -f keyup` 和第一個指令；使用 Compose 則執行 `docker compose pull && docker compose up -d`。資料會留在 volume 裡。
+- **更新**：先執行 `docker pull ghcr.io/lawmurf-tech/karaoke:latest`，再執行 `docker rm -f keyup` 和第一個指令；使用 Compose 則執行 `docker compose pull && docker compose up -d`。資料會留在 volume 裡。
 - **自行建置**：在專案根目錄執行 `docker build -f packaging/docker/Dockerfile -t keyup .`，需要約 10 GB 暫存空間。
 
 使用 NVIDIA 顯示卡時，主機要先安裝驅動程式與 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)，並在 `docker run` 加上 `--gpus all`。使用 Compose 則另外下載同一個資料夾的 `docker-compose.cuda.yml`，兩個檔案一起用：`docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d`。

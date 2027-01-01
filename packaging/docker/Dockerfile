@@ -25,9 +25,9 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,targe
  && cp /target/release/karaoke-server /usr/local/bin/karaoke-server
 
 FROM debian:trixie-slim
-LABEL org.opencontainers.image.title=KeyUp \
-      org.opencontainers.image.description="Turn any song into karaoke. Self-hosted and powered by ML." \
-      org.opencontainers.image.source=https://github.com/owenliu0924/KeyUp \
+LABEL org.opencontainers.image.title=Karaoke \
+      org.opencontainers.image.description="Sing along to YouTube and Spotify links. Self-hosted. Based on KeyUp." \
+      org.opencontainers.image.source=https://github.com/lawmurf-tech/karaoke \
       org.opencontainers.image.licenses="MIT OR Apache-2.0"
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl tini && rm -rf /var/lib/apt/lists/* \
  && useradd --uid 1000 --create-home karaoke && install -d -o karaoke -g karaoke /data

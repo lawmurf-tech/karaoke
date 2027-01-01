@@ -1,7 +1,7 @@
 //! Turns pasted text into songs that can be queued: finds every link and opens playlists.
 
 use super::ytdlp::media_info;
-use super::{MediaInfo, Sources, bilibili, servers, youtube};
+use super::{MediaInfo, Sources, bilibili, servers, spotify, youtube};
 use crate::error::{MediaError, Result};
 use crate::net::{host_is, parse_web_url};
 use futures_util::StreamExt;
@@ -187,6 +187,7 @@ pub(crate) fn hit_from_info(i: MediaInfo) -> SearchHit {
         song_id: None,
         album: i.album,
         list: None,
+        matched: None,
     }
 }
 
@@ -204,7 +205,8 @@ pub(crate) fn hit_from_json(
 }
 
 static START: LazyLock<Regex> = LazyLock::new(|| {
-    let hosts = r"(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be|bilibili\.com|b23\.tv)/";
+    let hosts =
+        r"(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be|bilibili\.com|b23\.tv|open\.spotify\.com)/";
     Regex::new(&format!(r"(?i)https?://|library://|{hosts}|bv1[a-z0-9]{{9}}"))
         .expect("link pattern")
 });
@@ -244,7 +246,10 @@ pub fn find_links(text: &str) -> Vec<String> {
         let known = servers::is_address(link)
             || START.find(link).is_some_and(|m| !m.as_str().ends_with("://"))
             || parse_web_url(link).is_ok_and(|u| {
-                ["youtube.com", "youtu.be", "bilibili.com", "b23.tv"].iter().any(|d| host_is(&u, d))
+                spotify::is_ours(&u)
+                    || ["youtube.com", "youtu.be", "bilibili.com", "b23.tv"]
+                        .iter()
+                        .any(|d| host_is(&u, d))
             });
         let stop = |c: char| !c.is_ascii() && (known || !c.is_alphanumeric());
         link = &link[..link.find(stop).unwrap_or(link.len())];
@@ -272,6 +277,8 @@ pub fn find_links(text: &str) -> Vec<String> {
 enum Target {
     Youtube(youtube::Target),
     Bilibili(bilibili::Link),
+    /// The id of a song.
+    Spotify(String),
     Server(String),
     Other(String),
 }
@@ -281,6 +288,7 @@ impl Target {
         match self {
             Self::Youtube(t) => format!("{t:?}"),
             Self::Bilibili(t) => format!("{t:?}"),
+            Self::Spotify(id) => format!("spotify {id}"),
             Self::Server(u) | Self::Other(u) => u.clone(),
         }
     }
@@ -391,6 +399,8 @@ impl Sources {
                 Target::Youtube(youtube::target(&url)?)
             } else if bilibili::is_ours(&url) {
                 Target::Bilibili(self.bilibili.link(raw).await?)
+            } else if spotify::is_ours(&url) {
+                Target::Spotify(spotify::track_id(&url)?)
             } else {
                 Target::Other(url.into())
             }
@@ -402,6 +412,7 @@ impl Sources {
         match target {
             Target::Youtube(t) => self.youtube.open(&t, sink).await,
             Target::Bilibili(t) => self.bilibili.open(&t, sink).await,
+            Target::Spotify(id) => self.spotify.open(&id, sink).await,
             Target::Server(u) => self.servers.open(&u, sink).await,
             Target::Other(u) => {
                 let info = super::MediaSource::probe(&*self.generic, &u).await?;

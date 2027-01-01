@@ -39,6 +39,7 @@ import {
   platformOf,
   serverOf,
 } from './parse';
+import { isSpotify, named as names, spotifyWhy, swap, versions } from './matched';
 import { isLive as live, isSimple, ready } from './progress';
 import { reviews } from './reviews.svelte';
 import { servers, siteOf, type Site } from './servers.svelte';
@@ -58,6 +59,8 @@ export type Draft = {
   /** Add to the queue once processed */
   enqueue: boolean;
   thumbnail?: string | null;
+  /** The video found for a Spotify link */
+  match?: SearchHit;
   /** Reading the video's title and cover */
   peeking?: boolean;
   /** The library already has this song */
@@ -337,17 +340,38 @@ class Imports {
         d.name = h.title || d.name;
         d.thumbnail = h.thumbnail;
         d.song_id = h.song_id;
+        if (h.matched) {
+          d.match = h;
+          d.url = h.url;
+          d.kind = siteOf(h);
+          d.title ||= h.matched.title;
+          d.artist ||= h.matched.artist;
+          d.error = null;
+        }
         const long = tooLong(h.duration_ms);
         if (long) {
           d.error = long;
           d.blocked = true;
         }
-      }
+      } else if (d && isSpotify(d.url)) d.error = t('import.spotify.none');
     } catch (e) {
       this.lack(e, `peek ${url}`, () => this.peek(url));
+      d = find();
+      if (d && isSpotify(d.url)) d.error = spotifyWhy(url, e) ?? codeText(e);
     }
     d = find();
     if (d) d.peeking = false;
+  }
+  /** Use another video for a song from Spotify. */
+  change(d: Draft, url: string) {
+    if (!d.match || d.busy) return;
+    const h = (d.match = swap(d.match, url));
+    d.url = h.url;
+    d.name = h.title;
+    d.thumbnail = h.thumbnail;
+    d.song_id = h.song_id;
+    d.error = tooLong(h.duration_ms);
+    d.blocked = !!d.error;
   }
   addPath(path: string) {
     this.push([
@@ -393,6 +417,11 @@ class Imports {
     if (lyricsTooBig(d.lyrics)) {
       d.error = t('editor.source.too_big');
       return false;
+    }
+    // Only the video can be imported, so it has to be found first.
+    if (isSpotify(d.url)) {
+      await this.peek(d.key);
+      if (isSpotify(d.url) || d.blocked) return false;
     }
     d.busy = true;
     d.error = null;
@@ -462,12 +491,12 @@ class Imports {
     try {
       const r = await api.resolveLinks(url, a.signal);
       if (a.signal.aborted) return;
-      this.hits = r.slice(0, 1);
-      if (!r.length) this.linkWhy = t('order.list.none');
+      this.hits = r.slice(0, 1).flatMap(versions);
+      if (!r.length) this.linkWhy = t(isSpotify(url) ? 'import.spotify.none' : 'order.list.none');
     } catch (e) {
       if (a.signal.aborted) return;
       this.lack(e, 'link', () => (a.signal.aborted ? undefined : this.link(q, url)));
-      this.linkWhy = codeText(e);
+      this.linkWhy = spotifyWhy(url, e) ?? codeText(e);
     }
     this.pending = [];
   }
@@ -487,6 +516,7 @@ class Imports {
         duration_ms: h.duration_ms ?? null,
         shown_title: h.title,
         keep: ordered.keep,
+        ...names(h),
       });
       this.started = { ...this.started, [h.url]: job.id };
       which.expect(job);
@@ -636,7 +666,13 @@ class Imports {
           this.batch && !a.signal.aborted ? this.resolve(ask) : undefined,
         );
       if (!a.signal.aborted)
-        this.batch = { urls: ask, phase: 'ready', error: codeText(e), hits: old, missing: 0 };
+        this.batch = {
+          urls: ask,
+          phase: 'ready',
+          error: (ask.every(isSpotify) && spotifyWhy(ask[0], e)) || codeText(e),
+          hits: old,
+          missing: 0,
+        };
     }
   }
   closeBatch() {
@@ -700,6 +736,7 @@ class Imports {
               temporary: false,
               // Its address says nothing to people.
               ...(serverOf(h.url) ? { shown_title: h.title } : {}),
+              ...names(h),
             })),
             this.target || null,
           );

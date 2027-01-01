@@ -1,7 +1,7 @@
 import type { Lang } from '@/lib/api';
 import { t } from '@/lib/i18n';
 export const LANGS: Lang[] = ['zh', 'yue', 'nan', 'ja', 'en', 'ko', 'other'];
-export type Platform = 'youtube' | 'bilibili' | 'other';
+export type Platform = 'youtube' | 'bilibili' | 'spotify' | 'other';
 /** Extract URLs from any text. Content shared from phones is often "title + URL". */
 export function urls(text: string): string[] {
   const out = new Map<string, string>();
@@ -11,7 +11,11 @@ export function urls(text: string): string[] {
   }
   if (!out.size) {
     const bare = text.trim();
-    if (/^(www\.|m\.)?(youtube\.com|youtu\.be|bilibili\.com|b23\.tv)\/\S+$/i.test(bare))
+    if (
+      /^(www\.|m\.)?(youtube\.com|youtu\.be|bilibili\.com|b23\.tv|open\.spotify\.com)\/\S+$/i.test(
+        bare,
+      )
+    )
       return [`https://${bare}`];
     if (/^BV[0-9A-Za-z]{10}$/.test(bare)) return [`https://www.bilibili.com/video/${bare}`];
   }
@@ -28,7 +32,9 @@ export function platformOf(url: string): Platform {
     ? 'youtube'
     : /(^|\.)(bilibili\.com|b23\.tv)$/.test(h)
       ? 'bilibili'
-      : 'other';
+      : h === 'open.spotify.com'
+        ? 'spotify'
+        : 'other';
 }
 /** The music server in the address of a song, album or playlist on it. */
 export const serverOf = (url: string): string | null =>
@@ -41,7 +47,7 @@ export function listKind(url: string): 'list' | 'one' | null {
   if (serverOf(url)) return /^library:\/\/\w+\/(album|playlist)\//.test(url) ? 'list' : null;
   const p = platformOf(url),
     u = URL.canParse(url) ? new URL(url) : null;
-  if (!u || p === 'other') return null;
+  if (!u || p === 'other' || p === 'spotify') return null;
   const path = u.pathname;
   if (p === 'youtube') {
     const video =

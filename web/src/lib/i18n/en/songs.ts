@@ -62,7 +62,7 @@ export default {
   no_melody: 'No pitch guide, not scored',
   needs_review: 'Lyrics need checking',
   empty: 'Your library is empty',
-  empty_hint: 'Paste a YouTube or Bilibili link, or choose music files on your computer.',
+  empty_hint: 'Paste a YouTube, Spotify or Bilibili link, or choose music files on your computer.',
   first: 'Import your first song',
   no_match: 'No songs in your library match “{q}”',
   load_failed: 'Couldn’t load the library',

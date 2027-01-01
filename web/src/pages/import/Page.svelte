@@ -30,6 +30,7 @@
   import Edit from './Edit.svelte';
   import { fromDrop, fromList } from './files';
   import Jobs from './Jobs.svelte';
+  import Match from './Match.svelte';
   import Review from './Review.svelte';
   import { reviews } from './reviews.svelte';
   import { ACCEPT, isArchive, listKind, urls } from './parse';
@@ -378,7 +379,10 @@
                         </button>
                       </small>{/if}{#if d.peeking}<small role="status">
                         {t('import.peeking')}
-                      </small>{/if}{#if d.error}<small class="err" role="alert">
+                      </small>{/if}{#if d.match?.matched}<Match
+                        {d}
+                        onchange={(url) => im.change(d, url)}
+                      />{/if}{#if d.error}<small class="err" role="alert">
                         {d.error}
                       </small>{/if}
                   </div>

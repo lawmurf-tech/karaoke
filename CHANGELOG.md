@@ -4,6 +4,13 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+## [0.3.7-spotify.1] - 2027-01-01
+
+The first version of this copy, based on KeyUp 0.3.7.
+
+### Added
+- Spotify links to single songs, on the "Songs" and "Import" pages. The title, artist and length come from Spotify, the sound from the YouTube video that fits best. On the "Import" page you can choose another video, and a notice appears when the version may be wrong.
+
 ## [0.3.7] - 2026-12-31
 
 ### Added

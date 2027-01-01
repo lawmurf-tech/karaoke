@@ -37,6 +37,7 @@ export const servers = new Servers();
 export const siteOf = (h: Pick<SearchHit, 'platform' | 'url'>): Site =>
   serverOf(h.url) ?? h.platform;
 export function siteName(site: Site): string {
+  if (site === 'spotify') return 'Spotify';
   if (site === 'youtube' || site === 'bilibili' || site === 'local') return t(`import.${site}`);
   return servers.list.find((s) => s.id === site)?.name ?? t('import.other');
 }

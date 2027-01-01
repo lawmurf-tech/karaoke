@@ -60,7 +60,7 @@ export default {
   no_melody: '沒有音高譜，不評分',
   needs_review: '歌詞待檢查',
   empty: '曲庫沒有歌曲',
-  empty_hint: '貼上 YouTube 或 Bilibili 的連結，或選擇電腦裡的音樂檔案。',
+  empty_hint: '貼上 YouTube、Spotify 或 Bilibili 的連結，或選擇電腦裡的音樂檔案。',
   first: '匯入第一首歌',
   no_match: '曲庫沒有符合「{q}」的歌曲',
   load_failed: '無法載入曲庫',

@@ -7,6 +7,7 @@ pub mod generic;
 pub mod local;
 pub mod resolve;
 pub mod servers;
+pub mod spotify;
 pub mod youtube;
 pub mod ytdlp;
 
@@ -347,6 +348,7 @@ pub struct Sources {
     online: Vec<Arc<dyn MediaSource>>,
     youtube: YoutubeSource,
     bilibili: BilibiliSource,
+    spotify: spotify::Spotify,
     generic: Arc<GenericSource>,
     servers: MusicServers,
     local: LocalSource,
@@ -359,6 +361,7 @@ impl Sources {
             (YoutubeSource::with(shared.clone()), BilibiliSource::with(shared.clone()));
         Ok(Self {
             online: vec![Arc::new(youtube.clone()), Arc::new(bilibili.clone())],
+            spotify: spotify::Spotify::with(shared.clone(), youtube.clone()),
             youtube,
             bilibili,
             generic: Arc::new(GenericSource::with(shared.clone())),

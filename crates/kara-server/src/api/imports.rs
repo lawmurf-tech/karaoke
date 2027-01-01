@@ -121,6 +121,10 @@ pub fn known_site(u: &str) -> bool {
         .iter()
         .any(|d| h == *d || h.strip_suffix(d).is_some_and(|r| r.ends_with('.')))
 }
+/// Links that only name a song. They can be looked up, but there is nothing to import from them.
+pub fn names_a_song(u: &str) -> bool {
+    url::Url::parse(u.trim()).is_ok_and(|u| kara_media::sources::spotify::is_ours(&u))
+}
 /// A local file specified by the owner. Returns the real path after resolving links, which is used
 /// from then on, so the checked file cannot be swapped.
 async fn local_file(path: &str) -> ApiResult<PathBuf> {
@@ -291,6 +295,7 @@ pub async fn resolve(
         .filter(|u| {
             !u.contains("://")
                 || known_site(u)
+                || names_a_song(u)
                 || is_address(u)
                 || (me.role == Role::Owner && check_url(u).is_ok())
         })
@@ -314,8 +319,15 @@ async fn have(app: &App, mut hits: Vec<SearchHit>) -> ApiResult<Vec<SearchHit>> 
     app.db
         .read(move |c| {
             for h in &mut hits {
-                h.song_id = library::by_source(c, h.platform, &h.external_id)?
-                    .filter(|i| library::get(c, i).is_ok_and(|s| s.is_some_and(|s| s.confirmed)));
+                let others = h.matched.iter_mut().flat_map(|m| &mut m.others);
+                for (platform, id, song) in
+                    std::iter::once((h.platform, &h.external_id, &mut h.song_id))
+                        .chain(others.map(|o| (o.platform, &o.external_id, &mut o.song_id)))
+                {
+                    *song = library::by_source(c, platform, id)?.filter(|i| {
+                        library::get(c, i).is_ok_and(|s| s.is_some_and(|s| s.confirmed))
+                    });
+                }
             }
             Ok(hits)
         })
@@ -364,6 +376,9 @@ async fn submit(app: &AppState, auth: &Auth, mut r: ImportRequest) -> ApiResult<
                 music_servers::of(&app.cfg.data_dir, url)?;
             } else {
                 check_url(url)?;
+                if names_a_song(url) {
+                    return Err(AppError::invalid("look the Spotify link up first"));
+                }
                 if me.role != Role::Owner && !known_site(url) {
                     return Err(AppError::forbidden("only the owner can import from other sites"));
                 }
@@ -742,6 +757,9 @@ mod tests {
         ] {
             assert!(!known_site(u), "{u}");
         }
+        let spotify = "https://open.spotify.com/track/3AJwUDP919kvQ9QcozQPxg";
+        assert!(names_a_song(spotify) && !known_site(spotify));
+        assert!(!names_a_song("https://open.spotify.com.evil.example/track/x"));
     }
     #[tokio::test]
     async fn local_paths() {

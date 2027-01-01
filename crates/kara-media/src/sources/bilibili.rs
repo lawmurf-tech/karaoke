@@ -552,6 +552,7 @@ fn hit(e: &Value, uploader: &str) -> Option<SearchHit> {
         song_id: None,
         album: None,
         list: None,
+        matched: None,
     })
 }
 
@@ -637,6 +638,7 @@ fn search_hits(data: &Value, limit: usize) -> Vec<SearchHit> {
                 song_id: None,
                 album: None,
                 list: None,
+                matched: None,
             })
         })
         .take(limit)

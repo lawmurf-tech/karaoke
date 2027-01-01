@@ -63,7 +63,7 @@ export default {
   no_melody: '没有音高谱，不评分',
   needs_review: '歌词待检查',
   empty: '曲库没有歌曲',
-  empty_hint: '粘贴 YouTube 或 Bilibili 的链接，或选择电脑里的音乐文件。',
+  empty_hint: '粘贴 YouTube、Spotify 或 Bilibili 的链接，或选择电脑里的音乐文件。',
   first: '导入第一首歌',
   no_match: '曲库里没有找到“{q}”',
   load_failed: '无法加载曲库',

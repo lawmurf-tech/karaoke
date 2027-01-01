@@ -22,7 +22,13 @@
     b.hits.map((h) => ({
       key: h.url,
       title: h.title,
-      sub: [siteOf(h) === 'other' ? '' : siteName(siteOf(h)), h.uploader, h.album]
+      sub: [
+        h.matched ? t('import.spotify.from') : '',
+        siteOf(h) === 'other' ? '' : siteName(siteOf(h)),
+        h.uploader,
+        h.album,
+        h.matched?.uncertain ? t('import.spotify.unsure') : '',
+      ]
         .filter(Boolean)
         .join(t('common.sep.comma')),
       thumb: h.thumbnail ?? null,

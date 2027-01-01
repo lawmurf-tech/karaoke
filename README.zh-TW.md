@@ -1,3 +1,5 @@
+> 這是原專案 [KeyUp](https://github.com/owenliu0924/KeyUp) 的說明，下載連結也屬於原專案。這個版本另外支援 Spotify 連結，安裝方式見 [README.md](README.md)。
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">

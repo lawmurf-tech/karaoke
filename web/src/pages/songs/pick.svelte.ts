@@ -8,6 +8,7 @@ import { session } from '@/lib/state/session.svelte';
 import { toast } from '@/lib/state/toast.svelte';
 import { ordered } from '@/app/queue/ordered.svelte';
 import { tooLong } from '../import/allowed';
+import { named } from '../import/matched';
 import { imports as im } from '../import/store.svelte';
 
 /** A pasted playlist or several links: check songs first, then add them to the queue. */
@@ -117,6 +118,7 @@ class Pick {
               duration_ms: h.duration_ms ?? null,
               shown_title: h.title,
               keep: ordered.keep,
+              ...named(h),
             })),
             null,
           ))

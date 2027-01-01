@@ -2,27 +2,32 @@
 
 English | [繁體中文](INSTALL.zh-TW.md)
 
+> This copy publishes a Windows server and a Docker image. The installers and desktop apps described below are made by the [original project](https://github.com/owenliu0924/KeyUp/releases/latest) and do not read Spotify links; to have both, [build from source](#building-from-source).
+
 ## Quick install (Windows)
 
-You need Windows 10 or 11, an internet connection and at least 30 GB of free space. KeyUp also works without a graphics card, but making songs takes longer.
+You need Windows 10 or 11, an internet connection and at least 30 GB of free space. It also works without a graphics card, but making songs takes longer.
 
-1. **Install.** Run `karaoke-<version>-windows-x64-setup.exe` and follow the steps.
-   If "Windows protected your PC" appears, make sure you trust where the file came from, then choose "More info" → "Run anyway".
-2. **Open KeyUp and choose how you will use it.** Choose "Living room" or "Party" for singing together, "Friends far away" for online rooms, or "Just me" for singing on this computer only.
-3. **Create the owner account.** Enter a name. The PIN has 6 digits or more. Set one if phones will connect.
-4. **Choose song languages and how songs are processed.** The option marked "Recommended" is a good choice. If you choose to download after setup, the next step lists every item and its size, and nothing downloads until you confirm.
-5. **Choose speakers and microphones,** then finish setup. When Windows asks about network access, choose "Allow" if you want to add songs from phones.
-6. **Import the first song.** Choose "Import songs" and paste a YouTube or Bilibili link, or choose an audio file on the computer. The first song waits for the models and the Python environment, which can take a long time on a slow connection.
-7. **Add songs from a phone.** Connect the phone to the same Wi-Fi and scan the QR code on the screen.
+1. **Download** `karaoke-server-<version>-windows-x64.zip` from [Releases](https://github.com/lawmurf-tech/karaoke/releases/latest) and extract the whole folder.
+2. **Start it.** Run `karaoke-server.exe`. If "Windows protected your PC" appears, make sure you trust where the file came from, then choose "More info" → "Run anyway". Keep the window open while you sing.
+3. **Open** <http://localhost:7800> in a browser on the same computer, choose how you will use it, and create the owner account. The PIN has 6 digits or more. Set one if phones will connect.
+4. **Choose song languages and how songs are processed.** The option marked "Recommended" is a good choice. Every item is listed with its size, and nothing downloads until you confirm.
+5. **Add the first song.** Paste a YouTube or Spotify link on the "Import" page. The first song waits for the models and the Python environment, which can take a long time on a slow connection.
+6. **Add songs from a phone.** Connect the phone to the same Wi-Fi and scan the QR code on the screen. When Windows asks about network access, choose "Allow".
 
 If you do not want to wait for downloads, or the computer cannot run the models, turn on "Simple mode" under Settings → Import. New songs then keep the vocals, have no scoring and need no models.
 
 If something does not work, see [Troubleshooting](#troubleshooting).
 
+## Spotify links
+
+Paste a link to one song (`https://open.spotify.com/track/…`). Spotify is only asked for the title, artist and length, without an account; the sound comes from the YouTube video that fits best. Check the video before importing and choose another one from the list if it is the wrong version. Albums, playlists and podcasts are not supported.
+
 > **Not tested yet:** a complete install on a clean computer, real microphones, speakers, amplifiers, phones and iPhones, and the macOS and Linux desktop apps. The server install steps for Linux and macOS and the kiosk steps have not been run either.
 
 ## Contents
 
+- [Spotify links](#spotify-links)
 - [Windows desktop app](#windows-desktop-app)
 - [Updating](#updating)
 - [macOS and Linux desktop apps](#macos-and-linux-desktop-apps)
@@ -220,17 +225,17 @@ For every option, run `karaoke-server --help`.
 
 ## Docker and NAS
 
-The image is `ghcr.io/owenliu0924/keyup`, for x86-64 and ARM64. It contains the server without any models; choose them in the first setup.
+The image is `ghcr.io/lawmurf-tech/karaoke`, for x86-64 and ARM64. It contains the server without any models; choose them in the first setup.
 
 ```sh
-docker run -d --name keyup --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v keyup:/data ghcr.io/owenliu0924/keyup:latest
+docker run -d --name keyup --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v keyup:/data ghcr.io/lawmurf-tech/karaoke:latest
 docker logs keyup | grep "Setup code"
 ```
 
 Open `http://<host IP>:7800` and enter the setup code. With Compose:
 
 ```sh
-curl -LO https://raw.githubusercontent.com/owenliu0924/KeyUp/main/packaging/docker/docker-compose.yml
+curl -LO https://raw.githubusercontent.com/lawmurf-tech/karaoke/main/packaging/docker/docker-compose.yml
 docker compose up -d
 docker compose logs karaoke | grep "Setup code"
 ```
@@ -241,7 +246,7 @@ docker compose logs karaoke | grep "Setup code"
 - `KARAOKE_SHARED_ADDRESS` is the gateway of the Docker network. Docker hides some visitors behind it, and they are then treated as external. On Docker Desktop (Windows, macOS) that is everyone, including phones at home: guests need the room code, which the QR code fills in for them, accounts without a PIN cannot sign in from a phone, and everyone shares one rate limit. Linux hosts do not have this limitation over IPv4.
 - Do not open port 7800 to the internet. To allow access from outside, use Caddy or Tailscale as described below, and only open ports 80 and 443 on the router.
 - The Compose file uses the fixed subnet `172.30.78.0/24` so that the server can recognize Caddy. If your network uses the same range, change every `172.30.78` in it.
-- **Update:** `docker pull ghcr.io/owenliu0924/keyup:latest`, then `docker rm -f keyup` and the first command again, or `docker compose pull && docker compose up -d`. The data stays in the volume.
+- **Update:** `docker pull ghcr.io/lawmurf-tech/karaoke:latest`, then `docker rm -f keyup` and the first command again, or `docker compose pull && docker compose up -d`. The data stays in the volume.
 - **Build it yourself:** `docker build -f packaging/docker/Dockerfile -t keyup .` in the root of the project. It needs about 10 GB of temporary space.
 
 For an NVIDIA graphics card, install the driver and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) on the host and add `--gpus all` to `docker run`. With Compose, download `docker-compose.cuda.yml` from the same folder too and use both files: `docker compose -f docker-compose.yml -f docker-compose.cuda.yml up -d`.

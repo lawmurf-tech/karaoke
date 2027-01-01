@@ -989,6 +989,7 @@ impl MediaSearch for DemoSearch {
                 song_id: None,
                 album: None,
                 list: None,
+                matched: None,
             }
         };
         Ok((0..limit.min(12))
@@ -1029,12 +1030,14 @@ impl MediaSearch for DemoSearch {
                 },
                 crate::util::sha256_hex(u.as_bytes()),
             );
+            let spotify = u.contains("open.spotify.com");
+            let first = r.hits.len();
             r.hits.extend((0..n).map(|i| SearchHit {
                 platform,
                 external_id: format!("{}-{i}", &key[..8]),
                 url: if let Some(s) = server.filter(|_| list) {
                     format!("library://{s}/demo{i}")
-                } else if list {
+                } else if list || spotify {
                     format!("https://www.youtube.com/watch?v=demo{i}")
                 } else {
                     u.clone()
@@ -1047,7 +1050,23 @@ impl MediaSearch for DemoSearch {
                 song_id: None,
                 album: server.map(|_| "示範專輯".into()),
                 list: None,
+                matched: None,
             }));
+            if let Some(h) = r.hits.get_mut(first).filter(|_| spotify) {
+                let other = SearchHit {
+                    external_id: "demo-other".into(),
+                    url: "https://www.youtube.com/watch?v=other".into(),
+                    title: "示範歌曲（現場版）".into(),
+                    ..h.clone()
+                };
+                h.matched = Some(Matched {
+                    title: "示範歌曲".into(),
+                    artist: "示範歌手".into(),
+                    duration_ms: h.duration_ms,
+                    uncertain: false,
+                    others: vec![other],
+                });
+            }
             r.links.push(kara_media::sources::LinkReport {
                 url: u,
                 is_list: list,
@@ -1087,6 +1106,7 @@ impl MediaSearch for DemoSearch {
             song_id: None,
             album: list.is_none().then(|| "示範專輯".into()),
             list,
+            matched: None,
         };
         let list = |kind, count| Some(SongList { kind, count: Some(count) });
         let mut out: Vec<_> = (0..limit.min(4))

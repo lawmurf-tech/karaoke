@@ -116,6 +116,14 @@ test('songs join the queue in the order of the list, library songs directly', as
   expect(st.send.mock.calls[0][0]).toMatchObject({ type: 'enqueue', song_id: 'B' });
   expect(pick.shown).toBe(false);
 });
+test('songs from Spotify keep their names', async () => {
+  const matched = { title: 'Song', artist: 'Band', uncertain: false, others: [] };
+  net.resolveLinks.mockResolvedValue([hit('a', { matched })]);
+  await pick.open(['https://l']);
+  choose('a');
+  await pick.send();
+  expect(net.importBatch.mock.calls[0][0][0]).toMatchObject({ title: 'Song', artist: 'Band' });
+});
 test('when part of the list fails, the rest stays chosen', async () => {
   net.importBatch.mockResolvedValueOnce([{ id: 'j' }]).mockRejectedValueOnce(new Error('x'));
   choose('a', 'b', 'c');

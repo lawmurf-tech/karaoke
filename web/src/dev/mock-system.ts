@@ -1301,6 +1301,8 @@ export function systemMock({ info, me, profiles, songs, jobs, hits }: World) {
       await new Promise((r) => setTimeout(r, 2500));
       if (text.includes('fail')) throw fail('source_unavailable', 502);
       if (text.includes('empty')) return [];
+      if (text.includes('open.spotify.com') && text.includes('/album/'))
+        throw fail('unsupported_format', 400);
       const base = hits('').filter(
           (h) => h.platform === (text.includes('bilibili') ? 'bilibili' : 'youtube'),
         ),
@@ -1317,6 +1319,15 @@ export function systemMock({ info, me, profiles, songs, jobs, hits }: World) {
           duration_ms: x.duration_ms,
           thumbnail: x.cover?.path ?? null,
           song_id: i % 9 === 3 ? x.id : null,
+          matched: text.includes('open.spotify.com')
+            ? {
+                title: x.title,
+                artist: x.artist,
+                duration_ms: x.duration_ms,
+                uncertain: text.includes('unsure'),
+                others: base.slice(1, 5),
+              }
+            : null,
         };
       });
     }

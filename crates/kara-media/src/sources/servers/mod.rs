@@ -705,6 +705,7 @@ impl MusicServerSource {
             song_id: None,
             album: None,
             list: Some(SongList { kind, count: l.total.and_then(|n| u32::try_from(n).ok()) }),
+            matched: None,
         })
     }
 
