@@ -557,6 +557,93 @@ pub(crate) fn pair_notes(lines: &[Line], own: &Owners, sung: &Sung, lead: Vec<No
     out.sort_by_key(|n| (n.start_ms, n.end_ms));
     out
 }
+/// Words for comparing lyrics of two sources. Each character of Chinese or Japanese is one.
+fn words(l: &Line) -> Vec<String> {
+    let mut v: Vec<String> = vec![];
+    let mut open = false;
+    for c in l.tokens.iter().flat_map(|t| t.text.chars()) {
+        if c == '\'' || c == '’' {
+            continue;
+        }
+        let wide = ('\u{2e80}'..'\u{ac00}').contains(&c);
+        if !c.is_alphanumeric() {
+            open = false
+        } else if open && !wide {
+            v.last_mut().expect("open").extend(c.to_lowercase())
+        } else {
+            v.push(c.to_lowercase().collect());
+            open = !wide
+        }
+    }
+    v
+}
+
+/// Says who sings a line by what another source has for the same words. Nothing changes unless that
+/// source knows more than these lyrics do and most of the words are the same.
+pub(crate) fn borrow(lines: &mut [Line], from: &[Line]) -> bool {
+    const MOST: usize = 4000;
+    let sung = |l: &[Line], p| l.iter().any(|l| l.part == p && !l.background);
+    let two = |l: &[Line]| post::count_parts(l) > 1;
+    let poor = !two(lines) || Singers::one_each(lines) && sung(from, Part::All);
+    if !poor || !two(from) {
+        return false;
+    }
+    let flat = |l: &[Line]| -> Vec<(usize, String)> {
+        l.iter()
+            .enumerate()
+            .filter(|l| !l.1.background)
+            .flat_map(|(i, l)| words(l).into_iter().map(move |w| (i, w)))
+            .collect()
+    };
+    let (a, b) = (flat(lines), flat(from));
+    if a.is_empty() || b.is_empty() || a.len() > MOST || b.len() > MOST {
+        return false;
+    }
+    // Longest common subsequence, from the end.
+    let w = b.len() + 1;
+    let mut best = vec![0u16; (a.len() + 1) * w];
+    for i in (0..a.len()).rev() {
+        for j in (0..b.len()).rev() {
+            best[i * w + j] = if a[i].1 == b[j].1 {
+                best[(i + 1) * w + j + 1] + 1
+            } else {
+                best[(i + 1) * w + j].max(best[i * w + j + 1])
+            }
+        }
+    }
+    if usize::from(best[0]) * 4 < a.len() * 3 {
+        return false;
+    }
+    let mut said: Vec<Vec<Part>> = vec![vec![]; lines.len()];
+    let (mut i, mut j) = (0, 0);
+    while i < a.len() && j < b.len() {
+        if a[i].1 == b[j].1 {
+            said[a[i].0].push(from[b[j].0].part);
+            (i, j) = (i + 1, j + 1)
+        } else if best[(i + 1) * w + j] >= best[i * w + j + 1] {
+            i += 1
+        } else {
+            j += 1
+        }
+    }
+    let mut last = None;
+    for (l, said) in lines.iter_mut().zip(said) {
+        let most =
+            said.iter().map(|p| (said.iter().filter(|x| *x == p).count(), *p)).max_by_key(|x| x.0);
+        let part = match most {
+            // More than an echo of the other: both sing in this line.
+            Some((n, p)) => Some(if n * 4 >= said.len() * 3 { p } else { Part::All }),
+            // Words that the other source does not have belong to whoever sang before.
+            None => last,
+        };
+        if let Some(p) = part {
+            l.part = p;
+            last = Some(p)
+        }
+    }
+    true
+}
+
 /// Whether the two sing different notes for a good part of a line. An octave is the same melody.
 fn two_melodies(l: &Line, sung: &Sung) -> bool {
     let cut = |n: &Note| (n.start_ms.max(l.start_ms), n.end_ms.min(l.end_ms), n.midi);
@@ -686,6 +773,57 @@ mod tests {
         assert!(Singers::one_each(&x));
         x[2].part = all;
         assert!(!Singers::one_each(&x));
+    }
+    #[test]
+    fn another_source_knows_who_sings() {
+        use Part::{A, All, B};
+        let sheet = |v: &[(Part, &str)]| -> Vec<Line> {
+            v.iter()
+                .enumerate()
+                .map(|(i, (p, t))| {
+                    let words: Vec<String> = t.split(' ').map(|w| format!("{w} ")).collect();
+                    let words: Vec<&str> = words.iter().map(|w| w.as_str()).collect();
+                    let mut l = line(&format!("l{i}"), i as u32 * 1000, &words, 100);
+                    l.part = *p;
+                    l
+                })
+                .collect()
+        };
+        let parts = |l: &[Line]| l.iter().map(|l| l.part).collect::<Vec<_>>();
+        let rich = sheet(&[
+            (A, "I woke up from a dream"),
+            (B, "You were walking away from me"),
+            (All, "Wherever you go I will follow"),
+            (All, "We hold on for a while"),
+            (B, "Right next to you"),
+            (A, "Next to you"),
+        ]);
+        // Cut into lines in another way, with other spelling, and a word more.
+        let plain = [
+            (A, "I woke up, from a dream"),
+            (A, "You were walking away from me Wherever you go"),
+            (A, "I WILL follow"),
+            (A, "Ooh"),
+            (A, "We hold on for a while"),
+            (A, "Right next to you"),
+            (A, "Next to you"),
+        ];
+        let mut x = sheet(&plain);
+        assert!(borrow(&mut x, &rich));
+        assert_eq!(parts(&x), [A, All, All, All, All, B, A]);
+        // Two names but no line for both is less than the other source knows.
+        let mut x = sheet(&plain);
+        x[1].part = B;
+        assert!(borrow(&mut x, &rich));
+        // Lyrics that know as much stay as they are.
+        let mut x = sheet(&plain);
+        (x[1].part, x[4].part) = (B, All);
+        assert!(!borrow(&mut x, &rich));
+        // Another song, and a source that knows nothing.
+        let mut x = sheet(&[(A, "Something else entirely"), (A, "With other words in it")]);
+        assert!(!borrow(&mut x, &rich) && parts(&x) == [A, A]);
+        assert!(!borrow(&mut sheet(&plain), &sheet(&plain)));
+        assert!(!borrow(&mut [], &rich));
     }
     #[test]
     fn hints_of_two_singers() {

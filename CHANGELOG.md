@@ -4,6 +4,11 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+## [0.3.7-spotify.8] - 2027-01-02
+
+### Added
+- Who sings which line of a duet is now looked up at [LRC.red](https://lrc.red) and [Better Lyrics](https://betterlyrics.org), which also know the lines that both sing. That works even if the lyrics themselves come from another source. It can be turned off in Settings → Import. For a song that is already in the library, choose Reprocess → Search lyrics again and time them.
+
 ## [0.3.7-spotify.7] - 2027-01-02
 
 ### Added

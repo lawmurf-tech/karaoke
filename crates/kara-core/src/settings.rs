@@ -290,6 +290,10 @@ model! {
         pub max_video_height: u32,
         pub keep_original_audio: bool,
         pub lyric_providers: Vec<String>,
+        /// Also ask the source that knows who sings which line of a duet. Apart from the others, so
+        /// that it is on for everybody who had chosen sources before it existed.
+        #[serde(default = "on")]
+        pub lyric_singers: bool,
         pub cookies_file: Option<String>,
         pub proxy: Option<String>,
         pub storage_limit_gb: Option<f32>,
@@ -299,6 +303,16 @@ model! {
         /// separation, no lyrics checking, and no pitch or scoring.
         #[serde(default)]
         pub mode: crate::ImportMode,
+    }
+}
+impl ImportSettings {
+    /// The sources to ask for lyrics. None at all if they are not searched online.
+    pub fn sources(&self) -> Vec<String> {
+        let mut v = self.lyric_providers.clone();
+        if self.lyric_singers && !v.is_empty() {
+            v.push("lrcred".into())
+        }
+        v
     }
 }
 model! {
@@ -950,6 +964,7 @@ impl AppSettings {
                 lyric_providers: ["lrclib", "amll", "netease", "qq", "kugou"]
                     .map(String::from)
                     .to_vec(),
+                lyric_singers: true,
                 cookies_file: None,
                 proxy: None,
                 storage_limit_gb: None,

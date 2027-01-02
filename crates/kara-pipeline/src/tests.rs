@@ -736,6 +736,26 @@ async fn invalid_requests() {
     );
 }
 
+/// The lyrics that fit best come from one source, and who sings them from another, even if more
+/// candidates than are compared come before it.
+#[tokio::test]
+async fn singers_from_another_source() {
+    use kara_core::Part;
+    let r = Rig::new();
+    {
+        let mut s = r.lyrics.sheets.lock().unwrap();
+        let ids = ["n1", "n2", "n3", "n4", "n5", "n6"];
+        s.extend(ids.map(|i| sheet(LyricOrigin::Netease, i, "2000|nothing of this is sung")));
+        let duet = "2000|hello my world\n8000|[B]sing with me now\n14000|[*]hello my world oh";
+        s.push(sheet(LyricOrigin::Lrcred, "duet", duet));
+    }
+    r.end(&r.import().id).await;
+    let song = only_song(&r);
+    let c = r.p.library().chart(&song.id).unwrap();
+    assert_eq!(song.quality.origin, LyricOrigin::Lrclib);
+    assert_eq!(c.lines.iter().map(|l| l.part).collect::<Vec<_>>(), [Part::A, Part::B, Part::All]);
+}
+
 #[tokio::test]
 async fn reprocess_and_other_lyrics() {
     let r = Rig::new();

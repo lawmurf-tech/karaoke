@@ -816,6 +816,8 @@ export default {
     netease: '网易云音乐',
     qq: 'QQ 音乐',
     kugou: '酷狗音乐',
+    lrcred: 'LRC.red, Better Lyrics',
+    singers: '还能标出对唱中每句由谁唱',
     unofficial: '非官方接口，可能暂时失效',
     cookies_none: '未导入',
     cookies_added: '{date} 导入',

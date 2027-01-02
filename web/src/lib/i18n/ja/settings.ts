@@ -1009,6 +1009,8 @@ export default {
     netease: 'NetEase Cloud Music',
     qq: 'QQ Music',
     kugou: 'KuGou Music',
+    lrcred: 'LRC.red, Better Lyrics',
+    singers: 'デュエットで誰がどこを歌うかもわかります',
     unofficial: '非公式APIのため、一時的に使えないことがあります',
     cookies_none: '未登録',
     cookies_added: '{date}に登録',

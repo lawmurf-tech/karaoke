@@ -38,6 +38,7 @@ required in distributions). Chinese script conversion is ferrous-opencc (Apache-
 
 ## Online sources
 
-LRCLIB and the AMLL TTML database (CC0 1.0) are open services. NetEase, QQ Music and Kugou are
+LRCLIB and the AMLL TTML database (CC0 1.0) are open services. LRC.red is free to read without
+an account, and Better Lyrics (https://betterlyrics.org) has a documented public API. NetEase, QQ Music and Kugou are
 reached through undocumented public endpoints; the lyrics belong to their owners and are only
 fetched on request.

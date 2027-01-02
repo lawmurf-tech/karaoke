@@ -1038,6 +1038,8 @@ export default {
     netease: 'NetEase Cloud Music',
     qq: 'QQ Music',
     kugou: 'Kugou Music',
+    lrcred: 'LRC.red, Better Lyrics',
+    singers: 'Also says who sings what in duets',
     unofficial: 'Unofficial access, may stop working at times',
     cookies_none: 'Not added',
     cookies_added: 'Added {date}',

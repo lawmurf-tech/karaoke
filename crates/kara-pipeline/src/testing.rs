@@ -544,7 +544,14 @@ impl LyricsPort for FakeLyrics {
             .enumerate()
             .map(|(i, l)| {
                 let (a, t) = l.split_once('|').unwrap_or(("0", l));
-                make_line(format!("l{i}"), a.parse().unwrap_or(0), t, s.origin)
+                // "[B]" and "[*]" say who sings.
+                let (part, t) = match (t.strip_prefix("[B]"), t.strip_prefix("[*]")) {
+                    (Some(t), _) => (Part::B, t),
+                    (_, Some(t)) => (Part::All, t),
+                    _ => (Part::A, t),
+                };
+                let l = make_line(format!("l{i}"), a.parse().unwrap_or(0), t, s.origin);
+                Line { part, ..l }
             })
             .collect())
     }
@@ -944,6 +951,7 @@ impl Rig {
             max_video_height: 720,
             keep_original_audio: true,
             lyric_providers: vec!["lrclib".into()],
+            lyric_singers: false,
             cookies_file: None,
             mode: Default::default(),
             proxy: None,
