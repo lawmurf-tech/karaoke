@@ -117,6 +117,17 @@
             </span>
           </label>
         </li>{/each}
+      <li>
+        <label>
+          <input
+            type="checkbox"
+            checked={i.lyric_singers}
+            onchange={(e) => store.save({ import: { lyric_singers: e.currentTarget.checked } })}
+          /><span>
+            <b>{t('settings.import.lrcred')}</b><small>{t('settings.import.singers')}</small>
+          </span>
+        </label>
+      </li>
     </ul>
   </Row>
 {:else}

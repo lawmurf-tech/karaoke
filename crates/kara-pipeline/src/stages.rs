@@ -2034,7 +2034,7 @@ async fn search(
         duration_ms: song.duration_ms,
         lang: song.lang,
         aliases: info.aliases.clone(),
-        providers: p.settings().lyric_providers,
+        providers: p.settings().sources(),
         only: only.to_vec(),
         exact: false,
     };
@@ -2055,7 +2055,13 @@ async fn search(
         naming::look_up(&*p.lyrics, &q, info.about.as_ref().filter(|_| !info.by_user), &ctx.cancel)
             .await?;
     ctx.progress(0.5);
-    let good = &found.candidates[..found.promising.min(found.candidates.len())];
+    let mut good = found.candidates[..found.promising.min(found.candidates.len())].to_vec();
+    // The only one that reliably says who sings a line is always among those that are fetched.
+    if let Some(i) =
+        good.iter().position(|c| c.origin == LyricOrigin::Lrcred).filter(|i| *i >= COMPARE)
+    {
+        good[COMPARE - 1..=i].rotate_right(1)
+    }
     let (now, rest) = good.split_at(good.len().min(COMPARE));
     let (sheets, mut failure, refused) = fetch_all(p, song, info, now, ctx).await?;
     let later = Later {
@@ -3008,7 +3014,9 @@ async fn pick(
     .into_iter()
     .flatten()
     .any(|t| kara_media::title::parse_title(t, None).flags.karaoke);
+    let id = song.id.clone();
     blocking(move || {
+        let best = || -> Result<Picked> {
         let mut scores = vec![];
         // The user's choice, or lyrics supplied with the import, are not up for discussion.
         let trusted = sheets.first().filter(|s| chosen || s.origin == LyricOrigin::User);
@@ -3060,6 +3068,19 @@ async fn pick(
             Some((s, _)) if h.chars() * 8 < s.text.chars().filter(|c| c.is_alphanumeric()).count() && (h.chars() as f32) < 40.0 * dur as f32 / 60_000.0 => by_name(scores),
             _ => from_model(scores),
         }
+        };
+        let mut best = best()?;
+        // The best words and the source that knows who sings them are often not the same.
+        if !best.2.trusted && !best.0.is_empty() {
+            for s in &sheets {
+                if cancel.is_cancelled() { return Err(PipelineError::cancelled()) }
+                let Ok(from) = port.lines(s, pick_lang(lang, s)) else { continue };
+                if duet::borrow(&mut best.0, &from) {
+                    tracing::info!(song = %id, origin = ?s.origin, "another source knows who sings which line");
+                }
+            }
+        }
+        Ok(best)
     }).await
 }
 
@@ -3132,7 +3153,7 @@ async fn identify(
     lang: Lang,
     ctx: &TaskCtx,
 ) -> Result<Option<Vec<Sheet>>> {
-    let providers = p.settings().lyric_providers;
+    let providers = p.settings().sources();
     let mut named = match heard {
         Some(h) if !providers.is_empty() => match p
             .lyrics

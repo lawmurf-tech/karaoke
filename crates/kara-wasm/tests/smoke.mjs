@@ -39,7 +39,7 @@ const chart = {
     background: false,
     tokens: [],
     translations: {},
-    origin: "user",
+    origin: "lrcred",
     confidence: 1,
   })),
   notes: notes.map((midi, i) => {

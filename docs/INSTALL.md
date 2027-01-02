@@ -40,6 +40,7 @@ For an album or playlist, you choose the songs before anything is imported. Ever
 - [HTTPS and phone microphones](#https-and-phone-microphones)
 - [Sharing work between computers](#sharing-work-between-computers)
 - [Amplifiers and karaoke rooms](#amplifiers-and-karaoke-rooms)
+- [TV](#tv)
 - [Kiosk](#kiosk)
 - [Phones](#phones)
 - [Building from source](#building-from-source)
@@ -403,6 +404,15 @@ The amplifier sends the voices straight to the speakers, and the computer only p
 - **Latency:** after you change the wiring, choose "Calibrate" under Settings → "Audio". Lyrics and scoring follow the measured time. Without microphones, set "Sound delay" by hand. If the picture is later than the sound, change "Picture delay". If only the video is off, change "Video offset".
 - **A microphone that listens to the room:** turn off the lead vocals and keep the phone at least 1 metre from the speakers. The phone must reach the host's HTTPS address, see [HTTPS and phone microphones](#https-and-phone-microphones). If the room has no shared network, use the computer's microphone or a phone hotspot.
 - **Two singers with different melodies** on one shared signal score clearly lower. For separate scores, give each microphone its own signal.
+
+## TV
+
+- **Cast from Chrome:** open `http://localhost:7800` on the host computer and press the cast button at the top. The stage opens on a Chromecast or a TV with Google Cast, and the computer stays the remote. Microphones connected to the computer do not work this way.
+- **Cast with microphones:** open the stage in Chrome or Edge, then choose Cast from the menu of the browser and cast the tab. The sound of microphones and songs stays on time best if the speakers are connected to the computer.
+- **Browser of the TV:** open `http://<address of the host>:7800/stage`. Songs play there without HTTPS.
+- **Jellyfin app:** see [Music servers](#music-servers).
+
+None of this has been tried on a real TV yet.
 
 ## Kiosk
 

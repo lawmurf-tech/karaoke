@@ -415,7 +415,7 @@ fn picture(data: &Path, id: &str, kind: Kind) -> PathBuf {
 
 // ---- Settings ----
 /// Settings that also apply on another computer.
-const PORTABLE: [&str; 14] = [
+const PORTABLE: [&str; 15] = [
     "/locale",
     "/features",
     "/party",
@@ -429,6 +429,7 @@ const PORTABLE: [&str; 14] = [
     "/import/max_video_height",
     "/import/keep_original_audio",
     "/import/lyric_providers",
+    "/import/lyric_singers",
     "/import/confirm",
 ];
 /// Belong to this computer and its wiring, disks and network; not restored by default.

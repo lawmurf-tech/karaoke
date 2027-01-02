@@ -986,7 +986,7 @@ impl Pipeline {
         let base = LyricQuery {
             duration_ms: song.duration_ms,
             lang: song.lang,
-            providers: self.settings().lyric_providers,
+            providers: self.settings().sources(),
             only: vec![],
             ..Default::default()
         };

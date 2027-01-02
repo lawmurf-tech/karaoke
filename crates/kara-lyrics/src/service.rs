@@ -9,8 +9,8 @@ use crate::{
     identify::{Identified, identify},
     parts::detect_parts,
     providers::{
-        LyricProvider, amll::Amll, http::Http, kugou::Kugou, lrclib::Lrclib, netease::Netease,
-        preview, qq::Qq,
+        LyricProvider, amll::Amll, http::Http, kugou::Kugou, lrclib::Lrclib, lrcred::Lrcred,
+        netease::Netease, preview, qq::Qq,
     },
     rank::Ranker,
     text::{detect_language, fold},
@@ -47,6 +47,7 @@ impl Default for LyricsConfig {
                 LyricOrigin::Netease,
                 LyricOrigin::Qq,
                 LyricOrigin::Kugou,
+                LyricOrigin::Lrcred,
             ],
             timeout: Duration::from_secs(8),
         }
@@ -170,6 +171,7 @@ impl LyricsService {
                 LyricOrigin::Netease => v.push(Arc::new(Netease::new(http.clone()))),
                 LyricOrigin::Qq => v.push(Arc::new(Qq::new(http.clone()))),
                 LyricOrigin::Kugou => v.push(Arc::new(Kugou::new(http.clone()))),
+                LyricOrigin::Lrcred => v.push(Arc::new(Lrcred::new(http.clone()))),
                 o => {
                     return Err(LyricsError::Unsupported(format!("{o:?} is not an online source")));
                 }
@@ -230,7 +232,7 @@ impl LyricsService {
             h.candidate.has_word_sync,
             h.candidate.has_line_sync,
         ) {
-            (LyricOrigin::Amll, ..) => 0.03,
+            (LyricOrigin::Amll | LyricOrigin::Lrcred, ..) => 0.03,
             (_, true, _) => 0.025,
             (LyricOrigin::Netease | LyricOrigin::Qq | LyricOrigin::Kugou, ..) => 0.015,
             (_, _, true) => 0.01,

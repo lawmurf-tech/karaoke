@@ -182,6 +182,7 @@ export function systemMock({ info, me, profiles, songs, jobs, hits }: World) {
       max_video_height: 1080,
       keep_original_audio: true,
       lyric_providers: ['lrclib', 'amll', 'netease', 'qq', 'kugou'],
+      lyric_singers: true,
       cookies_file: null,
       proxy: null,
       storage_limit_gb: null,

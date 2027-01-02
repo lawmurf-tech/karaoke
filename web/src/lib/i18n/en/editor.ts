@@ -168,6 +168,7 @@ export default {
     netease: 'NetEase Cloud Music',
     qq: 'QQ Music',
     kugou: 'Kugou Music',
+    lrcred: 'LRC.red, Better Lyrics',
     embedded: 'Included in file',
     user: 'Entered by hand',
     model: 'Transcribed by model',

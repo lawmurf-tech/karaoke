@@ -64,6 +64,8 @@ model! {
         Netease,
         Qq,
         Kugou,
+        /// LRC.red, and Better Lyrics for what it does not find.
+        Lrcred,
         Embedded,
         User,
         Model,

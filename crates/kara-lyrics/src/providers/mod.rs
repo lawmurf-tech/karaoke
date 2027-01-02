@@ -1,6 +1,7 @@
 //! Where lyrics come from. Every provider works without an account.
 //!
-//! LRCLIB is an official open API and the AMLL database is CC0. NetEase, QQ Music and Kugou
+//! LRCLIB is an official open API and the AMLL database is CC0. LRC.red and Better Lyrics are open to
+//! everybody. NetEase, QQ Music and Kugou
 //! are undocumented public endpoints that can change or disappear at any time; the service
 //! treats each as optional.
 
@@ -9,6 +10,7 @@ pub mod crypto;
 pub mod http;
 pub mod kugou;
 pub mod lrclib;
+pub mod lrcred;
 pub mod netease;
 pub mod qq;
 

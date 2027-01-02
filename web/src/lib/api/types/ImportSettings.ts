@@ -2,7 +2,12 @@
 import type { ConfirmMode } from "./ConfirmMode";
 import type { ImportMode } from "./ImportMode";
 
-export type ImportSettings = { max_video_height: number, keep_original_audio: boolean, lyric_providers: Array<string>, cookies_file?: string | null, proxy?: string | null, storage_limit_gb?: number | null, confirm: ConfirmMode, 
+export type ImportSettings = { max_video_height: number, keep_original_audio: boolean, lyric_providers: Array<string>, 
+/**
+ * Also ask the source that knows who sings which line of a duet. Apart from the others, so
+ * that it is on for everybody who had chosen sources before it existed.
+ */
+lyric_singers: boolean, cookies_file?: string | null, proxy?: string | null, storage_limit_gb?: number | null, confirm: ConfirmMode, 
 /**
  * How new songs are processed. `Simple` is for hosts that cannot run the models: no
  * separation, no lyrics checking, and no pitch or scoring.

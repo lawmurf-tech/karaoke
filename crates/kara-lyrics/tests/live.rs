@@ -24,9 +24,12 @@ fn describe(raw: &RawLyrics) -> String {
 }
 
 async fn probe(origin: LyricOrigin, title: &str, artist: &str) {
+    probe_ms(origin, title, artist, None).await
+}
+async fn probe_ms(origin: LyricOrigin, title: &str, artist: &str, ms: Option<u32>) {
     let s =
         LyricsService::new(LyricsConfig { sources: vec![origin], ..Default::default() }).unwrap();
-    let r = s.search_all(&SongQuery::new(title, artist)).await;
+    let r = s.search_all(&SongQuery { duration_ms: ms, ..SongQuery::new(title, artist) }).await;
     let p = &r.providers[0];
     println!(
         "{origin:?}: {} candidates in {} ms, error {:?}, best rank {:?}",
@@ -66,6 +69,12 @@ async fn qq() {
 #[ignore = "network"]
 async fn kugou() {
     probe(LyricOrigin::Kugou, "Lemon", "米津玄師").await;
+}
+#[tokio::test]
+#[ignore = "network"]
+async fn lrcred() {
+    probe(LyricOrigin::Lrcred, "Shallow", "Lady Gaga, Bradley Cooper").await;
+    probe_ms(LyricOrigin::Lrcred, "Die With A Smile", "Lady Gaga, Bruno Mars", Some(251_700)).await;
 }
 /// The lyric endpoint is separate from search, which is often refused. Id from the AMLL index.
 #[tokio::test]
