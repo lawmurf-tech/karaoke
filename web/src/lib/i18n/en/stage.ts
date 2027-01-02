@@ -67,6 +67,28 @@ export default {
     hint: 'The audio file is missing or can’t be read.',
     engine:
       'This browser can’t start the audio engine. Use the latest Chrome, Edge, Firefox or Safari.',
+    insecure:
+      'Browsers only play songs on a secure address, and this one isn’t. The song itself is fine.',
+    here: 'I’m on the host computer',
+    other: 'I’m on another device',
+  },
+  tv: {
+    title: 'Cast to TV',
+    why: 'Opens the stage on your TV. This computer stays the remote: choose songs here as usual.',
+    go: 'Choose a TV',
+    mics: 'Mics plugged into this computer don’t work this way. Use a phone as the mic, or cast from the browser menu instead.',
+    menu: 'From the browser menu',
+    step_stage: 'Open the stage.',
+    step_menu:
+      'In Chrome, open the ⋮ menu and choose “Cast, save and share”, then “Cast”. In Edge, open the … menu and choose “More tools”, then “Cast media to device”.',
+    step_pick:
+      'Choose your TV. If asked what to show, choose this tab so that the sound is sent too.',
+    insecure:
+      'Casting with one click only works on the host computer itself. If that’s where you are, continue here. Otherwise use the browser menu.',
+    on: 'The stage is on your TV.',
+    stop: 'Stop casting',
+    none: 'No TV found. Check that it’s on and on the same network as this computer.',
+    failed: 'Couldn’t cast to the TV. Try casting from the browser menu instead.',
   },
   buffering: 'Buffering',
   interlude: 'Interlude',

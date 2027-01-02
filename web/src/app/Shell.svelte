@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    Cast,
     Download,
     ListMusic,
     ListVideo,
@@ -19,6 +20,7 @@
   import { desktop, updates } from '@/lib/state/updates.svelte';
   import Avatar from '@/lib/ui/Avatar.svelte';
   import Button from '@/lib/ui/Button.svelte';
+  import IconButton from '@/lib/ui/IconButton.svelte';
   import Logo from '@/lib/ui/Logo.svelte';
   import { canKeep } from '@/pages/import/allowed';
   import { reviews } from '@/pages/import/reviews.svelte';
@@ -26,6 +28,8 @@
   import Current from '@/lib/scene/Current.svelte';
   import ExportRow from './ExportRow.svelte';
   import NowBar from './NowBar.svelte';
+  import TvSheet from './TvSheet.svelte';
+  import { tv } from './tv.svelte';
   import UpdateSheet from './UpdateSheet.svelte';
   import { go, router } from './router.svelte';
   import { quiet } from '@/lib/state/where.svelte';
@@ -33,6 +37,7 @@
   import { stageBack } from './stage-back.svelte';
 
   let { bare = false, children }: { bare?: boolean; children: Snippet } = $props();
+  let casting = $state(false);
   /** Imports waiting for this person to review. */
   const ask = $derived(reviews.mine.length);
   $effect(() => reviews.watch({ path: () => router.path, go }));
@@ -162,6 +167,9 @@
           {room.refused ? room.why : t('common.offline')}
         </span>{/if}
       <Current />
+      <IconButton label={t('stage.tv.title')} pressed={tv.on} onclick={() => (casting = true)}>
+        <Cast size={22} />
+      </IconButton>
       <Button href="/stage" variant="soft"><MicVocal size={20} />{t('common.open_stage')}</Button>
       {#if session.me}<a class="who" href="/me">
           <Avatar profile={session.me.profile} size={36} /><span class="cut">
@@ -171,6 +179,7 @@
       {:else}<Button href="/login" variant="ghost">{t('common.sign_in')}</Button>{/if}
     </div>
   </header>
+  <TvSheet bind:open={casting} />
   {@render children()}
   {#if router.path !== '/remote'}<NowBar />{/if}
   {#if exports.items.length || away.playing}<ExportRow />{/if}

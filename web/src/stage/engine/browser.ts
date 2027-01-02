@@ -16,6 +16,7 @@ import type { FromWorker, ToWorker, Voice } from './analysis.worker';
 import { chirp, type Calibration } from './calibrate';
 import { followClock, HeardClock, Timeline } from './clock';
 import { decodeStem } from './decode';
+import { loadProcessors, processorNode, type ProcessorNode } from './inline';
 import { DEFAULT_MICS, Mics, type MicOptions } from './mics';
 import type { FromPlayer, ToPlayer } from './player.worklet';
 import playerUrl from './player.worklet?worker&url';
@@ -94,7 +95,7 @@ export class BrowserEngine implements StageEngine {
   readonly mics: Mics;
   readonly ready: Promise<void>;
   private events = new Emitter();
-  private player: AudioWorkletNode | null = null;
+  private player: ProcessorNode | null = null;
   private worker = new AnalysisWorker();
   private master: GainNode;
   private chorus: GainNode;
@@ -169,9 +170,9 @@ export class BrowserEngine implements StageEngine {
     });
   }
   private async start() {
-    await this.ctx.audioWorklet.addModule(playerUrl);
+    await loadProcessors(this.ctx, playerUrl);
     if (this.dead) return;
-    const p = (this.player = new AudioWorkletNode(this.ctx, 'kara-player', {
+    const p = (this.player = processorNode(this.ctx, 'kara-player', {
       numberOfInputs: 0,
       numberOfOutputs: 1,
       outputChannelCount: [2],
@@ -699,7 +700,7 @@ export class BrowserEngine implements StageEngine {
   async addMicStream(index: number, stream: MediaStream, latencyMs: () => number) {
     await this.ready;
     const source = this.ctx.createMediaStreamSource(stream),
-      tap = new AudioWorkletNode(this.ctx, 'kara-mic', {
+      tap = processorNode(this.ctx, 'kara-mic', {
         numberOfInputs: 1,
         numberOfOutputs: 0,
         channelCount: 1,

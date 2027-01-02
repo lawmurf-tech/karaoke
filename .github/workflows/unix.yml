@@ -1,0 +1,48 @@
+# Builds the server for macOS and Linux. When a release is published, the archives are added to it.
+name: mac-linux
+on:
+  release: { types: [published] }
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/unix.yml, scripts/build.sh, packaging/unix/**, packaging/linux/**]
+permissions: { contents: read }
+concurrency: { group: "unix-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  server:
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Ubuntu that is offered: a program built there also starts on newer systems.
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v5
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
+      - uses: dtolnay/rust-toolchain@1.96
+        with: { targets: wasm32-unknown-unknown }
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm install -g pnpm@12 && perl -ni -e 'print unless /^storeDir:/' web/pnpm-workspace.yaml
+      - run: bash scripts/build.sh --skip desktop
+      # Starts the program from the archive, as somebody who downloaded it would.
+      - name: Try the archive
+        run: |
+          mkdir "$RUNNER_TEMP/try" && tar -xzf dist/karaoke-server-*.tar.gz -C "$RUNNER_TEMP/try"
+          KARAOKE_DATA="$RUNNER_TEMP/data" "$RUNNER_TEMP/try/karaoke-server/karaoke-server" --headless &
+          pid=$!; trap 'kill $pid || true' EXIT
+          for i in $(seq 60); do
+            if curl -fs -m 2 http://127.0.0.1:7800/ | grep -q 'id="app"'; then echo "It runs"; exit 0; fi
+            sleep 1
+          done
+          echo "The server did not show the web app" >&2; exit 1
+      - name: Checksum
+        run: cd dist && f=$(ls karaoke-server-*.tar.gz) && shasum -a 256 "$f" > "$f.sha256" && cat "$f.sha256"
+      - uses: actions/upload-artifact@v5
+        with: { name: "server-${{ matrix.os }}", path: "dist/karaoke-server-*" }
+      - if: github.event_name == 'release'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release upload "$GITHUB_REF_NAME" dist/karaoke-server-*.tar.gz dist/karaoke-server-*.sha256 --clobber
