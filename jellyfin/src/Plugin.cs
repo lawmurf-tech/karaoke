@@ -16,6 +16,15 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Gets or sets the read-only API token.</summary>
     public string Token { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets a value indicating whether songs become videos in a library.</summary>
+    public bool MakeVideos { get; set; }
+
+    /// <summary>Gets or sets the folder of the videos. Empty is the data folder of Jellyfin.</summary>
+    public string VideoFolder { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets what is behind the lyrics: video, cover or black.</summary>
+    public string VideoBackground { get; set; } = "video";
 }
 
 /// <summary>Karaoke Anything in Jellyfin.</summary>

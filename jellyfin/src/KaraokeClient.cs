@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace Jellyfin.Plugin.KaraokeAnything;
 
 /// <summary>A file of a song.</summary>
-public sealed record Asset(string Path);
+public sealed record Asset(string Path, double Bytes);
 
 /// <summary>Where a song came from.</summary>
 public sealed record Source(string? Platform, [property: JsonPropertyName("external_id")] string? ExternalId);
@@ -26,7 +26,16 @@ public sealed record Song(
     Readiness Readiness,
     Dictionary<string, Asset> Stems,
     Asset? Cover,
-    bool Away);
+    Asset? Video,
+    [property: JsonPropertyName("hide_lyrics")] bool HideLyrics,
+    bool Away)
+{
+    /// <summary>Gets the music without vocals. A song with only the original has no such track.</summary>
+    public Asset? Music => Stems.GetValueOrDefault("instrumental") ?? Stems.GetValueOrDefault("original");
+
+    /// <summary>Gets the vocals. Most songs have the lead without the backing vocals, older ones only both together.</summary>
+    public Asset? Singer => Stems.ContainsKey("instrumental") ? Stems.GetValueOrDefault("lead") ?? Stems.GetValueOrDefault("vocals") : null;
+}
 
 /// <summary>One page of the song list.</summary>
 public sealed record SongPage(List<Song> Items, [property: JsonPropertyName("next_cursor")] string? NextCursor);

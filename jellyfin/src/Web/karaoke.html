@@ -39,6 +39,15 @@ small { color: #b9b4cc; }
 .neon .word { --on: #ff7ae0; } .neon .word.lit { filter: drop-shadow(0 0 .05em #ff2fc8) drop-shadow(0 0 .3em #ff2fc8); }
 .rainbow .word { --on: hsl(calc(200 + var(--i) * 24) 95% 70%); } .rainbow .word.lit { filter: drop-shadow(0 0 .18em hsl(calc(200 + var(--i) * 24) 95% 60%)); }
 .plain .word { --on: var(--accent); }
+/* In a duet, the colour says who sings. */
+#stage .line[data-part] .word { --on: var(--part); }
+#stage .line[data-part] .word.lit { filter: drop-shadow(0 0 .2em var(--part)); }
+.line[data-part] { --part: #5ab4ff; }
+.line[data-part=b], .line[data-part=f] { --part: #ff78a0; }
+.line[data-part=c], .line[data-part=g] { --part: #8cdc78; }
+.line[data-part=d], .line[data-part=h] { --part: #ff8c50; }
+.line[data-part=all] { --part: #ffe650; }
+.line[data-part]::before { content: attr(data-who); display: block; font-size: max(.9rem, .28em); color: var(--part); }
 rt { font-size: .4em; font-weight: 600; color: #ffffffb0; }
 #bar { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; padding: .9rem 1.2rem 1.2rem; transition: opacity .4s; }
 #bar label { display: flex; align-items: center; gap: .5em; }
@@ -175,8 +184,14 @@ function draw() {
   if (key !== shown) {
     shown = key;
     words = [];
+    const duet = new Set(lines.map((l) => l.part).filter(Boolean)).size > 1;
     $('lines').replaceChildren(...lines.slice(at, at + 3).map((l, n) => {
       const row = el('div', n ? 'line' : 'line now');
+      if (duet) {
+        const part = l.part || 'a';
+        row.dataset.part = part;
+        row.dataset.who = part === 'all' ? 'Everyone' : `Singer ${'abcdefgh'.indexOf(part) + 1}`;
+      }
       l.words.forEach((w, i) => {
         const word = el(w.ruby ? 'ruby' : 'span', 'word', w.text);
         if (w.ruby) word.append(el('rt', '', w.ruby));

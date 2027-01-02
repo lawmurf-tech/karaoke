@@ -231,6 +231,8 @@ pub trait LyricsPort: Send + Sync {
     fn title_fit(&self, a: &str, b: &str) -> f32;
     /// Any supported lyrics format or plain text.
     fn parse(&self, text: &str, origin: LyricOrigin) -> Result<Sheet>;
+    /// Lyrics of a duet that do not say who sings take it from others of the same words.
+    fn share_singers(&self, _: &mut [Sheet]) {}
     /// Compares with what the model heard. CPU-bound; called on a blocking thread.
     fn verify(
         &self,

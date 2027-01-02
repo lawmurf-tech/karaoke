@@ -22,7 +22,13 @@ GitHub only stores the program. It runs on your own computer or server, and ever
 
 **Windows:** download `karaoke-server-<version>-windows-x64.zip` from [Releases](https://github.com/lawmurf-tech/karaoke-anything/releases/latest), extract it, run `karaoke-server.exe` and open <http://localhost:7800>.
 
-**Docker** (Linux, NAS, server):
+**Linux server or mini PC**, with Docker. The same line updates it later ([more](docs/INSTALL.md#linux-server-or-mini-pc)):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/lawmurf-tech/karaoke-anything/main/packaging/linux/mini-pc.sh | bash
+```
+
+**Docker** (NAS, or by hand):
 
 ```sh
 docker run -d --name karaoke --restart unless-stopped -p 7800:7800 -p 7843:7843 -e KARAOKE_SHARED_ADDRESS=172.17.0.1 -v karaoke:/data ghcr.io/lawmurf-tech/karaoke-anything:latest

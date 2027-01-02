@@ -16,10 +16,31 @@
         <input is="emby-input" type="password" id="karaokeToken" autocomplete="off" />
         <div class="fieldDescription">In Karaoke Anything open Settings → API, turn on “Public API” and create a token that can only read. Everyone who can sign in to Jellyfin can then listen to the karaoke songs on the karaoke page.</div>
       </div>
+      <h3>Karaoke in every Jellyfin app</h3>
+      <label class="checkboxContainer">
+        <input is="emby-checkbox" type="checkbox" id="karaokeVideos" />
+        <span>Make karaoke videos</span>
+      </label>
+      <div class="fieldDescription checkboxFieldDescription">Puts a video of every song into a library called “Karaoke”: the music without vocals, with the lyrics in the picture. It plays on televisions, phones and everything else. Choose the audio track “With singer” to hear the original vocals. Making a video takes up to a few minutes and about 30–100 MB per song.</div>
+      <div class="selectContainer">
+        <label class="selectLabel" for="karaokeBackground">Background of the videos</label>
+        <select is="emby-select" id="karaokeBackground" class="emby-select-withcolor emby-select">
+          <option value="video">Music video if there is one, otherwise the cover</option>
+          <option value="cover">Cover</option>
+          <option value="black">Black</option>
+        </select>
+      </div>
+      <div class="inputContainer">
+        <label class="inputLabel" for="karaokeFolder">Folder for the videos (optional)</label>
+        <input is="emby-input" type="text" id="karaokeFolder" />
+        <div class="fieldDescription">A folder on the Jellyfin server that it may write to. If empty, they are kept with Jellyfin's own data.</div>
+      </div>
       <button is="emby-button" type="submit" class="raised button-submit block"><span>Save and test</span></button>
       <p id="karaokeResult" role="status"></p>
       <button is="emby-button" type="button" id="karaokeLyrics" class="raised block"><span>Add lyrics to my music now</span></button>
       <div class="fieldDescription">This also happens by itself every 6 hours. Songs that already have lyrics keep them.</div>
+      <button is="emby-button" type="button" id="karaokeMake" class="raised block"><span>Make the videos now</span></button>
+      <div class="fieldDescription">Save first. New songs are added by themselves every hour. To see the progress, open Dashboard → Scheduled Tasks.</div>
       <p><a is="emby-linkbutton" id="karaokeOpen" class="button-link" target="_blank" href="#">Open the karaoke page</a></p>
     </form>
   </div></div>
@@ -34,6 +55,9 @@
       ApiClient.getPluginConfiguration(id).then(function (c) {
         $('#karaokeUrl').value = c.ServerUrl || '';
         $('#karaokeToken').value = c.Token || '';
+        $('#karaokeVideos').checked = c.MakeVideos;
+        $('#karaokeBackground').value = c.VideoBackground || 'video';
+        $('#karaokeFolder').value = c.VideoFolder || '';
       });
     });
     $('#karaokeForm').addEventListener('submit', function (e) {
@@ -42,6 +66,9 @@
       ApiClient.getPluginConfiguration(id).then(function (c) {
         c.ServerUrl = $('#karaokeUrl').value.trim().replace(/\/+$/, '');
         c.Token = $('#karaokeToken').value.trim();
+        c.MakeVideos = $('#karaokeVideos').checked;
+        c.VideoBackground = $('#karaokeBackground').value;
+        c.VideoFolder = $('#karaokeFolder').value.trim();
         return ApiClient.updatePluginConfiguration(id, c);
       }).then(function () {
         return ApiClient.getJSON(ApiClient.getUrl('Karaoke/Songs'));
@@ -51,13 +78,17 @@
         say('Saved, but Karaoke Anything did not answer. Check the address, that “Public API” is on, and the token.');
       });
     });
-    $('#karaokeLyrics').addEventListener('click', function () {
-      ApiClient.getScheduledTasks().then(function (tasks) {
-        var t = tasks.filter(function (x) { return x.Key === 'KaraokeAnythingLyrics'; })[0];
-        return ApiClient.startScheduledTask(t.Id);
-      }).then(function () { say('Started. Lyrics appear in the player as songs are found.'); },
-        function () { say('Could not start. Use Dashboard → Scheduled Tasks → Add karaoke lyrics.'); });
-    });
+    var run = function (button, key, name, done) {
+      $(button).addEventListener('click', function () {
+        ApiClient.getScheduledTasks().then(function (tasks) {
+          var t = tasks.filter(function (x) { return x.Key === key; })[0];
+          return ApiClient.startScheduledTask(t.Id);
+        }).then(function () { say(done); },
+          function () { say('Could not start. Use Dashboard → Scheduled Tasks → ' + name + '.'); });
+      });
+    };
+    run('#karaokeLyrics', 'KaraokeAnythingLyrics', 'Add karaoke lyrics', 'Started. Lyrics appear in the player as songs are found.');
+    run('#karaokeMake', 'KaraokeAnythingVideos', 'Make karaoke videos', 'Started. The library “Karaoke” appears when the videos are finished.');
   })();
   </script>
 </div>

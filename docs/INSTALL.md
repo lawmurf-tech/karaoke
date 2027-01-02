@@ -34,6 +34,7 @@ For an album or playlist, you choose the songs before anything is imported. Ever
 - [Updating](#updating)
 - [macOS and Linux desktop apps](#macos-and-linux-desktop-apps)
 - [Server](#server)
+- [Linux server or mini PC](#linux-server-or-mini-pc)
 - [Docker and NAS](#docker-and-nas)
 - [Music servers](#music-servers)
 - [HTTPS and phone microphones](#https-and-phone-microphones)
@@ -224,6 +225,22 @@ For every option, run `karaoke-server --help`.
 | `KARAOKE_TRUSTED_PROXY` | Reverse proxies on another computer or in a container, separated by commas, for example `192.168.1.5`. Enter only the address of the proxy, never a whole range |
 | `KARAOKE_SHARED_ADDRESS` | Addresses that many people share, separated by commas. Connections from them always count as external. Compose uses it to mark Docker's gateway. If a plain TCP tunnel runs on another computer or in a container, add its address too |
 | `KARAOKE_UNTRUSTED_LOOPBACK` | `true` means that connections from the local address do not count as the host itself. Required with plain TCP tunnels |
+
+## Linux server or mini PC
+
+For a small computer that is always on, such as the one that runs Jellyfin. It needs [Docker](https://docs.docker.com/engine/install/), a 64-bit processor and at least 30 GB of free space; no graphics card and no screen.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/lawmurf-tech/karaoke-anything/main/packaging/linux/mini-pc.sh | bash
+```
+
+It prints the address to open and the setup code. Run the same line again to update: songs, accounts and settings stay, and if the new version does not start, the old one comes back. A container made with the commands under [Docker and NAS](#docker-and-nas) is taken over with its data.
+
+- In the first setup choose **Fastest** or **Faster**. They run on the processor; removing the vocals then takes about three times the length of the song, longer on a slow processor. Finished songs play without any of this work.
+- To keep the data in a folder, put `KARAOKE_FOLDER=/srv/karaoke` directly before `bash` the first time, and `KARAOKE_PORT=7900` for another port.
+- **Let a computer with a graphics card do the work.** On that computer open Settings → "Other computers", turn on "Allow other computers" and "Process new songs", and create a pairing code. On the mini PC enter its address and the code under "Process new songs on other computers". The songs are kept on the mini PC. See [Sharing work between computers](#sharing-work-between-computers).
+- **Jellyfin on the same computer:** in the [Jellyfin plugin](../jellyfin/README.md), enter the address that the script printed, not `localhost`.
+- **Songs made on another computer** can be moved: export them there as a `.kara` file, then open it on the "Import" page of the mini PC.
 
 ## Docker and NAS
 
