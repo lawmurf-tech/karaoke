@@ -69,6 +69,9 @@ pub(crate) struct Singers {
     pub man: Option<Part>,
     /// Parts by line id that were given here, because the lyrics had none.
     pub given: BTreeMap<String, Part>,
+    /// Parts by line id as the source of the lyrics has them, if it never says that both sing.
+    /// What was heard is then combined with them, and the result is in `given`.
+    pub source: BTreeMap<String, Part>,
     /// For the voices of a [`Duo`].
     pub own: Option<Owners>,
     /// Lines at once in the lyrics as they came, by id. As long as one singer is assumed, a line
@@ -100,6 +103,12 @@ impl Singers {
         }
         lines.iter().all(|l| self.given.get(&l.id).is_none_or(|p| *p == l.part))
     }
+    /// The source names two singers but no line for both, which is rarely true of a duet: many
+    /// sources only know on which side of the screen a line is.
+    pub fn one_each(lines: &[Line]) -> bool {
+        lines.iter().all(|l| matches!(l.part, Part::A | Part::B))
+            && lines.iter().any(|l| l.part != lines[0].part)
+    }
     pub fn other(p: Part) -> Part {
         if p == Part::A { Part::B } else { Part::A }
     }
@@ -123,6 +132,21 @@ impl Count {
             } else {
                 Some(self.man > self.woman)
             }
+        })
+    }
+    /// The same with what the source says, `man` being whether it names the man. Frames with both
+    /// prove little, as some of one voice is often left in the other. Somebody heard alone does.
+    fn who_with(self, man: Option<bool>) -> Option<Option<bool>> {
+        let all = self.man + self.woman + self.both;
+        let heard = self.who()?;
+        let few = self.man.min(self.woman) * 10 < all && self.both * 10 < all * 9;
+        let louder = self.man > self.woman;
+        Some(if !few {
+            None
+        } else if heard.is_none() && man == Some(louder) {
+            Some(louder)
+        } else {
+            heard
         })
     }
 }
@@ -201,6 +225,35 @@ impl Levels {
                 Some(Some(false)) => Singers::other(man),
                 Some(None) => Part::All,
                 None => last,
+            };
+            last = l.part;
+        }
+        Some(man)
+    }
+    /// The same for lines of which the source says who sings them, see [`Singers::source`]. Without
+    /// a clear sign which of its two is the man, only what is heard counts.
+    pub fn assign_with(&self, lines: &mut [Line], source: &BTreeMap<String, Part>) -> Option<Part> {
+        let (mut a, mut b) = (0, 0);
+        for l in lines.iter().filter(|l| !l.background) {
+            let n = self.count(l);
+            let clear = n.man.min(n.woman) * 10 < n.man + n.woman + n.both;
+            if let (true, Some(Some(man)), Some(p)) = (clear, n.who(), source.get(&l.id)) {
+                if man == (*p == Part::A) { a += 1 } else { b += 1 }
+            }
+        }
+        let man = match (a, b) {
+            (a, b) if a > 0 && a >= b * 2 => Part::A,
+            (a, b) if b > 0 && b >= a * 2 => Part::B,
+            _ => return self.assign(lines),
+        };
+        let mut last = Part::A;
+        for l in lines.iter_mut() {
+            let said = source.get(&l.id).copied();
+            l.part = match self.count(l).who_with(said.map(|p| p == man)) {
+                Some(Some(true)) => man,
+                Some(Some(false)) => Singers::other(man),
+                Some(None) => Part::All,
+                None => said.unwrap_or(last),
             };
             last = l.part;
         }
@@ -586,6 +639,53 @@ mod tests {
         assert_eq!(l.man(&lines), None);
         let both = Levels::new(&voice(&[(0, 30_000)]), &voice(&[(0, 30_000)]), 1000);
         assert_eq!((both.assign(&mut lines), lines[0].part), (None, Part::A));
+    }
+    #[test]
+    fn the_source_helps_where_voices_leak() {
+        let (a, b, all) = (Part::A, Part::B, Part::All);
+        let lines: Vec<Line> =
+            (0..6).map(|i| line(&format!("l{i}"), i * 4000, &["a ", "b ", "c "], 1000)).collect();
+        // The man, the man with half of it left in the other voice, both, the woman, the woman with
+        // something of the man, and both in a line that the source gives to the man.
+        let l = Levels::new(
+            &voice(&[(0, 3000), (4000, 7000), (8000, 10_000), (17_500, 19_000), (20_000, 23_000)]),
+            &voice(&[
+                (5500, 7000),
+                (9000, 11_000),
+                (12_000, 15_000),
+                (16_000, 19_000),
+                (20_000, 23_000),
+            ]),
+            1000,
+        );
+        let source = |p: [Part; 6]| -> BTreeMap<String, Part> {
+            lines.iter().map(|l| l.id.clone()).zip(p).collect()
+        };
+        let run = |s: [Part; 6]| {
+            let mut x = lines.clone();
+            (l.assign_with(&mut x, &source(s)), x.iter().map(|l| l.part).collect::<Vec<_>>())
+        };
+        let want = vec![a, a, all, b, b, all];
+        assert_eq!(run([a, a, a, b, b, a]), (Some(a), want.clone()));
+        // The other way round, the letters of the source stay.
+        assert_eq!(run([b, b, b, a, a, b]), (Some(b), vec![b, b, all, a, a, all]));
+        // A source that is wrong about a line that is clear does not win.
+        assert_eq!(run([a, a, a, b, b, a]).1, want);
+        let mut heard = lines.clone();
+        l.assign(&mut heard);
+        assert_eq!(
+            heard.iter().map(|l| l.part).collect::<Vec<_>>(),
+            [a, all, all, b, all, all],
+            "without the source"
+        );
+        // It contradicts itself, so it does not count.
+        assert_eq!(run([a, a, a, a, b, a]).1, [a, all, all, b, all, all]);
+        let mut x = lines;
+        assert!(!Singers::one_each(&x));
+        x[1].part = b;
+        assert!(Singers::one_each(&x));
+        x[2].part = all;
+        assert!(!Singers::one_each(&x));
     }
     #[test]
     fn hints_of_two_singers() {

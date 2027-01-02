@@ -51,6 +51,7 @@ export default {
     no_melody: '這首歌沒有音高資料，不會評分。',
     no_score: '評分模組無法載入，本次不評分。',
     waiting: '等待開始',
+    press: '按「開始」就能唱',
   },
   problem: {
     title: '無法播放這首歌',

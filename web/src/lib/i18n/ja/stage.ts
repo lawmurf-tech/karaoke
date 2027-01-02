@@ -60,6 +60,7 @@ export default {
     no_melody: 'この曲には音程データがないため、採点しません。',
     no_score: '採点機能を読み込めないため、今回は採点しません。',
     waiting: '開始待ち',
+    press: '「開始」を押すと歌えます',
   },
   problem: {
     title: 'この曲を再生できません',

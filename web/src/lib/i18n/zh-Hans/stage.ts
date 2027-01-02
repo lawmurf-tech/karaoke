@@ -54,6 +54,7 @@ export default {
     no_melody: '这首歌没有音高数据，不会评分。',
     no_score: '评分模块无法加载，本次不评分。',
     waiting: '等待开始',
+    press: '按“开始”就能唱',
   },
   problem: {
     title: '无法播放这首歌',

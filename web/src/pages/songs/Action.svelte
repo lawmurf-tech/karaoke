@@ -9,11 +9,12 @@
   import { beat } from '@/lib/ui/beat';
   import Logo from '@/lib/ui/Logo.svelte';
   import { motion } from '@/lib/ui/motion';
-  import { startsNow } from '../remote/start';
+  import { startsNow, waitsForStage } from '../remote/start';
   let {
     disc = false,
     disabled = false,
     later = false,
+    song,
     label: own,
     onclick,
   }: {
@@ -23,9 +24,14 @@
     disabled?: boolean;
     /** Must be downloaded first, so it will not start right away */
     later?: boolean;
+    /** The id of the song, which may already be waiting for a stage */
+    song?: string;
     onclick: () => void;
   } = $props();
-  const now = $derived(!later && startsNow(room.room, (innerWidth.current ?? 0) >= 760)),
+  const wide = $derived((innerWidth.current ?? 0) >= 760),
+    now = $derived(
+      !later && (startsNow(room.room, wide) || (!!song && waitsForStage(room.room, wide, song))),
+    ),
     label = $derived(
       own ?? (disabled ? t('songs.not_ready') : now ? t('songs.sing') : t('songs.add')),
     );
