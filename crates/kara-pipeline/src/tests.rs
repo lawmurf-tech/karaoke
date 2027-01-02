@@ -957,6 +957,43 @@ async fn a_duet_has_two_parts_with_their_own_notes() {
     );
 }
 
+/// As most sources have a duet: everybody has lines, and none are for both.
+#[tokio::test]
+async fn a_source_with_one_singer_per_line_is_combined_with_the_voices() {
+    let r = Rig::new();
+    {
+        let mut v = r.script.voices.lock().unwrap();
+        v.insert("female.flac".into(), vec![(2000, 5000), (14000, 17000)]);
+        v.insert("male.flac".into(), vec![(8000, 11000), (14000, 17000)]);
+    }
+    r.end(&r.import().id).await;
+    let (a, b, all) = (Part::A, Part::B, Part::All);
+    let id = only_song(&r).id.clone();
+    let lib = r.p.library();
+    // Nobody has listened yet. The woman is the second singer of this source.
+    let mut c = lib.chart(&id).unwrap();
+    c.lines.iter_mut().zip([b, a, a]).for_each(|(l, p)| l.part = p);
+    lib.save_chart(&c).unwrap();
+    std::fs::remove_file(lib.dir(&id).unwrap().join("work/singers.json")).unwrap();
+    let again = async || {
+        r.end(&r.p.reprocess(&id, &[Stage::Align, Stage::Melody], None).unwrap().id).await;
+        let c = lib.chart(&id).unwrap();
+        let mut notes: Vec<_> = c.notes.iter().map(|n| (n.line, n.part, n.midi as u32)).collect();
+        notes.sort();
+        notes.dedup();
+        (c.lines.iter().map(|l| l.part).collect::<Vec<_>>(), notes)
+    };
+    let first = again().await;
+    assert_eq!(first.0, [b, a, all]);
+    assert_eq!(first.1, [(Some(0), b, 72), (Some(1), a, 48), (Some(2), a, 48), (Some(2), b, 72)]);
+    assert_eq!(again().await, first, "the same every time");
+    // Once a person has changed it, nobody listens any more.
+    let mut mine = lib.chart(&id).unwrap();
+    mine.lines[2].part = a;
+    r.p.save_chart(mine).unwrap();
+    assert_eq!(again().await.0, [b, a, a]);
+}
+
 /// Two lines at once, one for everybody after them.
 const ROUND: &str = "2000|hello world\n2500|another line\n14000|the last one";
 
