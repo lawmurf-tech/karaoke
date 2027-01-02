@@ -215,7 +215,9 @@ def videos(me, song, lines):
     page = f"{JELLYFIN}/Plugins/{PLUGIN}/Configuration"
     call(page, {**call(page, token=me), "MakeVideos": True}, me)
     task = next(
-        t for t in call(f"{JELLYFIN}/ScheduledTasks", token=me) if t["Key"] == "KaraokeAnythingVideos"
+        t
+        for t in call(f"{JELLYFIN}/ScheduledTasks", token=me)
+        if t["Key"] == "KaraokeAnythingVideos"
     )
 
     def run():
