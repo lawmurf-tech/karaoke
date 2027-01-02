@@ -4,6 +4,8 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+## [0.3.7-spotify.5] - 2027-01-02
+
 ### Added
 - Karaoke in every Jellyfin app: the plugin (1.1.0) can make videos of the songs, with the lyrics in the picture, one audio track without vocals and one with them, and puts them in a library of their own. See [jellyfin/README.md](jellyfin/README.md).
 - Duets: when the lyrics that fit best do not say who sings which line, this is taken from the other sources that were found for the song. For songs that are already in the library, choose "Reprocess" with the lyrics.
