@@ -15,7 +15,7 @@ main() {
   command -v docker >/dev/null || die "Docker is not installed. Install it with the line below, then run this again:
   curl -fsSL https://get.docker.com | sudo sh"
   if ! docker info >/dev/null 2>&1; then
-    command -v sudo >/dev/null && sudo docker info >/dev/null || die "Docker does not answer. Is it running? Try: sudo systemctl start docker"
+    { command -v sudo && sudo docker info; } >/dev/null || die "Docker does not answer. Is it running? Try: sudo systemctl start docker"
     docker=(sudo docker)
   fi
 
@@ -47,7 +47,7 @@ main() {
     # The server does not run as root, only as the user 1000.
     "${docker[@]}" run --rm --user 0 --entrypoint sh -v "$data:/data" "$image" -c 'chown 1000:1000 /data'
   fi
-  if "${docker[@]}" info -f '{{range $k, $v := .Runtimes}}{{$k}} {{end}}' | grep -qw nvidia; then options+=(--gpus all); fi
+  if "${docker[@]}" info -f '{{json .Runtimes}}' | grep -qw nvidia; then options+=(--gpus all); fi
 
   say "Downloading Karaoke Anything …"
   "${docker[@]}" pull "$image" >/dev/null || "${docker[@]}" image inspect "$image" >/dev/null || die "The download did not work. Nothing was changed."

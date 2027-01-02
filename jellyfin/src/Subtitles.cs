@@ -82,7 +82,7 @@ internal static class Subtitles
                 var plain = string.Concat(row.Words.Select(w => Safe(w.Text))).TrimEnd();
                 // The glow is a layer of its own, because a blurred border would also blur the letters.
                 Event(0, row.Start, row.End + 200, $@"{{{at}\fad(150,200)\1a&HFF&\3c{color}\bord9\blur14}}{plain}");
-                Event(1, from, to, $@"{{{at}\fad(250,200)\1c{color}}}{Wipe(row, from)}");
+                Event(1, from, to, $@"{{{at}\fad(250,200)\1c{color}\2c{Waiting(row.Part, duet)}}}{Wipe(row, from)}");
             }
 
             free = to;
@@ -173,6 +173,18 @@ internal static class Subtitles
             _ => "&HFFB45A&",
         }
         : "&H4CB4FF&";
+
+    /// <summary>Words that are not sung yet. In a duet, a pale colour says whose turn is next.</summary>
+    private static string Waiting(string? part, bool duet) => duet
+        ? part switch
+        {
+            "b" or "f" => "&HDCC8FF&",
+            "c" or "g" => "&HC8F5D2&",
+            "d" or "h" => "&HBED7FF&",
+            "all" => "&HBEF8FF&",
+            _ => "&HFFDCB4&",
+        }
+        : "&HFFFFFF&";
 
     private static string Safe(string s) =>
         s.ReplaceLineEndings(" ").Replace('{', '(').Replace('}', ')').Replace('\\', '/');
