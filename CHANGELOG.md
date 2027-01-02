@@ -4,6 +4,15 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+## [0.3.7-spotify.7] - 2027-01-02
+
+### Added
+- "Cast to TV" at the top of the page: in Chrome on the host computer, it opens the stage on a TV while the computer stays the remote. It also explains how to cast from the menu of the browser.
+- Servers for macOS and Linux (x64 and ARM) are built for every release.
+
+### Fixed
+- Songs could only be played on the host computer itself or over HTTPS. On every other address, such as `http://192.168.1.20:7800` on a TV, a tablet or another computer, the stage said that the audio file was missing. Songs now play there too; microphones of that device still need HTTPS.
+
 ## [0.3.7-spotify.6] - 2027-01-02
 
 ### Fixed

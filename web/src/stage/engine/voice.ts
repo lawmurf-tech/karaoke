@@ -48,7 +48,8 @@ export type VoiceSong = SongFx;
  * instead.
  */
 export async function loadVoice(ctx: AudioContext): Promise<WebAssembly.Module | null> {
-  if (!SIMD) return null;
+  // No audio thread on plain HTTP pages, and microphones are not allowed there either.
+  if (!SIMD || !(ctx.audioWorklet as AudioWorklet | undefined)) return null;
   try {
     const [m] = await Promise.all([
       fetch(wasmUrl)

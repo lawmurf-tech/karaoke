@@ -7,6 +7,8 @@
   import { t } from '@/lib/i18n';
   import { isOnline, rtc } from '@/lib/rtc';
   import CallStrip from '@/lib/rtc/CallStrip.svelte';
+  import { playable } from '@/lib/state/playable';
+  import { BrowserEngine } from '../engine/browser';
   import { prefs } from '@/lib/state/prefs.svelte';
   import { skin } from '@/lib/state/skin.svelte';
   import { preload } from '@/lib/skin/pictures';
@@ -801,6 +803,14 @@
       const on = room.transport?.playing;
       if (on ? stage.adjust : stage.play) room.send({ type: on ? 'pause' : 'play' });
     },
+    /** The audio engine did not start on plain HTTP: another address helps, whatever the song. */
+    plain = $derived(
+      stage.problem &&
+        !isSecureContext &&
+        (!stage.engine || (stage.engine instanceof BrowserEngine && stage.engine.broken))
+        ? playable(session.info, location, '/stage')
+        : null,
+    ),
     locked = $derived(
       stage.st.locked && !!stage.engine && phase !== 'idle' && stage.engine.kind === 'browser',
     );
@@ -940,11 +950,24 @@
   {:else if stage.problem && phase !== 'result'}<div class="mid">
       <Empty
         title={t('stage.problem.title')}
-        hint={stage.engine ? t('stage.problem.hint') : t('stage.problem.engine')}
+        hint={plain
+          ? t('stage.problem.insecure')
+          : stage.engine
+            ? t('stage.problem.hint')
+            : t('stage.problem.engine')}
       >
-        <Button onclick={() => stage.retry()}>{t('common.retry')}</Button><span data-primary>
-          <Button
+        {#if plain}<!-- In this tab: two open stages would leave the silent one in charge --><Button
             variant="primary"
+            onclick={() => location.assign(plain.here)}
+          >
+            {t('stage.problem.here')}
+          </Button>{#if plain.secure}<Button onclick={() => location.assign(plain.secure!)}>
+              {t('stage.problem.other')}
+            </Button>{/if}{:else}<Button onclick={() => stage.retry()}>
+            {t('common.retry')}
+          </Button>{/if}<span data-primary>
+          <Button
+            variant={plain ? 'soft' : 'primary'}
             disabled={together && !stage.disrupt}
             onclick={() => room.send({ type: 'skip' })}
           >
