@@ -5,7 +5,7 @@ import { room } from '@/lib/state/room.svelte';
 import { t } from '@/lib/i18n';
 import { canQueue } from '@/lib/playlists';
 import { toast } from '@/lib/state/toast.svelte';
-import { opensStage } from './start';
+import { opensStage, waitsForStage } from './start';
 
 /**
  * Song request shared by the song, single song and leaderboard pages. Opens the stage on this
@@ -30,6 +30,7 @@ export function addSong(
     wait();
     return;
   }
+  if (waitsForStage(room.room, innerWidth >= 760, song.id)) return stage();
   const open = opensStage(room.room, innerWidth >= 760);
   // Songs that still need downloading stay on the song selection page and are added automatically
   // when the download finishes.

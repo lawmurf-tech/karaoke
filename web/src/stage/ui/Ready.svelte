@@ -335,9 +335,11 @@
             { n: Math.round(stage.st.loaded * 100) },
           )}{:else if counting}{t('stage.ready.starting', { n: left })}{:else if note}{t(
             `stage.ready.${note}`,
-          )}{:else}{t('stage.ready.waiting')}{/if}{#if counting && note && !denied}{t(
-            'common.sep.stop',
-          )}{t(`stage.ready.${note}`)}{/if}
+          )}{:else}{t(
+            stage.adjust ? 'stage.ready.press' : 'stage.ready.waiting',
+          )}{/if}{#if counting && note && !denied}{t('common.sep.stop')}{t(
+            `stage.ready.${note}`,
+          )}{/if}
       </p>
     </footer>
     <span class="out">

@@ -60,6 +60,7 @@ export default {
     no_melody: 'This song has no pitch guide, so it won’t be scored.',
     no_score: 'Scoring couldn’t load, so this song won’t be scored.',
     waiting: 'Waiting to start',
+    press: 'Press Start to sing',
   },
   problem: {
     title: 'Can’t play this song',

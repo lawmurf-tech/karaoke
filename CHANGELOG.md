@@ -4,6 +4,12 @@ Every notable change to KeyUp. The format follows [Keep a Changelog](https://kee
 
 ## [Unreleased]
 
+## [0.3.7-spotify.6] - 2027-01-02
+
+### Fixed
+- A song that waited in the queue without an open stage could not be sung from the songs page: the main button only added it again and the play button was greyed out. Both now open the stage.
+- Duets: when a lyrics source only names one singer per line, the separated voices now decide which lines both sing and correct the lines that the source gets wrong. Lines changed by hand stay as they are. For songs that are already in the library, choose "Reprocess" with the timing.
+
 ## [0.3.7-spotify.5] - 2027-01-02
 
 ### Added

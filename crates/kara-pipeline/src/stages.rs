@@ -3441,7 +3441,16 @@ async fn align(p: Arc<Pipeline>, j: Arc<Job>, id: String, mut ctx: TaskCtx) -> R
     song = split_voices(&p, song, &ctx).await?;
     let two = levels(&p, &song, &ctx).await?;
     let mut singers: Singers = p.library.work(&id, SINGERS)?.unwrap_or_default();
-    let open = singers.open(&chart.lines);
+    let mut open = singers.open(&chart.lines);
+    if !open
+        && two.is_some()
+        && singers.given.is_empty()
+        && duet::Singers::one_each(&chart.lines)
+        && !p.library.work::<bool>(&id, EDITED)?.unwrap_or(false)
+    {
+        singers.source = chart.lines.iter().map(|l| (l.id.clone(), l.part)).collect();
+        open = true
+    }
     let at_once = singers.at_once.get_or_insert_with(|| duet::at_once(&seen.lines)).clone();
     let pair = if two.is_none() {
         split_pair(&p, &song, &seen.lines, &at_once, &ctx).await?
@@ -3456,7 +3465,9 @@ async fn align(p: Arc<Pipeline>, j: Arc<Job>, id: String, mut ctx: TaskCtx) -> R
     };
     if two.is_none() && pair.is_none() && open && !singers.given.is_empty() && nobody(&p)? {
         // Another recording, in which there are no two singers after all.
-        chart.lines.iter_mut().for_each(|l| l.part = Part::A);
+        for l in &mut chart.lines {
+            l.part = singers.source.get(&l.id).copied().unwrap_or_default()
+        }
         singers = Singers { at_once: Some(at_once.clone()), ..Default::default() };
     }
     // Known before the lines are placed, and once they are, they may no longer overlap as much.
@@ -3466,10 +3477,13 @@ async fn align(p: Arc<Pipeline>, j: Arc<Job>, id: String, mut ctx: TaskCtx) -> R
     let files = pair.as_ref().map(|x| &x.0);
     let man = |lines: &[Line]| two.as_ref().and_then(|t| t.man(lines));
     // Who sings what follows from where the lines are.
+    let source = singers.source.clone();
     let give = |lines: &mut [Line], at: &[Line]| {
         let Some(t) = two.as_ref().filter(|_| open) else { return false };
         let mut at = at.to_vec();
-        if t.assign(&mut at).is_none() {
+        let man =
+            if source.is_empty() { t.assign(&mut at) } else { t.assign_with(&mut at, &source) };
+        if man.is_none() {
             return false;
         }
         let mut other = false;

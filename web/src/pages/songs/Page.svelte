@@ -600,6 +600,7 @@
         />{:else}<Action
           disc
           later={target.away}
+          song={target.id}
           disabled={!canQueue(target)}
           onclick={() => add(target)}
         />{/if}

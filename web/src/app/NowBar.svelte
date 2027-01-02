@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ListMusic, Pause, Play, SkipForward } from '@lucide/svelte';
+  import { innerWidth } from 'svelte/reactivity/window';
   import { t } from '@/lib/i18n';
   import { room } from '@/lib/state/room.svelte';
   import Cover from '@/lib/ui/Cover.svelte';
@@ -7,7 +8,8 @@
   import Sheet from '@/lib/ui/Sheet.svelte';
   import { party } from '@/pages/remote/party.svelte';
   import Queue from './Queue.svelte';
-  import { router } from './router.svelte';
+  import { opensStage } from '@/pages/remote/start';
+  import { go, router } from './router.svelte';
 
   let open = $state(false);
   let p = $state(0);
@@ -59,12 +61,18 @@
       </span>
     </a>
     {#if cur}
+      {@const here = opensStage(room.room, (innerWidth.current ?? 0) >= 760) && !party.stage}
       <IconButton
-        disabled={!(room.transport?.playing ? party.can.adjust : party.can.play)}
-        label={room.transport?.playing ? t('common.pause') : t('common.play')}
-        onclick={() => room.send({ type: room.transport?.playing ? 'pause' : 'play' })}
+        disabled={!here && !(room.transport?.playing ? party.can.adjust : party.can.play)}
+        label={here
+          ? t('common.open_stage')
+          : room.transport?.playing
+            ? t('common.pause')
+            : t('common.play')}
+        onclick={() =>
+          here ? go('/stage') : room.send({ type: room.transport?.playing ? 'pause' : 'play' })}
       >
-        {#if room.transport?.playing}<Pause fill="currentColor" />{:else}<Play
+        {#if room.transport?.playing && !here}<Pause fill="currentColor" />{:else}<Play
             fill="currentColor"
           />{/if}
       </IconButton>
